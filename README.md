@@ -1,2 +1,2 @@
-# La-Tavola
-Italian pizza takeaway ordering website – Metropolia group project
+# Hauska_pizza
+Hauska Pizza – Online Pizza Ordering Website | Metropolia Group Project
