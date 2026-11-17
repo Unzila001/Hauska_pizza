@@ -1,6 +1,97 @@
 import styled from "styled-components";
 import { Bar, Box, Circle, Container } from "@hauska/Skeleton";
 
+// Import pizza pics from the assets folder.
+import Margherita from "../assets/margherita.png";
+import Pepperoni from "../assets/pepperoni.png";
+import Burrata from "../assets/burrata.png";
+import Truffle from "../assets/truffle.png";
+import MeatLover from "../assets/meat-lover.png";
+import ChickenSupreme from "../assets/chicken-supreme.png";
+import BBQChicken from "../assets/bbq-chicken.png";
+import Hawaiian from "../assets/hawaiian.png";
+
+// Pizza image array, same order as to display
+const pizzaImages = [
+  Margherita,
+  Pepperoni,
+  Burrata,
+  Truffle,
+  MeatLover,
+  ChickenSupreme,
+  BBQChicken,
+  Hawaiian,
+];
+
+// Information for each pizza, in the same order as pizzaImages
+// Each pizza is stored as an obect insode the array
+const pizzas = [
+  // Pizza 1: Classic Vegetarian pizzza
+  {
+    name: "Margherita", // Name displayed on the pizza card
+    description: "Tomato, mozzarella, fresh basil, olive oil.", //Ingredients
+    price: "€12.90", //Price displayed on the card
+
+    // Short category label displayed on the pizza photograph
+    tag: "Classic",
+  },
+
+  // Pizza 2: Popular pepperoni pizza
+  {
+    name: "Pepperoni Party",
+    description: "Tomato, mozzarella, crispy pepperoni",
+    price: "€15.90",
+    tag: "BestSeller",
+  },
+
+  // Pizza :3 Pizza with creamy burrata cheese
+  {
+    name: "Burrata Bliss",
+    description: "Tomato, ceamy burrata, cherry tomatoes, basil.",
+    price: "€17.90",
+    tag: "Fan Favourite",
+  },
+
+  // Pizza 4: Mushroom pizza with truffle flavour
+  {
+    name: "Truffle Shuffle",
+    description: "Mushroom, parmesan, truffle oil.",
+    price: "€16.90",
+    tag: "Vegetarian",
+  },
+
+  // Pizza 5: Popular meat-lover pizza
+  {
+    name: "Meat Lover",
+    description: "Pepperoni, grounded beef, bacon, mozzarella.",
+    price: "€17.90",
+    tag: "Meaty meat",
+  },
+
+  // Pizza 6: Chicken pizza with vegetables
+  {
+    name: "Chicken Supreme",
+    description: "Chicken, peppers, red onion, mozzarella.",
+    price: "€16.90",
+    tag: "Popular",
+  },
+
+  // Pizza 7: Chicken pizza with BBQ sauce
+  {
+    name: "BBQ Chicken",
+    description: "Chicken, BBQ sauce, red onion.",
+    price: "€16.50",
+    tag: "Smoky",
+  },
+
+  // Pizza 8: Classic ham and pineapple pizza
+  {
+    name: "Hawaiian",
+    description: "Ham, pineapple, mozzarella",
+    price: "€14.90",
+    tag: "Classic",
+  },
+];
 const Section = styled.section`
   display: flex;
   flex-direction: column;
@@ -144,20 +235,44 @@ const Arrow = styled.span`
   }
 `;
 
+// Horizontal container for pizza card
 const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* Arrange pizza card next to each other */
+  display: flex;
+
+  /* Space between pizza cards */
   gap: 22px;
+
+  /* Allow horizontal scrolling */
+  overflow-x; auto;
+
+  /* Make scrolling smooth */
+  scroll-behavior: smooth;
+
+  /* Snap scrolling to each pizza card */
+  scroll-snap-type: x mandatory;
+
+  /* Space above pizza card */
   margin-top: 22px;
 
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 18px;
+  /* size of each pizza card is one quarter */
+  & > * {
+  flex: 0 0 calc((100% - 66px) / 4);
+  scroll-snap-align: start;
   }
 
+  /* Tablet: show two cards */
+  @media (max-width: 1024px) {
+    & > * {
+      flex-basis: calc((100% - 22px) / 2);
+    }
+  }
+
+  /* Mobile: show one card and part of next card */
   @media (max-width: 560px) {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    & > * {
+    flex-basis: 85%;
+    }
   }
 `;
 
@@ -177,21 +292,73 @@ const MediaImage = styled(Box)`
   border-radius: var(--radius-md);
 `;
 
-const MediaTag = styled(Bar)`
+// Display each pizza pic inside a rounded card
+const PizzaImage = styled.img`
+  /* Fill the availabl card width */
+  width: 100%;
+
+  /* Match the proportions */
+  aspect-ratio: 1.6 / 1;
+
+  /* Crop the image without stretching it */
+  object-fit: cover;
+
+  /* Rounded corners */
+  border-radius: var(--radius-md);
+
+  /* Display image as block */
+  display: block;
+`;
+
+// Small category label displayed over each pizza pic
+const MediaTag = styled.span`
+  /* Position the label at top-left */
   position: absolute;
   top: 14px;
   left: 14px;
   z-index: 2;
-  width: 78px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.9);
+
+  /* Space inside the label */
+  padding: 6px 14px;
+
+  /* Soft pink background with rounded corners */
+  background: var(--blush);
+  border-radius: 999px;
+
+  /* Small dark text */
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
 `;
 
+// Container for the pizza name and description
 const CardBody = styled.div`
+  /* Arrange the text vertically */
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding-top: 16px;
+
+  /* Space between the name and description */
+  gap: 8px;
+
+  /* Space below the pizza pic */
+  padding-top: 14px;
+
+  /* Style the pizza name */
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /* Style the ingredients description */
+  p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    min-height: 36px;
+  }
 `;
 
 const CardTitle = styled(Bar)`
@@ -218,10 +385,28 @@ const Price = styled(Bar)`
   height: 13px;
 `;
 
-const AddButton = styled(Circle)`
-  width: 30px;
-  height: 30px;
+// Pink circular button for adding a pizza
+const AddButton = styled.button`
+  /* Center the + symbol */
+  display: grid;
+  place-items: center;
+
+  /* Button size */
+  width: 34px;
+  height: 34px;
+
+  /* Pink background and rounded shape */
   background: var(--blush);
+  border: none;
+  border-radius: 50%;
+
+  /* Pink plus symbol */
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 400;
+
+  /* Show hand cursor */
+  cursoe: pointer;
 `;
 
 const ProgressRail = styled.div`
@@ -276,17 +461,34 @@ function PizzaCardSkeleton({ index }) {
   return (
     <Card>
       <Media>
-        <MediaImage $tone="image" $delay={`${index * 0.08}s`} />
-        <MediaTag $shimmer={false} />
+        {/* Display Margherita in the first card */}
+        <PizzaImage
+          src={pizzaImages[index]}
+          alt={`Pizza number ${index + 1}`}
+        />
+
+        {/* Display the category label from the pizza array */}
+        <MediaTag>{pizzas[index].tag}</MediaTag>
       </Media>
       <CardBody>
-        <CardTitle $tone="strong" $shimmer={false} />
-        <CardText $w="88%" />
-        <CardText $w={cardWidths[index]} />
+        {/* Display the pizza name from pizzas array */}
+        <h3>{pizzas[index].name}</h3>
+
+        {/* Display the ingredients for this pizza */}
+        <p>{pizzas[index].description}</p>
       </CardBody>
+
       <CardFooter>
-        <Price $tone="strong" $shimmer={false} />
-        <AddButton $size="30px" $tone="blush" $shimmer={false} />
+        {/* Display the price for this pizza */}
+        <strong>{pizzas[index].price}</strong>
+
+        {/* + button for adding a pizza to cart */}
+        <AddButton
+          type="button"
+          aria-label={`Add ${pizzas[index].name} to cart`}
+        >
+          +
+        </AddButton>
       </CardFooter>
     </Card>
   );
@@ -311,10 +513,13 @@ function MenuGroup({ delayOffset = 0 }) {
       </GroupHeader>
 
       <Grid>
+        {/* Display 4 pizzas in each row */}
         {Array.from({ length: 4 }, (_, index) => (
           <PizzaCardSkeleton
+            // Unique key for each pizza card
             key={`${index}-${delayOffset}`}
-            index={index}
+            // Add 4 to the index for the second slider
+            index={index + delayOffset}
           />
         ))}
       </Grid>

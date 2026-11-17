@@ -1,6 +1,5 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import LogoImage from "../assets/logo.png";
 import { Container } from "@hauska/Skeleton";
 
 const HeaderBar = styled.header`
@@ -34,14 +33,33 @@ const Brand = styled.div`
   min-width: 0;
 `;
 
-const Logo = styled.img`
-  width: 118px;
-  height: auto;
-  flex: none;
+// Container for our text-based Hauska Pizza logo.
+// Using text instead of an image....
+const Logo = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 
-  @media (max-width: 420px) {
-    width: 100px;
-  }
+  /* dark black color */
+  color: var(--ink);
+
+  /* Lines close together */
+  line-height: 1;
+`;
+
+// Main brand name - "hauska"
+const LogoName = styled.span`
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+`;
+
+// Small word "PIZZA" underneath the brand name
+const LogoSubtitle = styled.span`
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-top: 3px;
 `;
 
 const Tagline = styled.p`
@@ -175,8 +193,16 @@ export function Header() {
     <HeaderBar>
       <Inner>
         <Brand>
-          <Link to="/" aria-label="Hauska Pizza homepage">
-            <Logo src={LogoImage} alt="Hauska Pizza" />
+          {/* Clicking the logo takes customer back to the homapage */}
+          <Link
+            to="/"
+            aria-label="Hauska Pizza homepage"
+            style={{ textDecoration: "none" }}
+          >
+            <Logo>
+              <LogoName>hauska</LogoName>
+              <LogoSubtitle>PIZZA</LogoSubtitle>
+            </Logo>
           </Link>
           <Tagline>Good pizza. Good mood.</Tagline>
         </Brand>
@@ -186,7 +212,7 @@ export function Header() {
             Sign in
           </SignIn>
           <Register as={Link} to="/register">
-            Sign up
+            Register
           </Register>
           <Cart type="button" aria-label="Shopping cart, 0 items">
             <span>
