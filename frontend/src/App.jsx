@@ -1,21 +1,31 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@hauska/Layout";
+import { Login } from "@hauska/auth/Login";
+import { Register } from "@hauska/auth/Register";
+import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
-import { Login } from "./pages/Login";
 import { Profile } from "./pages/Profile";
-import { Register } from "./pages/Register";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
+        <Route element={<GuestOnly />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
+
+        <Route element={<RequireAuth />}>
+          <Route element={<Layout />}>
+            <Route path="profile" element={<Profile />} />
+          </Route>
+        </Route>
+
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
