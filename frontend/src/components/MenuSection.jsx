@@ -38,6 +38,9 @@ const pizzas = [
 
     // Short category label displayed on the pizza photograph
     tag: "Classic",
+
+    // Category used to filter pizzas
+    category: "Vegetarian",
   },
 
   // Pizza 2: Popular pepperoni pizza
@@ -46,6 +49,7 @@ const pizzas = [
     description: "Tomato, mozzarella, crispy pepperoni",
     price: "€15.90",
     tag: "BestSeller",
+    category: "BestSellers",
   },
 
   // Pizza :3 Pizza with creamy burrata cheese
@@ -54,6 +58,7 @@ const pizzas = [
     description: "Tomato, ceamy burrata, cherry tomatoes, basil.",
     price: "€17.90",
     tag: "Fan Favourite",
+    category: "Something different",
   },
 
   // Pizza 4: Mushroom pizza with truffle flavour
@@ -62,6 +67,7 @@ const pizzas = [
     description: "Mushroom, parmesan, truffle oil.",
     price: "€16.90",
     tag: "Vegetarian",
+    category: "Something different",
   },
 
   // Pizza 5: Popular meat-lover pizza
@@ -70,6 +76,7 @@ const pizzas = [
     description: "Pepperoni, grounded beef, bacon, mozzarella.",
     price: "€17.90",
     tag: "Meat Lover",
+    category: "BestSellers",
   },
 
   // Pizza 6: Chicken pizza with vegetables
@@ -78,6 +85,7 @@ const pizzas = [
     description: "Chicken, peppers, red onion, mozzarella.",
     price: "€16.90",
     tag: "Popular",
+    category: "BestSellers",
   },
 
   // Pizza 7: Chicken pizza with BBQ sauce
@@ -86,6 +94,7 @@ const pizzas = [
     description: "Chicken, BBQ sauce, red onion.",
     price: "€16.50",
     tag: "Smoky",
+    category: "Something different",
   },
 
   // Pizza 8: Classic ham and pineapple pizza
@@ -94,6 +103,7 @@ const pizzas = [
     description: "Ham, pineapple, mozzarella",
     price: "€14.90",
     tag: "Classic",
+    category: "Something different",
   },
 ];
 const Section = styled.section`
@@ -114,12 +124,21 @@ const TopRow = styled.div`
   }
 `;
 
-const Title = styled(Bar)`
-  width: min(310px, 70%);
-  height: 30px;
+// Main heading above the pizza menu
+const Title = styled.h2`
+  /* Dark text */
+  color: var(--ink);
 
+  /* Large, bold heading */
+  font-size: 28px;
+  font-weight: 700;
+
+  /* Remove default heading space */
+  margin: 0;
+
+  /* Smaller heading on mobile */
   @media (max-width: 680px) {
-    height: 24px;
+    font-size: 24px;
   }
 `;
 
@@ -133,6 +152,22 @@ const Search = styled.div`
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--skeleton-soft);
+
+  /* Style the search input */
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    }
+
+    /* Style the placeholder text */
+    input: :placeholder {
+    color: var(--muted);
+    }
 
   @media (max-width: 680px) {
     width: 100%;
@@ -172,11 +207,32 @@ const Filters = styled.div`
   }
 `;
 
-const FilterPill = styled(Bar)`
-  width: ${({ $w }) => $w};
+// Category buttons for filtering the pizza menu
+const FilterPill = styled.button`
+  /* Space inside each button */
+  padding: 0 22px;
+
+  /* Button appearance */
   height: 36px;
+  border: none;
+  border-radius: 999px;
+
+  /* Active button is dark, others are light */
   background: ${({ $active }) =>
-    $active ? "var(--ink)" : "var(--skeleton-soft)"};
+    $active ? "var(--ink)" : "var(--surface-soft)"};
+
+  /* Active button has white text */
+  color: ${({ $active }) => ($active ? "white" : "var(--ink)")};
+
+  /* Text appearance */
+  font-size: 12px;
+  font-weight: 600;
+
+  /* Show hand cursor */
+  cursor: pointer;
+
+  /* Keep category text in one line */
+  white-space: nowrap;
 `;
 
 const Groups = styled.div`
@@ -466,6 +522,17 @@ const ProgressValue = styled.span`
 `;
 
 const filterWidths = ["92px", "118px", "112px", "162px", "108px", "82px"];
+// Categories displayed above the pizza menu
+const categories = [
+  "All pizzas",
+  "BestSellers",
+  "Vegetarian",
+  "Something different",
+  "Make your own", //Custom pizza builder category
+  "Sides & dips",
+  "Drinks",
+];
+
 const cardWidths = ["90%", "74%", "86%", "68%"];
 
 function Chevron({ direction = "right" }) {
@@ -528,8 +595,8 @@ function PizzaCardSkeleton({ index }) {
   );
 }
 
-// Each pizza section receives its own heading and description
-function MenuGroup({ delayOffset = 0, title, subtitle }) {
+// Each pizza section receives its own heading, description and selected category
+function MenuGroup({ delayOffset = 0, title, subtitle, activeCategory }) {
   // Store the slider's current progress (0 = beginning)
   const slideRef = useRef(null);
 
@@ -537,6 +604,17 @@ function MenuGroup({ delayOffset = 0, title, subtitle }) {
   const isDragging = useRef(false);
 
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Show all pizzas or only pizzas from selected category
+  const filteredPizzas = pizzas.filter((pizza) => {
+    // All pizzas shows every pizza
+    if (activeCategory === "All pizzas") {
+      return true;
+    }
+
+    // Or show only matching category pizza
+    return pizza.category === activeCategory;
+  });
 
   // Move the pizza slider left ot right
   const scrollSlider = (direction) => {
@@ -686,13 +764,17 @@ function MenuGroup({ delayOffset = 0, title, subtitle }) {
 
       {/* Update progress whenever the pizza slider moves */}
       <Grid ref={slideRef} onScroll={updateScrollProgress}>
-        {/* Display 8 pizza cards so the slider has content to scroll */}
-        {Array.from({ length: 8 }, (_, index) => (
+        {/* No Product at the moment message */}
+        {filteredPizzas.length === 0 && (
+          <p>No items available in this category yet.</p>
+        )}
+        {/* Display only pizzas from the selected category */}
+        {filteredPizzas.map((pizza) => (
           <PizzaCardSkeleton
             // Unique key for each pizza card
-            key={`${index}-${delayOffset}`}
-            // Add 4 to the index for the second slider
-            index={(index + delayOffset) % pizzas.length}
+            key={pizza.name}
+            // Find the correct pizza and its image
+            index={pizzas.indexOf(pizza)}
           />
         ))}
       </Grid>
@@ -718,26 +800,42 @@ function MenuGroup({ delayOffset = 0, title, subtitle }) {
 }
 
 export function MenuSection() {
+  // Remember which pizza category is selected
+  const [activeCategory, setActiveCategory] = useState("All pizzas");
+
   return (
     <Section aria-label="Menu">
       <Container>
         <TopRow>
-          <Title $tone="strong" $shimmer={false} />
+          {/* Heading for the pizza menu */}
+          <Title>What are you craving?</Title>
+          {/* Search field for finding pizzas */}
           <Search>
-            <SearchGlyph $size="12px" $shimmer={false} />
-            <SearchLine $tone="base" />
+            <SearchGlyph aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search the menu"
+              aria-label="Search the menu"
+            />
           </Search>
         </TopRow>
 
-        <Filters aria-hidden="true">
-          {filterWidths.map((width, index) => (
+        {/* Display the six pizza category buttons */}
+        <Filters>
+          {categories.map((category, index) => (
             <FilterPill
-              key={width}
-              $w={width}
-              $active={index === 0}
-              $shimmer={false}
-              $radius="var(--radius-pill)"
-            />
+              // Give each button a unique key
+              key={category}
+              // Highlight the currently selected category
+              $active={activeCategory === category}
+              // Change the selected category when clicked
+              onClick={() => setActiveCategory(category)}
+              // Prevent the button from submitting a form
+              type="button"
+            >
+              {/* Display the category name */}
+              {category}
+            </FilterPill>
           ))}
         </Filters>
 
@@ -746,6 +844,7 @@ export function MenuSection() {
           <MenuGroup
             title="The crowd favourites"
             subtitle="The ones you'll come back for again and again."
+            activeCategory={activeCategory}
           />
 
           {/* Second pizza section */}
@@ -753,6 +852,7 @@ export function MenuSection() {
             delayOffset={4}
             title="A little less ordinary"
             subtitle="New Favourites for your next pizza night."
+            activeCategory={activeCategory}
           />
         </Groups>
       </Container>
