@@ -58,6 +58,7 @@ const MenuNavigation = styled.div`
       overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: none;
+      overscroll-behavior-x: contain;
 
       &::-webkit-scrollbar {
         display: none;

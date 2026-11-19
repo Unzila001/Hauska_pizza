@@ -64,6 +64,7 @@ export class Cart {
     const menuItem = getMenuItem(menuItemId);
     if (!menuItem) return;
 
+    //TODO: Update the toppings according to the sql table later on
     const size = Number(options.size ?? 1);
     const toppingIds = [...(options.toppingIds ?? [])]
       .map(Number)

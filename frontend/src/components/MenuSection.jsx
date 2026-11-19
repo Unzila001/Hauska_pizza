@@ -3,7 +3,7 @@ import { Circle, Container } from "@hauska/Skeleton";
 
 // UseRef references the slider element
 // useState stores the current scroll progress
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { pizzaImages, pizzas } from "@hauska/data/menu";
 import { ChevronIcon } from "@hauska/icons";
@@ -99,6 +99,7 @@ const Filters = styled.div`
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
     scrollbar-width: none;
+    overscroll-behavior-x: contain;
 
     &::-webkit-scrollbar {
       display: none;
@@ -201,6 +202,9 @@ const Grid = styled.div`
 
   /* Allow horizontal scrolling */
   overflow-x: auto;
+
+  /* Prevent carousel overscroll from moving the whole page */
+  overscroll-behavior-x: contain;
 
   /* Make scrolling smooth */
   scroll-behavior: smooth;
@@ -342,6 +346,8 @@ const ProgressRail = styled.div`
   cursor: pointer;
   /* Prevent text selection */
   user-select: none;
+  /* Let dragging the rail work without scrolling the page on touch */
+  touch-action: none;
 `;
 
 const ProgressValue = styled.span`
@@ -409,6 +415,7 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
   const isDragging = useRef(false);
 
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [canScroll, setCanScroll] = useState(false);
 
   // Show all pizzas or only pizzas from selected category
   const filteredPizzas = pizzas
@@ -422,6 +429,31 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
       return pizza.category === activeCategory;
     })
     .slice(start, limit === undefined ? undefined : start + limit);
+
+  useEffect(() => {
+    const slider = slideRef.current;
+    if (!slider) return undefined;
+
+    const updateScrollability = () => {
+      const scrollable = slider.scrollWidth - slider.clientWidth > 4;
+      setCanScroll(scrollable);
+
+      if (!scrollable) {
+        setScrollProgress(0);
+      }
+    };
+
+    updateScrollability();
+
+    const observer = new ResizeObserver(updateScrollability);
+    observer.observe(slider);
+    window.addEventListener("resize", updateScrollability);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScrollability);
+    };
+  }, [filteredPizzas.length, activeCategory]);
 
   // Move the pizza slider left ot right
   const scrollSlider = (direction) => {
@@ -548,25 +580,27 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
           <GroupTitle>{title}</GroupTitle>
           <GroupSubtitle>{subtitle}</GroupSubtitle>
         </GroupTitles>
-        <Controls>
-          {/* Click to move the pizza slider to the left */}
-          <Arrow
-            type="button"
-            aria-label="Scroll left"
-            onClick={() => scrollSlider(-1)}
-          >
-            <ChevronIcon direction="left" />
-          </Arrow>
+        {canScroll && (
+          <Controls>
+            {/* Click to move the pizza slider to the left */}
+            <Arrow
+              type="button"
+              aria-label="Scroll left"
+              onClick={() => scrollSlider(-1)}
+            >
+              <ChevronIcon direction="left" />
+            </Arrow>
 
-          {/* Click to move the pizza slider to the right */}
-          <Arrow
-            type="button"
-            aria-label="Scroll right"
-            onClick={() => scrollSlider(1)}
-          >
-            <ChevronIcon />
-          </Arrow>
-        </Controls>
+            {/* Click to move the pizza slider to the right */}
+            <Arrow
+              type="button"
+              aria-label="Scroll right"
+              onClick={() => scrollSlider(1)}
+            >
+              <ChevronIcon />
+            </Arrow>
+          </Controls>
+        )}
       </GroupHeader>
 
       {/* Update progress whenever the pizza slider moves */}
@@ -587,21 +621,23 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
       </Grid>
 
       {/* Progress bar for controlling the pizza slider */}
-      <ProgressRail
-        // Move pizzas when the progress bar is clicked
-        onClick={handleProgressClick}
-        // Start dragging when the mouse button is pressed
-        onPointerDown={handleDragStart}
-        // Move pizzas while dragging the mouse
-        onPointerMove={handleDragMove}
-        // Stop dragging when the mouse button is released
-        onPointerUp={handleDragEnd}
-        // Stop dragging if the browser cancels the action
-        onPointerCancel={handleDragEnd}
-      >
-        {/* Black indicator showing slider progress */}
-        <ProgressValue $progress={scrollProgress} />
-      </ProgressRail>
+      {canScroll && (
+        <ProgressRail
+          // Move pizzas when the progress bar is clicked
+          onClick={handleProgressClick}
+          // Start dragging when the mouse button is pressed
+          onPointerDown={handleDragStart}
+          // Move pizzas while dragging the mouse
+          onPointerMove={handleDragMove}
+          // Stop dragging when the mouse button is released
+          onPointerUp={handleDragEnd}
+          // Stop dragging if the browser cancels the action
+          onPointerCancel={handleDragEnd}
+        >
+          {/* Black indicator showing slider progress */}
+          <ProgressValue $progress={scrollProgress} />
+        </ProgressRail>
+      )}
     </Group>
   );
 }
