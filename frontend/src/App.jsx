@@ -12,8 +12,11 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* These pages are only for guest who are not logged in */}
         <Route element={<GuestOnly />}>
+          {/* Show loggin page */}
           <Route path="login" element={<Login />} />
+          {/* Show registration page */}
           <Route path="register" element={<Register />} />
         </Route>
 
