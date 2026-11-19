@@ -1,6 +1,9 @@
 import styled from "styled-components";
 import { Circle, Container } from "@hauska/Skeleton";
 
+// Allows navigation between React pages
+import { useNavigate } from "react-router-dom";
+
 // UseRef references the slider element
 // useState stores the current scroll progress
 import { useEffect, useRef, useState } from "react";
@@ -665,6 +668,8 @@ export function MenuSection() {
   // Remember which pizza category is selected
   const [activeCategory, setActiveCategory] = useState("All pizzas");
 
+  // Allow navigate to another page
+  const navigate = useNavigate();
   return (
     <Section aria-label="Menu">
       <Container>
@@ -688,9 +693,18 @@ export function MenuSection() {
             <CategoryButton
               key={category}
               active={activeCategory === category}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => {
+                // If the user clicks "ALL PIZZAS", open the menu page
+                if (category === "All pizzas") {
+                  navigate("/menu");
+                } else {
+                  // Other category buttons continue filtering pizzas
+                  setActiveCategory(category);
+                }
+              }}
             >
-              {category}
+              {/* Display "View Full Menu" */}
+              {category === "All pizzas" ? "View All" : category}
             </CategoryButton>
           ))}
         </Filters>
