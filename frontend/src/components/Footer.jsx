@@ -273,7 +273,7 @@ export function Footer() {
       </Bottom>
 
       <Attribution>
-        <Credits>Made with ❤️ from Alex, Unzila and Igor</Credits>
+        <Credits>Made with ❤️ from Alex, Unzila, Jukka and Igor</Credits>
         <AttributionLink
           href="https://leafletjs.com/"
           target="_blank"
