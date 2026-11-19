@@ -5,6 +5,7 @@ import { Register } from "@hauska/auth/Register";
 import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
+import { Menu } from "./pages/Menu";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
 
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="menu" element={<Menu />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
