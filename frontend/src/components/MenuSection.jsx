@@ -5,7 +5,7 @@ import { Circle, Container } from "@hauska/Skeleton";
 // useState stores the current scroll progress
 import { useRef, useState } from "react";
 
-import { formatPrice, pizzaItems as pizzas } from "@hauska/data/menu";
+import { pizzaImages, pizzas } from "@hauska/data/menu";
 import { ChevronIcon } from "@hauska/icons";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
@@ -383,7 +383,7 @@ function PizzaCardSkeleton({ index }) {
   return (
     <Card>
       <Media>
-        <PizzaImage src={pizza.image} alt={pizza.name} />
+        <PizzaImage src={pizzaImages[index]} alt={pizza.name} />
 
         <MediaTag>{pizza.tag}</MediaTag>
       </Media>
@@ -393,15 +393,15 @@ function PizzaCardSkeleton({ index }) {
       </CardBody>
 
       <CardFooter>
-        <strong>{formatPrice(pizza.priceCents)}</strong>
-        <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
+        <strong>{pizza.price}</strong>
+        <AddToCartButton menuItemId={index + 1} label={pizza.name} />
       </CardFooter>
     </Card>
   );
 }
 
 // Each pizza section receives its own heading, description and selected category
-function MenuGroup({ title, subtitle, activeCategory }) {
+function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
   // Store the slider's current progress (0 = beginning)
   const slideRef = useRef(null);
 
@@ -411,15 +411,17 @@ function MenuGroup({ title, subtitle, activeCategory }) {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   // Show all pizzas or only pizzas from selected category
-  const filteredPizzas = pizzas.filter((pizza) => {
-    // All pizzas shows every pizza
-    if (activeCategory === "All pizzas") {
-      return true;
-    }
+  const filteredPizzas = pizzas
+    .filter((pizza) => {
+      // All pizzas shows every pizza
+      if (activeCategory === "All pizzas") {
+        return true;
+      }
 
-    // Or show only matching category pizza
-    return pizza.category === activeCategory;
-  });
+      // Or show only matching category pizza
+      return pizza.category === activeCategory;
+    })
+    .slice(start, limit === undefined ? undefined : start + limit);
 
   // Move the pizza slider left ot right
   const scrollSlider = (direction) => {
@@ -644,6 +646,8 @@ export function MenuSection() {
             title="The crowd favourites"
             subtitle="The ones you'll come back for again and again"
             activeCategory={activeCategory}
+            start={0}
+            limit={4}
           />
 
           {/* Second pizza section */}
@@ -651,6 +655,7 @@ export function MenuSection() {
             title="A little less ordinary"
             subtitle="New Favourites for your next pizza night"
             activeCategory={activeCategory}
+            start={4}
           />
         </Groups>
       </Container>

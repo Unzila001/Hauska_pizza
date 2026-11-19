@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-import { formatPrice, pizzaItems as pizzas } from "@hauska/data/menu";
+import { pizzaImages, pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 
@@ -200,21 +200,25 @@ const CardBottom = styled.div`
 function PizzaCards({ items }) {
   return (
     <PizzaGrid>
-      {items.map((pizza) => (
-        <PizzaCard key={pizza.name}>
-          <Tag>{pizza.tag}</Tag>
-          <img src={pizza.image} alt={pizza.name} />
-          <h3>{pizza.name}</h3>
-          <p>{pizza.description}</p>
-          <CardBottom>
-            <strong>{formatPrice(pizza.priceCents)}</strong>
-            <AddToCartButton
-              menuItemId={pizza.id}
-              label={pizza.name}
-            />
-          </CardBottom>
-        </PizzaCard>
-      ))}
+      {items.map((pizza) => {
+        const index = pizzas.indexOf(pizza);
+
+        return (
+          <PizzaCard key={pizza.name}>
+            <Tag>{pizza.tag}</Tag>
+            <img src={pizzaImages[index]} alt={pizza.name} />
+            <h3>{pizza.name}</h3>
+            <p>{pizza.description}</p>
+            <CardBottom>
+              <strong>{pizza.price}</strong>
+              <AddToCartButton
+                menuItemId={index + 1}
+                label={pizza.name}
+              />
+            </CardBottom>
+          </PizzaCard>
+        );
+      })}
     </PizzaGrid>
   );
 }
@@ -235,7 +239,7 @@ export function Menu() {
   });
 
   const crowdFavourites = filteredPizzas.slice(0, 4);
-  const houseSpecials = filteredPizzas.slice(4, 8);
+  const houseSpecials = filteredPizzas.slice(4);
 
   return (
     <Main>
