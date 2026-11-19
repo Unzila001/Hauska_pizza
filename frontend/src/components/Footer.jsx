@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { Link } from "react-router-dom";
 import LogoImage from "../assets/logo.png";
 import { Container } from "@hauska/Skeleton";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@hauska/icons";
 
 const FooterBar = styled.footer`
   margin-top: 64px;
@@ -167,12 +168,23 @@ const LegalLink = styled(Link)`
 
 const Attribution = styled(Container)`
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   padding-bottom: 22px;
 
   @media (max-width: 640px) {
-    justify-content: flex-start;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
+`;
+
+const Credits = styled.p`
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 `;
 
 const AttributionLink = styled.a`
@@ -198,52 +210,6 @@ const AttributionLink = styled.a`
   }
 `;
 
-function InstagramIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      aria-hidden="true"
-    >
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H8v2.8h2.5v7h3Z" />
-    </svg>
-  );
-}
-
-function TikTokIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.5.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.08-.14 1.62.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" />
-    </svg>
-  );
-}
-
 export function Footer() {
   return (
     <FooterBar>
@@ -252,7 +218,7 @@ export function Footer() {
           <Link to="/" aria-label="Hauska Pizza homepage">
             <Logo src={LogoImage} alt="Hauska Pizza" />
           </Link>
-          <Tagline>Good pizza. Good mood.</Tagline>
+          <Tagline>Good pizza. Good mood</Tagline>
         </Brand>
 
         <Column>
@@ -264,9 +230,7 @@ export function Footer() {
         <Column>
           <ColumnTitle>Get in touch</ColumnTitle>
           <FooterLink to="/find-us">Find us</FooterLink>
-          <FooterLink to="/allergens">
-            Allergens &amp; dietary info
-          </FooterLink>
+          <FooterLink to="/allergens">Allergens &amp; dietary info</FooterLink>
         </Column>
 
         <Column>
@@ -301,7 +265,7 @@ export function Footer() {
       </Top>
 
       <Bottom>
-        <Copyright>&copy; 2026 HauskaPizza, All rights reserved.</Copyright>
+        <Copyright>&copy; 2026 HauskaPizza, All rights reserved</Copyright>
         <Legal>
           <LegalLink to="/privacy">Privacy policy</LegalLink>
           <LegalLink to="/terms">Terms &amp; conditions</LegalLink>
@@ -309,6 +273,7 @@ export function Footer() {
       </Bottom>
 
       <Attribution>
+        <Credits>Made with ❤️ from Alex, Unzila and Igor</Credits>
         <AttributionLink
           href="https://leafletjs.com/"
           target="_blank"

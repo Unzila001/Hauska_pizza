@@ -1,111 +1,15 @@
 import styled from "styled-components";
-import { Bar, Box, Circle, Container } from "@hauska/Skeleton";
+import { Circle, Container } from "@hauska/Skeleton";
 
 // UseRef references the slider element
 // useState stores the current scroll progress
 import { useRef, useState } from "react";
 
-// Import pizza pics from the assets folder.
-import Margherita from "../assets/margherita.png";
-import Pepperoni from "../assets/pepperoni.png";
-import Burrata from "../assets/burrata.png";
-import Truffle from "../assets/truffle.png";
-import MeatLover from "../assets/meat-lover.png";
-import ChickenSupreme from "../assets/chicken-supreme.png";
-import BBQChicken from "../assets/bbq-chicken.png";
-import Hawaiian from "../assets/hawaiian.png";
+import { formatPrice, pizzaItems as pizzas } from "@hauska/data/menu";
+import { ChevronIcon } from "@hauska/icons";
+import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { CategoryButton } from "@hauska/CategoryButton";
 
-// Pizza image array, same order as to display
-const pizzaImages = [
-  Margherita,
-  Pepperoni,
-  Burrata,
-  Truffle,
-  MeatLover,
-  ChickenSupreme,
-  BBQChicken,
-  Hawaiian,
-];
-
-// Information for each pizza, in the same order as pizzaImages
-// Each pizza is stored as an obect insode the array
-const pizzas = [
-  // Pizza 1: Classic Vegetarian pizzza
-  {
-    name: "Margherita", // Name displayed on the pizza card
-    description: "Tomato, mozzarella, fresh basil, olive oil.", //Ingredients
-    price: "€12.90", //Price displayed on the card
-
-    // Short category label displayed on the pizza photograph
-    tag: "Classic",
-
-    // Category used to filter pizzas
-    category: "Vegetarian",
-  },
-
-  // Pizza 2: Popular pepperoni pizza
-  {
-    name: "Pepperoni Party",
-    description: "Tomato, mozzarella, crispy pepperoni",
-    price: "€15.90",
-    tag: "BestSeller",
-    category: "BestSellers",
-  },
-
-  // Pizza :3 Pizza with creamy burrata cheese
-  {
-    name: "Burrata Bliss",
-    description: "Tomato, ceamy burrata, cherry tomatoes, basil.",
-    price: "€17.90",
-    tag: "Fan Favourite",
-    category: "Something different",
-  },
-
-  // Pizza 4: Mushroom pizza with truffle flavour
-  {
-    name: "Truffle Shuffle",
-    description: "Mushroom, parmesan, truffle oil.",
-    price: "€16.90",
-    tag: "Vegetarian",
-    category: "Something different",
-  },
-
-  // Pizza 5: Popular meat-lover pizza
-  {
-    name: "Meat Lover",
-    description: "Pepperoni, grounded beef, bacon, mozzarella.",
-    price: "€17.90",
-    tag: "Meat Lover",
-    category: "BestSellers",
-  },
-
-  // Pizza 6: Chicken pizza with vegetables
-  {
-    name: "Chicken Supreme",
-    description: "Chicken, peppers, red onion, mozzarella.",
-    price: "€16.90",
-    tag: "Popular",
-    category: "BestSellers",
-  },
-
-  // Pizza 7: Chicken pizza with BBQ sauce
-  {
-    name: "BBQ Chicken",
-    description: "Chicken, BBQ sauce, red onion.",
-    price: "€16.50",
-    tag: "Smoky",
-    category: "Something different",
-  },
-
-  // Pizza 8: Classic ham and pineapple pizza
-  {
-    name: "Hawaiian",
-    description: "Ham, pineapple, mozzarella",
-    price: "€14.90",
-    tag: "Classic",
-    category: "Something different",
-  },
-];
 const Section = styled.section`
   display: flex;
   flex-direction: column;
@@ -182,11 +86,6 @@ const SearchGlyph = styled(Circle)`
   background: transparent;
 `;
 
-const SearchLine = styled(Bar)`
-  width: 54%;
-  height: 9px;
-`;
-
 const Filters = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -205,34 +104,6 @@ const Filters = styled.div`
       display: none;
     }
   }
-`;
-
-// Category buttons for filtering the pizza menu
-const FilterPill = styled.button`
-  /* Space inside each button */
-  padding: 0 22px;
-
-  /* Button appearance */
-  height: 36px;
-  border: none;
-  border-radius: 999px;
-
-  /* Active button is dark, others are light */
-  background: ${({ $active }) =>
-    $active ? "var(--ink)" : "var(--surface-soft)"};
-
-  /* Active button has white text */
-  color: ${({ $active }) => ($active ? "white" : "var(--ink)")};
-
-  /* Text appearance */
-  font-size: 12px;
-  font-weight: 600;
-
-  /* Show hand cursor */
-  cursor: pointer;
-
-  /* Keep category text in one line */
-  white-space: nowrap;
 `;
 
 const Groups = styled.div`
@@ -295,6 +166,24 @@ const Arrow = styled.button`
   color: var(--ink);
   background: var(--skeleton-soft);
   opacity: ${({ $muted }) => ($muted ? 0.55 : 1)};
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    opacity 160ms ease;
+
+  &:hover {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  &:active {
+    color: #d93a5c;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
   @media (max-width: 640px) {
     width: 32px;
@@ -359,12 +248,6 @@ const Card = styled.div`
 
 const Media = styled.div`
   position: relative;
-`;
-
-const MediaImage = styled(Box)`
-  aspect-ratio: 1.22 / 1;
-  height: auto;
-  border-radius: var(--radius-md);
 `;
 
 // Display each pizza pic inside a rounded card
@@ -436,54 +319,16 @@ const CardBody = styled.div`
   }
 `;
 
-const CardTitle = styled(Bar)`
-  width: 58%;
-  height: 16px;
-  margin-bottom: 2px;
-`;
-
-const CardText = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: 9px;
-`;
-
 const CardFooter = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-top: 10px;
-`;
-
-const Price = styled(Bar)`
-  width: 46px;
-  height: 13px;
+  margin-bottom: 10px;
 `;
 
 // Pink circular button for adding a pizza
-const AddButton = styled.button`
-  /* Center the + symbol */
-  display: grid;
-  place-items: center;
-
-  /* Button size */
-  width: 34px;
-  height: 34px;
-
-  /* Pink background and rounded shape */
-  background: var(--blush);
-  border: none;
-  border-radius: 50%;
-
-  /* Pink plus symbol */
-  color: var(--accent);
-  font-size: 22px;
-  font-weight: 400;
-
-  /* Show hand cursor */
-  cursoe: pointer;
-`;
-
 const ProgressRail = styled.div`
   position: relative;
   /* Larger invisible area for easier mouse interaction */
@@ -521,7 +366,6 @@ const ProgressValue = styled.span`
   }
 `;
 
-const filterWidths = ["92px", "118px", "112px", "162px", "108px", "82px"];
 // Categories displayed above the pizza menu
 const categories = [
   "All pizzas",
@@ -533,70 +377,31 @@ const categories = [
   "Drinks",
 ];
 
-const cardWidths = ["90%", "74%", "86%", "68%"];
-
-function Chevron({ direction = "right" }) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{
-        transform: direction === "left" ? "rotate(180deg)" : undefined,
-      }}
-    >
-      <path
-        d="M2.75 8h10.5M9.25 3.75 13.5 8l-4.25 4.25"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function PizzaCardSkeleton({ index }) {
+  const pizza = pizzas[index];
+
   return (
     <Card>
       <Media>
-        {/* Display Margherita in the first card */}
-        <PizzaImage
-          src={pizzaImages[index]}
-          alt={`Pizza number ${index + 1}`}
-        />
+        <PizzaImage src={pizza.image} alt={pizza.name} />
 
-        {/* Display the category label from the pizza array */}
-        <MediaTag>{pizzas[index].tag}</MediaTag>
+        <MediaTag>{pizza.tag}</MediaTag>
       </Media>
       <CardBody>
-        {/* Display the pizza name from pizzas array */}
-        <h3>{pizzas[index].name}</h3>
-
-        {/* Display the ingredients for this pizza */}
-        <p>{pizzas[index].description}</p>
+        <h3>{pizza.name}</h3>
+        <p>{pizza.description}</p>
       </CardBody>
 
       <CardFooter>
-        {/* Display the price for this pizza */}
-        <strong>{pizzas[index].price}</strong>
-
-        {/* + button for adding a pizza to cart */}
-        <AddButton
-          type="button"
-          aria-label={`Add ${pizzas[index].name} to cart`}
-        >
-          +
-        </AddButton>
+        <strong>{formatPrice(pizza.priceCents)}</strong>
+        <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
       </CardFooter>
     </Card>
   );
 }
 
 // Each pizza section receives its own heading, description and selected category
-function MenuGroup({ delayOffset = 0, title, subtitle, activeCategory }) {
+function MenuGroup({ title, subtitle, activeCategory }) {
   // Store the slider's current progress (0 = beginning)
   const slideRef = useRef(null);
 
@@ -748,7 +553,7 @@ function MenuGroup({ delayOffset = 0, title, subtitle, activeCategory }) {
             aria-label="Scroll left"
             onClick={() => scrollSlider(-1)}
           >
-            <Chevron direction="left" />
+            <ChevronIcon direction="left" />
           </Arrow>
 
           {/* Click to move the pizza slider to the right */}
@@ -757,7 +562,7 @@ function MenuGroup({ delayOffset = 0, title, subtitle, activeCategory }) {
             aria-label="Scroll right"
             onClick={() => scrollSlider(1)}
           >
-            <Chevron />
+            <ChevronIcon />
           </Arrow>
         </Controls>
       </GroupHeader>
@@ -766,7 +571,7 @@ function MenuGroup({ delayOffset = 0, title, subtitle, activeCategory }) {
       <Grid ref={slideRef} onScroll={updateScrollProgress}>
         {/* No Product at the moment message */}
         {filteredPizzas.length === 0 && (
-          <p>No items available in this category yet.</p>
+          <p>No items available in this category yet</p>
         )}
         {/* Display only pizzas from the selected category */}
         {filteredPizzas.map((pizza) => (
@@ -822,20 +627,14 @@ export function MenuSection() {
 
         {/* Display the six pizza category buttons */}
         <Filters>
-          {categories.map((category, index) => (
-            <FilterPill
-              // Give each button a unique key
+          {categories.map((category) => (
+            <CategoryButton
               key={category}
-              // Highlight the currently selected category
-              $active={activeCategory === category}
-              // Change the selected category when clicked
+              active={activeCategory === category}
               onClick={() => setActiveCategory(category)}
-              // Prevent the button from submitting a form
-              type="button"
             >
-              {/* Display the category name */}
               {category}
-            </FilterPill>
+            </CategoryButton>
           ))}
         </Filters>
 
@@ -843,15 +642,14 @@ export function MenuSection() {
           {/* First pizza section */}
           <MenuGroup
             title="The crowd favourites"
-            subtitle="The ones you'll come back for again and again."
+            subtitle="The ones you'll come back for again and again"
             activeCategory={activeCategory}
           />
 
           {/* Second pizza section */}
           <MenuGroup
-            delayOffset={4}
             title="A little less ordinary"
-            subtitle="New Favourites for your next pizza night."
+            subtitle="New Favourites for your next pizza night"
             activeCategory={activeCategory}
           />
         </Groups>

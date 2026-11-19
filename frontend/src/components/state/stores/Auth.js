@@ -21,9 +21,7 @@ export class Auth {
 
     this.apiUrl = apiUrl.replace(/\/+$/, "");
     this.fetchImpl =
-      typeof fetchImpl === "function"
-        ? fetchImpl.bind(globalThis)
-        : fetchImpl;
+      typeof fetchImpl === "function" ? fetchImpl.bind(globalThis) : fetchImpl;
 
     makeObservable(this, {
       user: observable,

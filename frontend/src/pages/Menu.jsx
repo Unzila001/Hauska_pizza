@@ -1,72 +1,15 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-import margherita from "../assets/margherita.png";
-import pepperoni from "../assets/pepperoni.png";
-import burrata from "../assets/burrata.png";
-import truffle from "../assets/truffle.png";
-import meatLover from "../assets/meat-lover.png";
-import chickenSupreme from "../assets/chicken-supreme.png";
-import bbqChicken from "../assets/bbq-chicken.png";
-import hawaiian from "../assets/hawaiian.png";
+import { formatPrice, pizzaItems as pizzas } from "@hauska/data/menu";
+import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { CategoryButton } from "@hauska/CategoryButton";
 
-const pizzas = [
-  {
-    name: "Margherita",
-    description: "Tomato, mozzarella, fresh basil, olive oil.",
-    price: "€12.90",
-    tag: "Classic",
-    image: margherita,
-  },
-  {
-    name: "Pepperoni Party",
-    description: "Tomato, mozzarella, crispy pepperoni",
-    price: "€15.90",
-    tag: "Best Seller",
-    image: pepperoni,
-  },
-  {
-    name: "Burrata Bliss",
-    description: "Tomato, creamy burrata, cherry tomatoes, basil.",
-    price: "€17.90",
-    tag: "Fan Favourite",
-    image: burrata,
-  },
-  {
-    name: "Truffle Shuffle",
-    description: "Mushroom, parmesan, truffle oil.",
-    price: "€16.90",
-    tag: "Vegetarian",
-    image: truffle,
-  },
-  {
-    name: "Meat Lover",
-    description: "Pepperoni, ground beef, bacon, mozzarella.",
-    price: "€17.90",
-    tag: "Meat Lover",
-    image: meatLover,
-  },
-  {
-    name: "Chicken Supreme",
-    description: "Chicken, peppers, red onion, mozzarella.",
-    price: "€16.90",
-    tag: "Popular",
-    image: chickenSupreme,
-  },
-  {
-    name: "BBQ Chicken",
-    description: "Chicken, BBQ sauce, red onion.",
-    price: "€16.50",
-    tag: "Smoky",
-    image: bbqChicken,
-  },
-  {
-    name: "Hawaiian",
-    description: "Ham, pineapple, mozzarella",
-    price: "€14.90",
-    tag: "Classic",
-    image: hawaiian,
-  },
+const menuCategories = [
+  { label: "All pizzas", value: "All pizzas" },
+  { label: "Best sellers", value: "BestSellers" },
+  { label: "Vegetarian", value: "Vegetarian" },
+  { label: "Something different", value: "Something different" },
 ];
 
 const Main = styled.main`
@@ -108,20 +51,18 @@ const MenuNavigation = styled.div`
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-  }
 
-  .categories button {
-    border: 1px solid #eeeeee;
-    background: white;
-    padding: 9px 16px;
-    border-radius: 30px;
-    cursor: pointer;
-  }
+    @media (max-width: 700px) {
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
 
-  .categories button.active {
-    background: #ff385c;
-    color: white;
-    border-color: #ff385c;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
   }
 
   .search {
@@ -130,25 +71,28 @@ const MenuNavigation = styled.div`
     gap: 8px;
   }
 
-  .search button {
-    padding: 10px 16px;
-    border: 1px solid #eeeeee;
-    border-radius: 30px;
-    background: white;
-    cursor: pointer;
-    font-size: 14px;
-  }
-
-  .search button:hover {
-    background: #f8f8f8;
-  }
-
   .search input {
-    width: 150px;
-    padding: 10px 14px;
-    border: 1px solid #eeeeee;
-    border-radius: 30px;
+    width: 190px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 13px;
     outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+
+    &::placeholder {
+      color: var(--muted);
+    }
+
+    &:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(236, 69, 105, 0.12);
+    }
   }
 
   @media (max-width: 700px) {
@@ -251,17 +195,6 @@ const CardBottom = styled.div`
   strong {
     font-size: 17px;
   }
-
-  button {
-    background: #ff385c;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 34px;
-    height: 34px;
-    font-size: 22px;
-    cursor: pointer;
-  }
 `;
 
 function PizzaCards({ items }) {
@@ -274,10 +207,11 @@ function PizzaCards({ items }) {
           <h3>{pizza.name}</h3>
           <p>{pizza.description}</p>
           <CardBottom>
-            <strong>{pizza.price}</strong>
-            <button type="button" aria-label={`Add ${pizza.name}`}>
-              +
-            </button>
+            <strong>{formatPrice(pizza.priceCents)}</strong>
+            <AddToCartButton
+              menuItemId={pizza.id}
+              label={pizza.name}
+            />
           </CardBottom>
         </PizzaCard>
       ))}
@@ -287,9 +221,18 @@ function PizzaCards({ items }) {
 
 export function Menu() {
   const [searchTerm, setSearchTerm] = useState("");
-  const filteredPizzas = pizzas.filter((pizza) =>
-    pizza.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const [activeCategory, setActiveCategory] = useState("All pizzas");
+
+  const isFiltering = Boolean(searchTerm) || activeCategory !== "All pizzas";
+  const filteredPizzas = pizzas.filter((pizza) => {
+    const matchesSearch = pizza.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      activeCategory === "All pizzas" || pizza.category === activeCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   const crowdFavourites = filteredPizzas.slice(0, 4);
   const houseSpecials = filteredPizzas.slice(4, 8);
@@ -302,14 +245,18 @@ export function Menu() {
         </div>
 
         <div className="categories">
-          <button className="active">All pizzas</button>
-          <button>Best sellers</button>
-          <button>Vegetarian</button>
-          <button>Something different</button>
+          {menuCategories.map((category) => (
+            <CategoryButton
+              key={category.value}
+              active={activeCategory === category.value}
+              onClick={() => setActiveCategory(category.value)}
+            >
+              {category.label}
+            </CategoryButton>
+          ))}
         </div>
 
         <div className="search">
-          <button>Filter</button>
           <input
             type="text"
             placeholder="Search pizza..."
@@ -322,43 +269,40 @@ export function Menu() {
       <MenuContainer>
         <Heading>
           <h1>The menu</h1>
-          <p>Slow dough. Great toppings. Something for everyone.</p>
+          <p>Slow dough. Great toppings. Something for everyone</p>
         </Heading>
 
-        {searchTerm ? (
+        {isFiltering ? (
           <MenuSection>
             <SectionHeading>
               <span>01</span>
-              <h2>Search results</h2>
+              <h2>Results</h2>
             </SectionHeading>
             <PizzaCards items={filteredPizzas} />
           </MenuSection>
         ) : (
-          <MenuSection>
-            <SectionHeading>
-              <span>01</span>
-              <h2>Crowd favourites</h2>
-            </SectionHeading>
-            <PizzaCards items={crowdFavourites} />
-          </MenuSection>
-        )}
-        {!searchTerm && (
-          <MenuSection>
-            <SectionHeading>
-              <span>02</span>
-              <h2>House specials</h2>
-            </SectionHeading>
-            <PizzaCards items={houseSpecials} />
-          </MenuSection>
-        )}
-
-        {!searchTerm && (
-          <MenuSection>
-            <SectionHeading>
-              <span>03</span>
-              <h2>Drinks</h2>
-            </SectionHeading>
-          </MenuSection>
+          <>
+            <MenuSection>
+              <SectionHeading>
+                <span>01</span>
+                <h2>Crowd favourites</h2>
+              </SectionHeading>
+              <PizzaCards items={crowdFavourites} />
+            </MenuSection>
+            <MenuSection>
+              <SectionHeading>
+                <span>02</span>
+                <h2>House specials</h2>
+              </SectionHeading>
+              <PizzaCards items={houseSpecials} />
+            </MenuSection>
+            <MenuSection>
+              <SectionHeading>
+                <span>03</span>
+                <h2>Drinks</h2>
+              </SectionHeading>
+            </MenuSection>
+          </>
         )}
       </MenuContainer>
     </Main>

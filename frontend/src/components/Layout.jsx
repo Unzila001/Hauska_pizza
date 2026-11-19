@@ -1,7 +1,12 @@
 import { useEffect } from "react";
+import styled from "styled-components";
 import { Outlet, useLocation } from "react-router-dom";
 import { Header } from "@hauska/Header";
 import { Footer } from "@hauska/Footer";
+
+const HeaderSpacer = styled.div`
+  height: calc(var(--header-height) + 1px);
+`;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -18,6 +23,7 @@ export function Layout() {
     <>
       <ScrollToTop />
       <Header />
+      <HeaderSpacer aria-hidden="true" />
       <Outlet />
       <Footer />
     </>

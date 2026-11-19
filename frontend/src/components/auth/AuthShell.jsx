@@ -110,9 +110,7 @@ export function AuthShell({ title, children }) {
       </Main>
 
       <Footer>
-        <Copyright>
-          &copy; 2026 HauskaPizza, All rights reserved.
-        </Copyright>
+        <Copyright>&copy; 2026 HauskaPizza, All rights reserved</Copyright>
       </Footer>
     </Page>
   );

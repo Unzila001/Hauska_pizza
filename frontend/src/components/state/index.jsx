@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { reaction } from "mobx";
 import localforage from "localforage";
-import { Auth } from "./stores";
+import { Auth, Cart } from "./stores";
 
 function getStorageKey(store) {
   const [key] = Object.keys(store.default());
@@ -18,7 +18,11 @@ function getStorageKey(store) {
 export class State {
   constructor() {
     this.auth = new Auth();
-    this.persistent = [this.auth].map((store) => [getStorageKey(store), store]);
+    this.cart = new Cart();
+    this.persistent = [this.auth, this.cart].map((store) => [
+      getStorageKey(store),
+      store,
+    ]);
     this.disposers = [];
   }
 

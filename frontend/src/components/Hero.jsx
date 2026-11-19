@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { Bar, Container } from "@hauska/Skeleton";
+import { useNavigate } from "react-router-dom";
+import { Container } from "@hauska/Skeleton";
 
 // import Hero Pizza image from assets folder
 import HeroPizza from "../assets/Hero-pizza.png";
@@ -44,38 +45,6 @@ const Eyebrow = styled.p`
   margin: 0 0 8px;
 `;
 
-const Heading = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 6px;
-`;
-
-const HeadingLine = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: clamp(36px, 4.4vw, 58px);
-  border-radius: 12px;
-  background: var(--skeleton-strong);
-
-  @media (max-width: 880px) {
-    height: clamp(32px, 7vw, 48px);
-  }
-`;
-
-const Paragraph = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  width: 100%;
-  max-width: 440px;
-`;
-
-const ParagraphLine = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: 11px;
-`;
-
 // Pink call-to-action button for the Hero section
 const Cta = styled.a`
   /* Keep the text centered */
@@ -106,19 +75,6 @@ const Cta = styled.a`
 
   /* Show hand cursor when hovering */
   cursor: pointer;
-`;
-
-const Note = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 40px;
-`;
-
-const NoteText = styled(Bar)`
-  width: 134px;
-  height: 9px;
 `;
 
 const Media = styled.div`
@@ -179,16 +135,6 @@ const Badge = styled.div`
   }
 `;
 
-const BadgeTitle = styled(Bar)`
-  width: 144px;
-  height: 11px;
-`;
-
-const BadgeText = styled(Bar)`
-  width: 186px;
-  height: 9px;
-`;
-
 // Small supporting message below the main button
 const HeroNote = styled.p`
   /* Soft grey text */
@@ -201,6 +147,8 @@ const HeroNote = styled.p`
   margin-top: 8px;
 `;
 export function Hero() {
+  const navigate = useNavigate();
+
   return (
     <Section aria-label="Promoted content">
       <Container>
@@ -211,16 +159,18 @@ export function Hero() {
             <h1>
               A little slice
               <br />
-              of happiness.
+              of happiness
             </h1>
             <p>
               Freshly baked pizzas, delicious toppings, and a little happiness
-              in every slice.
+              in every slice
             </p>
-            <Cta href="#menu">Explore our pizzas →</Cta>
+            <Cta onClick={() => navigate("/menu", { replace: true })}>
+              Explore our pizzas →
+            </Cta>
 
             {/* Small promotional message */}
-            <HeroNote>♡ Made fresh, served with love.</HeroNote>
+            <HeroNote>♡ Made fresh, served with love</HeroNote>
           </Copy>
 
           <Media>
@@ -231,10 +181,10 @@ export function Hero() {
             />
             <Badge>
               {/*  Main promotional message - Highlight our pizza dough preparation */}
-              <strong>48-hour fermented dough.</strong>
+              <strong>48-hour fermented dough</strong>
 
               {/* Additional description */}
-              <span>Slowly rested for a light, airy crust.</span>
+              <span>Slowly rested for a light, airy crust</span>
             </Badge>
           </Media>
         </Card>

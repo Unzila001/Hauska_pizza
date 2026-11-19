@@ -1,8 +1,21 @@
 import styled from "styled-components";
+import { useEffect, useRef } from "react";
+import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
+import { state } from "@hauska/state";
+import {
+  animateJelly,
+  CART_BUMP_EVENT,
+} from "@hauska/utils/cartAnimation";
+import { CartIcon } from "@hauska/icons";
 
 const HeaderBar = styled.header`
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 100;
   border-bottom: 1px solid var(--line);
   background: var(--bg);
 `;
@@ -146,11 +159,13 @@ const Register = styled(BaseButton)`
 `;
 
 const Cart = styled(BaseButton)`
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  width: 42px;
   height: 42px;
-  padding: 0 20px;
+  padding: 0;
   color: #fff;
   background: var(--accent);
 
@@ -159,36 +174,67 @@ const Cart = styled(BaseButton)`
   }
 
   @media (max-width: 640px) {
+    width: 38px;
     height: 38px;
-    padding: 0 16px;
   }
 
   @media (max-width: 420px) {
+    width: 36px;
     height: 36px;
-    padding: 0 13px;
-    gap: 6px;
   }
 `;
 
-const CartLabelFull = styled.span`
-  @media (max-width: 560px) {
-    display: none;
-  }
-`;
-
-const CartLabelShort = styled.span`
-  display: none;
-
-  @media (max-width: 560px) {
-    display: inline;
-  }
-`;
-
-const CartCount = styled.span`
+const CartBadge = styled.span`
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 10px;
   font-weight: 700;
+  line-height: 1;
 `;
 
-export function Header() {
+const CartMotion = styled.div`
+  display: inline-flex;
+  border-radius: 50%;
+  transform-origin: center;
+  will-change: transform;
+`;
+
+export const Header = observer(function Header() {
+  const count = state.cart.itemCount;
+  const badgeText = count > 99 ? "99+" : count; // damn, imagine 99 pizzas
+  const cartMotionRef = useRef(null);
+  const bumpAnimationRef = useRef(null);
+
+  useEffect(() => {
+    const element = cartMotionRef.current;
+    if (!element) return undefined;
+
+    const bump = () => {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      bumpAnimationRef.current?.stop();
+      bumpAnimationRef.current = animateJelly(element);
+    };
+
+    window.addEventListener(CART_BUMP_EVENT, bump);
+
+    return () => {
+      window.removeEventListener(CART_BUMP_EVENT, bump);
+      bumpAnimationRef.current?.stop();
+    };
+  }, []);
+
   return (
     <HeaderBar>
       <Inner>
@@ -204,7 +250,7 @@ export function Header() {
               <LogoSubtitle>PIZZA</LogoSubtitle>
             </Logo>
           </Link>
-          <Tagline>Good pizza. Good mood.</Tagline>
+          <Tagline>Good pizza. Good mood</Tagline>
         </Brand>
 
         <Actions aria-label="Account and cart">
@@ -214,15 +260,21 @@ export function Header() {
           <Register as={Link} to="/register">
             Register
           </Register>
-          <Cart type="button" aria-label="Shopping cart, 0 items">
-            <span>
-              <CartLabelFull>Shopping cart</CartLabelFull>
-              <CartLabelShort>Cart</CartLabelShort>
-            </span>
-            <CartCount>0</CartCount>
-          </Cart>
+          <CartMotion ref={cartMotionRef}>
+            <Cart
+              as={Link}
+              to="/cart"
+              title="Shopping cart"
+              aria-label={`Shopping cart, ${count} ${count === 1 ? "item" : "items"}`}
+            >
+              <CartIcon />
+              {count > 0 && (
+                <CartBadge aria-hidden="true">{badgeText}</CartBadge>
+              )}
+            </Cart>
+          </CartMotion>
         </Actions>
       </Inner>
     </HeaderBar>
   );
-}
+});

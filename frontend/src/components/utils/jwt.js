@@ -7,9 +7,7 @@ export function decodeJwt(token) {
   try {
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-    const bytes = Uint8Array.from(atob(padded), (char) =>
-      char.charCodeAt(0),
-    );
+    const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
     const payload = JSON.parse(new TextDecoder().decode(bytes));
 
     return payload && typeof payload === "object" ? payload : null;
