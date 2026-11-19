@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-import { pizzaImages, pizzas } from "@hauska/data/menu";
+import { pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 
@@ -158,11 +158,23 @@ const PizzaGrid = styled.div`
 const PizzaCard = styled.article`
   position: relative;
 
-  img {
+  img,
+  .image-placeholder {
     width: 100%;
     aspect-ratio: 1.3;
-    object-fit: cover;
     border-radius: 12px;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  .image-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--skeleton-image);
+    color: var(--muted);
+    font-size: 12px;
   }
 
   h3 {
@@ -202,18 +214,20 @@ function PizzaCards({ items }) {
   return (
     <PizzaGrid>
       {items.map((pizza) => {
-        const index = pizzas.indexOf(pizza);
-
         return (
           <PizzaCard key={pizza.name}>
             <Tag>{pizza.tag}</Tag>
-            <img src={pizzaImages[index]} alt={pizza.name} />
+            {pizza.image ? (
+              <img src={pizza.image} alt={pizza.name} />
+            ) : (
+              <div className="image-placeholder">Photo unavailable</div>
+            )}
             <h3>{pizza.name}</h3>
             <p>{pizza.description}</p>
             <CardBottom>
               <strong>{pizza.price}</strong>
               <AddToCartButton
-                menuItemId={index + 1}
+                menuItemId={pizza.id}
                 label={pizza.name}
               />
             </CardBottom>

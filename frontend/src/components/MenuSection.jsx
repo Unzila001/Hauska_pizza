@@ -5,7 +5,7 @@ import { Circle, Container } from "@hauska/Skeleton";
 // useState stores the current scroll progress
 import { useEffect, useRef, useState } from "react";
 
-import { pizzaImages, pizzas } from "@hauska/data/menu";
+import { pizzas } from "@hauska/data/menu";
 import { ChevronIcon } from "@hauska/icons";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
@@ -252,6 +252,19 @@ const Card = styled.div`
 
 const Media = styled.div`
   position: relative;
+  aspect-ratio: 1.6 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--skeleton-image);
+`;
+
+const MissingImage = styled.div`
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  font-size: 12px;
 `;
 
 // Display each pizza pic inside a rounded card
@@ -389,7 +402,13 @@ function PizzaCardSkeleton({ index }) {
   return (
     <Card>
       <Media>
-        <PizzaImage src={pizzaImages[index]} alt={pizza.name} />
+        {pizza.image ? (
+          <PizzaImage src={pizza.image} alt={pizza.name} />
+        ) : (
+          <MissingImage role="img" aria-label={`${pizza.name} photo unavailable`}>
+            Photo unavailable
+          </MissingImage>
+        )}
 
         <MediaTag>{pizza.tag}</MediaTag>
       </Media>
@@ -400,7 +419,7 @@ function PizzaCardSkeleton({ index }) {
 
       <CardFooter>
         <strong>{pizza.price}</strong>
-        <AddToCartButton menuItemId={index + 1} label={pizza.name} />
+        <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
       </CardFooter>
     </Card>
   );

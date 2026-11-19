@@ -1,6 +1,5 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import LogoImage from "../assets/logo.png";
 import { Container } from "@hauska/Skeleton";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@hauska/icons";
 
@@ -39,12 +38,24 @@ const Brand = styled.div`
   gap: 16px;
 `;
 
-const Logo = styled.img`
-  width: 110px;
-  height: auto;
+const Logo = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--ink);
+  line-height: 1;
 
-  @media (max-width: 520px) {
-    width: 96px;
+  span {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+  }
+
+  small {
+    margin-top: 3px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 3px;
   }
 `;
 
@@ -216,7 +227,10 @@ export function Footer() {
       <Top>
         <Brand>
           <Link to="/" aria-label="Hauska Pizza homepage">
-            <Logo src={LogoImage} alt="Hauska Pizza" />
+            <Logo>
+              <span>hauska</span>
+              <small>PIZZA</small>
+            </Logo>
           </Link>
           <Tagline>Good pizza. Good mood</Tagline>
         </Brand>
