@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 
 // import Hero Pizza image from assets folder
-import HeroPizza from "../assets/margherita.webp";
+const HeroPizza = `${import.meta.env.BASE_URL}assets/pizza/margherita.webp`;
 
 const Section = styled.section`
   padding-top: 18px;
