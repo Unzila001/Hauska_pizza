@@ -1,15 +1,16 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-import { pizzas } from "@hauska/data/menu";
+import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 
 const menuCategories = [
-  { label: "All pizzas", value: "All pizzas" },
+  { label: "All items", value: "All pizzas" },
   { label: "Best sellers", value: "BestSellers" },
   { label: "Vegetarian", value: "Vegetarian" },
   { label: "Something different", value: "Something different" },
+  { label: "Drinks", value: "Drinks" },
 ];
 
 const Main = styled.main`
@@ -210,6 +211,12 @@ const CardBottom = styled.div`
   }
 `;
 
+const EmptyResults = styled.p`
+  margin: 24px 0 0;
+  color: #888888;
+  text-align: center;
+`;
+
 function PizzaCards({ items }) {
   return (
     <PizzaGrid>
@@ -238,20 +245,46 @@ function PizzaCards({ items }) {
   );
 }
 
+function DrinkCards({ items }) {
+  return (
+    <PizzaGrid>
+      {items.map((drink) => (
+        <PizzaCard key={drink.id}>
+          <Tag>Drink</Tag>
+          {drink.image ? (
+            <img src={drink.image} alt={drink.name} />
+          ) : (
+            <div className="image-placeholder">Photo unavailable</div>
+          )}
+          <h3>{drink.name}</h3>
+          <p>{drink.description}</p>
+          <CardBottom>
+            <strong>{formatPrice(drink.priceCents)}</strong>
+            <AddToCartButton menuItemId={drink.id} label={drink.name} />
+          </CardBottom>
+        </PizzaCard>
+      ))}
+    </PizzaGrid>
+  );
+}
+
 export function Menu() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("All pizzas");
+  const searchQuery = searchTerm.trim().toLowerCase();
+  const isSearching = Boolean(searchQuery);
+  const matchesSearch = (item) =>
+    `${item.name} ${item.description}`.toLowerCase().includes(searchQuery);
 
-  const isFiltering = Boolean(searchTerm) || activeCategory !== "All pizzas";
+  const isFiltering = isSearching || activeCategory !== "All pizzas";
   const filteredPizzas = pizzas.filter((pizza) => {
-    const matchesSearch = pizza.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
     const matchesCategory =
       activeCategory === "All pizzas" || pizza.category === activeCategory;
 
-    return matchesSearch && matchesCategory;
+    return matchesSearch(pizza) && matchesCategory;
   });
+  const filteredDrinks = drinkItems.filter(matchesSearch);
+  const showDrinkResults = activeCategory === "All pizzas" && isSearching;
 
   const crowdFavourites = filteredPizzas.slice(0, 4);
   const houseSpecials = filteredPizzas.slice(4);
@@ -278,7 +311,7 @@ export function Menu() {
         <div className="search">
           <input
             type="text"
-            placeholder="Search pizza..."
+            placeholder="Search menu..."
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
@@ -291,14 +324,43 @@ export function Menu() {
           <p>Slow dough. Great toppings. Something for everyone</p>
         </Heading>
 
-        {isFiltering ? (
+        {activeCategory === "Drinks" ? (
           <MenuSection>
             <SectionHeading>
               <span>01</span>
-              <h2>Results</h2>
+              <h2>Drinks</h2>
             </SectionHeading>
-            <PizzaCards items={filteredPizzas} />
+            {filteredDrinks.length ? (
+              <DrinkCards items={filteredDrinks} />
+            ) : (
+              <EmptyResults>No drinks match your search.</EmptyResults>
+            )}
           </MenuSection>
+        ) : isFiltering ? (
+          <>
+            {filteredPizzas.length > 0 && (
+              <MenuSection>
+                <SectionHeading>
+                  <span>01</span>
+                  <h2>Pizza results</h2>
+                </SectionHeading>
+                <PizzaCards items={filteredPizzas} />
+              </MenuSection>
+            )}
+            {showDrinkResults && filteredDrinks.length > 0 && (
+              <MenuSection>
+                <SectionHeading>
+                  <span>{filteredPizzas.length > 0 ? "02" : "01"}</span>
+                  <h2>Drink results</h2>
+                </SectionHeading>
+                <DrinkCards items={filteredDrinks} />
+              </MenuSection>
+            )}
+            {filteredPizzas.length === 0 &&
+              (!showDrinkResults || filteredDrinks.length === 0) && (
+                <EmptyResults>No menu items match your search.</EmptyResults>
+              )}
+          </>
         ) : (
           <>
             <MenuSection>
@@ -320,6 +382,7 @@ export function Menu() {
                 <span>03</span>
                 <h2>Drinks</h2>
               </SectionHeading>
+              <DrinkCards items={drinkItems} />
             </MenuSection>
           </>
         )}
