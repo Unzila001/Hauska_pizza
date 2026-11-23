@@ -106,18 +106,39 @@ export function Location() {
       <Container>
         <Layout>
           <Copy>
-            <Eyebrow $tone="blushStrong" $shimmer={false} />
-            <Heading>
-              <HeadingLine $w="84%" />
-              <HeadingLine $w="58%" />
-            </Heading>
-            <BodyLine />
+            {/* Small heading above the main title */}
+            <p
+              style={{ color: "#ff315c", fontWeight: "bold", fontSize: "12px" }}
+            >
+              COME SAY HEI
+            </p>
+
+            {/* MAIN heading */}
+            <h2 style={{ fontSize: "32px", lineHeight: 1.2 }}>
+              Your happy place,
+              <br />
+              Right around the corner.
+            </h2>
+
+            {/* Restaurant introduction */}
+            <p style={{ color: "#777" }}>
+              Craving something delicious? Visit Hauska Pizza for freshly made
+              pizzas, good vibes and a warm welcome.
+            </p>
+
+            {/* Restaurant location */}
             <Address>
-              <AddressIcon $size="16px" $shimmer={false} />
-              <AddressLines>
-                <AddressTitle $tone="strong" $shimmer={false} />
-                <AddressText />
-              </AddressLines>
+              <div>
+                <strong>📍 Hauska Pizza</strong>
+                <p>Kaivopiha, 00100 Helsinki, Finland</p>
+
+                {/* Opening hours */}
+                <strong style={{ display: "block", marginTop: "20px" }}>
+                  ⏱️ Opening Hours
+                </strong>
+                <p>Monday - Thursday: 10:00 - 21:00</p>
+                <p>Friday - Sunday: 11:00 - 22:00</p>
+              </div>
             </Address>
           </Copy>
 
