@@ -102,7 +102,7 @@ const MapWrap = styled.div`
 
 export function Location() {
   return (
-    <Section aria-label="Location">
+    <Section id="location" aria-label="Location">
       <Container>
         <Layout>
           <Copy>
@@ -129,7 +129,7 @@ export function Location() {
             {/* Restaurant location */}
             <Address>
               <div>
-                <strong>📍 Hauska Pizza</strong>
+                <strong>📍 HauskaPizza</strong>
                 <p>Kaivopiha, 00100 Helsinki, Finland</p>
 
                 {/* Opening hours */}

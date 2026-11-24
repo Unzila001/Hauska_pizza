@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { Bar, Container } from "@hauska/Skeleton";
+import { useNavigate } from "react-router-dom";
 
 const Section = styled.section`
   display: flex;
@@ -43,27 +44,33 @@ const Subtitle = styled(Bar)`
   height: 10px;
 `;
 
-const Button = styled(Bar)`
-  width: 186px;
-  height: 46px;
-  background: var(--ink);
-
-  @media (max-width: 760px) {
-    width: 158px;
-    height: 42px;
-  }
+const Button = styled.button`
+  border: none;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-weight: 600;
 `;
 
 export function PromoBanner() {
+  // Navigate between pages
+  const navigate = useNavigate();
+
   return (
     <Section aria-label="Promotion">
       <Container>
         <Banner>
           <Copy>
-            <Title $tone="strong" $shimmer={false} />
-            <Subtitle />
+            {/* Promotional heading */}
+            <h2>Pizza night? Make it Hauska.</h2>
+
+            {/* Promotional description */}
+            <p>
+              Join the Hauska family, save your favourites and enjoy a more
+              personal pizza experience.
+            </p>
           </Copy>
-          <Button $shimmer={false} $radius="var(--radius-pill)" />
+          {/* Registration Button - Navigate to registration page */}
+          <Button onClick={() => navigate("/register")}>Join Hauska →</Button>
         </Banner>
       </Container>
     </Section>

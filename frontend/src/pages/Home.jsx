@@ -3,6 +3,8 @@ import { Hero } from "@hauska/Hero";
 import { MenuSection } from "@hauska/MenuSection";
 import { PromoBanner } from "@hauska/PromoBanner";
 import { Location } from "@hauska/Location";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const Main = styled.main`
   display: flex;
@@ -17,6 +19,18 @@ const Main = styled.main`
 `;
 
 export function Home() {
+  // Get the hask from current URL
+  const { hash } = useLocation();
+
+  // Scroll to the restaurant
+  useEffect(() => {
+    if (hash === "#location") {
+      document.getElementById("location")?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+  }, [hash]);
+
   return (
     <Main aria-busy="true">
       <span className="sr-only" role="status">

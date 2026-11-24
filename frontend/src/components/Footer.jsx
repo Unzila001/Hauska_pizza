@@ -222,6 +222,17 @@ const AttributionLink = styled.a`
 `;
 
 export function Footer() {
+  // Open social media pages in seperate popup window
+  const openSocialPopup = (event, url) => {
+    event.preventDefault();
+
+    window.open(
+      url,
+      "_blank",
+      "popup,width=500,height=650,noopener,noreferrer",
+    );
+  };
+
   return (
     <FooterBar>
       <Top>
@@ -243,7 +254,8 @@ export function Footer() {
 
         <Column>
           <ColumnTitle>Get in touch</ColumnTitle>
-          <FooterLink to="/find-us">Find us</FooterLink>
+          {/* Navigate directly to the restaurant location */}
+          <FooterLink to="/#location">Find us</FooterLink>
           <FooterLink to="/allergens">Allergens &amp; dietary info</FooterLink>
         </Column>
 
@@ -251,23 +263,37 @@ export function Footer() {
           <ColumnTitle>Follow the good stuff</ColumnTitle>
           <Socials>
             <SocialLink
-              href="https://www.instagram.com/"
+              href="https://www.instagram.com/accounts/login/"
+              onClick={(event) =>
+                openSocialPopup(
+                  event,
+                  "https://www.instagram.com/accounts/login",
+                )
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on Instagram"
             >
               <InstagramIcon />
             </SocialLink>
+
             <SocialLink
-              href="https://www.facebook.com/"
+              href="https://www.facebook.com/login"
+              onClick={(event) =>
+                openSocialPopup(event, "https://www.facebook.com/login")
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on Facebook"
             >
               <FacebookIcon />
             </SocialLink>
+
             <SocialLink
-              href="https://www.tiktok.com/"
+              href="https://www.tiktok.com/login"
+              onClick={(event) =>
+                openSocialPopup(event, "https://www.tiktok.com/login")
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on TikTok"

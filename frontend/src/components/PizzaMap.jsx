@@ -18,7 +18,8 @@ const MapElement = styled.div`
   height: 100%;
 `;
 
-const TEMPORARY_LOCATION = [60.1699, 24.9384];
+// Hauska Pizza proposed location
+const TEMPORARY_LOCATION = [60.16995, 24.94056];
 
 export function PizzaMap() {
   const elementRef = useRef(null);
@@ -29,7 +30,7 @@ export function PizzaMap() {
 
     const map = L.map(element, {
       center: TEMPORARY_LOCATION,
-      zoom: 13,
+      zoom: 16,
       scrollWheelZoom: false,
       zoomControl: true,
     });
@@ -47,7 +48,7 @@ export function PizzaMap() {
       iconAnchor: [21, 50],
     });
 
-    L.marker(TEMPORARY_LOCATION, { icon, keyboard: false })
+    L.marker(TEMPORARY_LOCATION, { icon })
       .addTo(map)
       .bindTooltip("Hauska Pizza", {
         permanent: true,
