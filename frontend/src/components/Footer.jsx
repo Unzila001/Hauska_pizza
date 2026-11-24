@@ -2,6 +2,8 @@ import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@hauska/icons";
+import { useState } from "react";
+import { InfoModal } from "@hauska/InfoModal";
 
 const FooterBar = styled.footer`
   margin-top: 64px;
@@ -88,6 +90,14 @@ const FooterLink = styled(Link)`
   color: var(--muted);
   transition: color 160ms ease;
 
+  /* Remove default button appearance */
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+
   &:hover {
     color: var(--accent);
   }
@@ -166,6 +176,13 @@ const LegalLink = styled(Link)`
   color: var(--muted);
   transition: color 160ms ease;
 
+  /* Remove default button appearance */
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+
   &:hover {
     color: var(--accent);
   }
@@ -222,6 +239,9 @@ const AttributionLink = styled.a`
 `;
 
 export function Footer() {
+  // Track which information popup is open
+  const [activeModal, setActiveModal] = useState(null);
+
   // Open social media pages in seperate popup window
   const openSocialPopup = (event, url) => {
     event.preventDefault();
@@ -249,14 +269,20 @@ export function Footer() {
         <Column>
           <ColumnTitle>Explore</ColumnTitle>
           <FooterLink to="/menu">Our menu</FooterLink>
-          <FooterLink to="/about">About Hauska</FooterLink>
+          <FooterLink to="/#about">About Hauska</FooterLink>
         </Column>
 
         <Column>
           <ColumnTitle>Get in touch</ColumnTitle>
           {/* Navigate directly to the restaurant location */}
           <FooterLink to="/#location">Find us</FooterLink>
-          <FooterLink to="/allergens">Allergens &amp; dietary info</FooterLink>
+          <FooterLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("allergens")}
+          >
+            Allergen & dietary Information
+          </FooterLink>
         </Column>
 
         <Column>
@@ -307,8 +333,21 @@ export function Footer() {
       <Bottom>
         <Copyright>&copy; 2026 HauskaPizza, All rights reserved</Copyright>
         <Legal>
-          <LegalLink to="/privacy">Privacy policy</LegalLink>
-          <LegalLink to="/terms">Terms &amp; conditions</LegalLink>
+          <LegalLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("privacy")}
+          >
+            Privacy Policy
+          </LegalLink>
+
+          <LegalLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("terms")}
+          >
+            Terms & Conditions
+          </LegalLink>
         </Legal>
       </Bottom>
 
@@ -322,6 +361,95 @@ export function Footer() {
           Leaflet - a JavaScript library for interactive maps
         </AttributionLink>
       </Attribution>
+
+      {/* Allergens and dietary information popup */}
+      {activeModal === "allergens" && (
+        <InfoModal
+          title="Allergens & Dietary Information"
+          onClose={() => setActiveModal(null)}
+        >
+          <p>Your wellbeing matters to us at Hauska Pizza.</p>
+
+          <h3>Common Allergens</h3>
+          <p>🌾 Wheat and gluten</p>
+          <p>🥛 Milk and dairy</p>
+          <p>🥚 Eggs</p>
+          <p>🥜 Nuts</p>
+
+          <h3>Dietary Preferences</h3>
+          <p>🌱 Vegetarian</p>
+          <p>🍃 Vegan</p>
+
+          <h3>Important Information</h3>
+          <p>
+            Please inform our staff about any food allergies or dietary
+            requirements before ordering. Cross-contamination may be possible.
+          </p>
+        </InfoModal>
+      )}
+
+      {/* Privacy policy popup */}
+      {activeModal === "privacy" && (
+        <InfoModal title="Privacy Policy" onClose={() => setActiveModal(null)}>
+          <p>Your privacy matters to us at Hauska Pizza.</p>
+
+          <h3>Personal Information</h3>
+          <p>
+            Information provided during account registration may include your
+            name and email address.
+          </p>
+
+          <h3>Use of Information</h3>
+          <p>
+            Information is intended to support account management and website
+            functionality.
+          </p>
+
+          <h3>Your Privacy Rights</h3>
+          <p>
+            You have rights concerning access, correction and deletion of your
+            personal information.
+          </p>
+
+          <h3>Educational Project</h3>
+          <p>
+            Hauska Pizza is a Metropolia University of Applied Sciences student
+            project.
+          </p>
+        </InfoModal>
+      )}
+
+      {/* Terms and conditions popup */}
+      {activeModal === "terms" && (
+        <InfoModal
+          title="Terms & Conditions"
+          onClose={() => setActiveModal(null)}
+        >
+          <p>Welcome to Hauska Pizza.</p>
+
+          <h3>Website Usage</h3>
+          <p>
+            Users are expected to use this website responsibly and provide
+            accurate account information.
+          </p>
+
+          <h3>Menu and Pricing</h3>
+          <p>Menu items, prices and availability are subject to change.</p>
+
+          <h3>Customer Accounts</h3>
+          <p>
+            Users are responsible for keeping their account credentials secure.
+          </p>
+
+          <h3>Educational Purpose</h3>
+          <p>
+            This website is developed as a university project and is intended
+            for demonstration purposes.
+          </p>
+
+          <strong>Good pizza. Good mood. That's Hauska!</strong>
+        </InfoModal>
+      )}
     </FooterBar>
   );
 }
