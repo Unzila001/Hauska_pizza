@@ -30,6 +30,11 @@ function App() {
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />
           <Route path="cart" element={<CartPage />} />
+
+          {/* Temporary dashboard preview for local development */}
+          {import.meta.env.DEV && (
+            <Route path="profile-preview" element={<Profile />} />
+          )}
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
