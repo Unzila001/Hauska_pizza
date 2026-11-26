@@ -5,6 +5,7 @@ import { Register } from "@hauska/auth/Register";
 import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
+import { Admin } from "./pages/Admin";
 import { Menu } from "./pages/Menu";
 import { CartPage } from "@hauska/cart/CartPage";
 
@@ -34,6 +35,11 @@ function App() {
           {/* Temporary dashboard preview for local development */}
           {import.meta.env.DEV && (
             <Route path="profile-preview" element={<Profile />} />
+          )}
+
+          {/* Temporary admin dashboard preview for local development */}
+          {import.meta.env.DEV && (
+            <Route path="admin-preview" element={<Admin />} />
           )}
         </Route>
 

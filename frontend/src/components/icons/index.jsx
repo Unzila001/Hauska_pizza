@@ -290,3 +290,143 @@ export function LogoutIcon({ size = 20, ...props }) {
     </svg>
   );
 }
+
+// Overview icon for Admin Dashboard
+export function OverviewIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
+// Pizza icon for the Manage Menu section
+export function PizzaIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Pizza slice */}
+      <path d="M12 21L3 5Q12 -1 21 5L12 21Z" />
+
+      {/* Pizza crust */}
+      <path d="M5 8Q12 3 19 8" />
+
+      {/* Pizza toppings */}
+      <circle cx="10" cy="10" r="1" />
+      <circle cx="14" cy="13" r="1" />
+      <circle cx="12" cy="17" r="0.7" />
+    </svg>
+  );
+}
+
+// Customers icon for the Admin Dashboard
+export function CustomersIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Main customer */}
+      <circle cx="9" cy="7" r="3.5" />
+      <path d="M2 21v-2a7 7 0 0 1 14 0v2" />
+
+      {/* Second customer */}
+      <circle cx="18" cy="6" r="2.8" />
+      <path d="M18 12a5 5 0 0 1 5 5v2" />
+    </svg>
+  );
+}
+
+// Bar chart icon for Sales Reports
+export function SalesIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Sales chart bars */}
+      <rect x="3" y="13" width="4" height="8" rx="1" />
+      <rect x="10" y="8" width="4" height="13" rx="1" />
+      <rect x="17" y="3" width="4" height="18" rx="1" />
+    </svg>
+  );
+}
+
+// Gear icon for Admin Settings
+export function SettingsIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Outer gear shape */}
+      <path d="M10 3h4l0.6 2.5 2 1.2L19 6l2 3.5-1.8 1.8v2.4L21 15.5 19 19l-2.4-.7-2 1.2L14 22h-4l-.6-2.5-2-1.2L5 19l-2-3.5 1.8-1.8v-2.4L3 9.5 5 6l2.4.7 2-1.2L10 3Z" />
+
+      {/* Centre of the gear */}
+      <circle cx="12" cy="12.5" r="3" />
+    </svg>
+  );
+}
+
+// Euro icon for Today's Revenue card
+export function EuroIcon({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {/* Euro symbol */}
+      <path d="M19 5a8 8 0 1 0 0 14" />
+      <path d="M3 10h12" />
+      <path d="M3 14h10" />
+    </svg>
+  );
+}
