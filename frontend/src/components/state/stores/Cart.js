@@ -1,0 +1,217 @@
+import { action, computed, makeObservable, observable } from "mobx";
+import { getMenuItem } from "@hauska/data/menu";
+
+const CART_TTL = 8 * 60 * 60 * 1000;
+const DELIVERY_FEE = 290;
+
+export class Cart {
+  items = [];
+  comment = "";
+  orderType = "delivery";
+  expiresAt = null;
+
+  constructor() {
+    makeObservable(this, {
+      items: observable,
+      comment: observable,
+      orderType: observable,
+      expiresAt: observable,
+      itemCount: computed,
+      subtotal: computed,
+      deliveryFee: computed,
+      total: computed,
+      addItem: action,
+      increment: action,
+      decrement: action,
+      removeItem: action,
+      setComment: action,
+      setOrderType: action,
+      clear: action,
+      hydrate: action,
+    });
+  }
+
+  default() {
+    return {
+      cart: undefined,
+    };
+  }
+
+  get itemCount() {
+    return this.items.reduce((total, item) => total + item.quantity, 0);
+  }
+
+  get subtotal() {
+    return this.items.reduce((total, item) => {
+      const menuItem = getMenuItem(item.menuItemId);
+      return total + (menuItem?.priceCents ?? 0) * item.quantity;
+    }, 0);
+  }
+
+  get deliveryFee() {
+    return this.items.length > 0 && this.orderType === "delivery"
+      ? DELIVERY_FEE
+      : 0;
+  }
+
+  get total() {
+    return this.subtotal + this.deliveryFee;
+  }
+
+  addItem(menuItemId, options = {}) {
+    this.#ensureActive();
+
+    const menuItem = getMenuItem(menuItemId);
+    if (!menuItem) return;
+
+    //TODO: Update the toppings according to the sql table later on
+    const size = Number(options.size ?? 1);
+    const toppingIds = [...(options.toppingIds ?? [])]
+      .map(Number)
+      .sort((a, b) => a - b);
+    const lineId = this.#createLineId(menuItem.id, size, toppingIds);
+    const existing = this.items.find((item) => item.lineId === lineId);
+
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      this.items.push({
+        lineId,
+        menuItemId: menuItem.id,
+        quantity: 1,
+        size,
+        toppingIds,
+      });
+    }
+
+    this.#refreshExpiry();
+  }
+
+  increment(lineId) {
+    this.#ensureActive();
+
+    const item = this.items.find((line) => line.lineId === lineId);
+    if (!item) return;
+
+    item.quantity += 1;
+    this.#refreshExpiry();
+  }
+
+  decrement(lineId) {
+    this.#ensureActive();
+
+    const item = this.items.find((line) => line.lineId === lineId);
+    if (!item) return;
+
+    if (item.quantity > 1) {
+      item.quantity -= 1;
+    } else {
+      this.items = this.items.filter((line) => line.lineId !== lineId);
+    }
+
+    this.#refreshExpiry();
+  }
+
+  removeItem(lineId) {
+    this.#ensureActive();
+    this.items = this.items.filter((line) => line.lineId !== lineId);
+    this.#refreshExpiry();
+  }
+
+  setComment(comment) {
+    this.#ensureActive();
+    this.comment = String(comment);
+    this.#refreshExpiry();
+  }
+
+  setOrderType(orderType) {
+    this.#ensureActive();
+    this.orderType = orderType === "pickup" ? "pickup" : "delivery";
+    this.#refreshExpiry();
+  }
+
+  clear() {
+    this.items = [];
+    this.comment = "";
+    this.orderType = "delivery";
+    this.expiresAt = null;
+  }
+
+  hydrate(data) {
+    const cart = data?.cart ?? data;
+
+    if (!cart?.items?.length) {
+      this.clear();
+      return;
+    }
+
+    if (cart.expiresAt && cart.expiresAt <= Date.now()) {
+      this.clear();
+      return;
+    }
+
+    const items = cart.items
+      .filter((item) => item && getMenuItem(item.menuItemId))
+      .map((item) => {
+        const menuItemId = Number(item.menuItemId);
+        const size = Number(item.size ?? 1);
+        const toppingIds = Array.isArray(item.toppingIds)
+          ? item.toppingIds.map(Number)
+          : [];
+        const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
+
+        return {
+          lineId:
+            item.lineId ?? this.#createLineId(menuItemId, size, toppingIds),
+          menuItemId,
+          quantity,
+          size,
+          toppingIds,
+        };
+      });
+
+    if (items.length === 0) {
+      this.clear();
+      return;
+    }
+
+    this.items = items;
+    this.comment = typeof cart.comment === "string" ? cart.comment : "";
+    this.orderType = cart.orderType === "pickup" ? "pickup" : "delivery";
+    this.expiresAt =
+      typeof cart.expiresAt === "number"
+        ? cart.expiresAt
+        : Date.now() + CART_TTL;
+  }
+
+  toJSON() {
+    return {
+      cart:
+        this.items.length > 0
+          ? {
+              items: this.items.map((item) => ({
+                ...item,
+                toppingIds: [...item.toppingIds],
+              })),
+              comment: this.comment,
+              orderType: this.orderType,
+              expiresAt: this.expiresAt,
+            }
+          : undefined,
+    };
+  }
+
+  #createLineId(menuItemId, size, toppingIds) {
+    return `${menuItemId}:${size}:${toppingIds.join(",")}`;
+  }
+
+  #ensureActive() {
+    if (this.expiresAt !== null && this.expiresAt <= Date.now()) {
+      this.clear();
+    }
+  }
+
+  #refreshExpiry() {
+    this.expiresAt = this.items.length > 0 ? Date.now() + CART_TTL : null;
+  }
+}

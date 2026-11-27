@@ -1,7 +1,9 @@
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import LogoImage from "../assets/logo.png";
 import { Container } from "@hauska/Skeleton";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@hauska/icons";
+import { useState } from "react";
+import { InfoModal } from "@hauska/InfoModal";
 
 const FooterBar = styled.footer`
   margin-top: 64px;
@@ -38,12 +40,24 @@ const Brand = styled.div`
   gap: 16px;
 `;
 
-const Logo = styled.img`
-  width: 110px;
-  height: auto;
+const Logo = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--ink);
+  line-height: 1;
 
-  @media (max-width: 520px) {
-    width: 96px;
+  span {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+  }
+
+  small {
+    margin-top: 3px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 3px;
   }
 `;
 
@@ -75,6 +89,14 @@ const FooterLink = styled(Link)`
   line-height: 1.5;
   color: var(--muted);
   transition: color 160ms ease;
+
+  /* Remove default button appearance */
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
 
   &:hover {
     color: var(--accent);
@@ -154,6 +176,13 @@ const LegalLink = styled(Link)`
   color: var(--muted);
   transition: color 160ms ease;
 
+  /* Remove default button appearance */
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+
   &:hover {
     color: var(--accent);
   }
@@ -167,12 +196,23 @@ const LegalLink = styled(Link)`
 
 const Attribution = styled(Container)`
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   padding-bottom: 22px;
 
   @media (max-width: 640px) {
-    justify-content: flex-start;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
+`;
+
+const Credits = styled.p`
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 `;
 
 const AttributionLink = styled.a`
@@ -198,74 +238,50 @@ const AttributionLink = styled.a`
   }
 `;
 
-function InstagramIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      aria-hidden="true"
-    >
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H8v2.8h2.5v7h3Z" />
-    </svg>
-  );
-}
-
-function TikTokIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.5.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.08-.14 1.62.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" />
-    </svg>
-  );
-}
-
 export function Footer() {
+  // Track which information popup is open
+  const [activeModal, setActiveModal] = useState(null);
+
+  // Open social media pages in seperate popup window
+  const openSocialPopup = (event, url) => {
+    event.preventDefault();
+
+    window.open(
+      url,
+      "_blank",
+      "popup,width=500,height=650,noopener,noreferrer",
+    );
+  };
+
   return (
     <FooterBar>
       <Top>
         <Brand>
           <Link to="/" aria-label="Hauska Pizza homepage">
-            <Logo src={LogoImage} alt="Hauska Pizza" />
+            <Logo>
+              <span>hauska</span>
+              <small>PIZZA</small>
+            </Logo>
           </Link>
-          <Tagline>Good pizza. Good mood.</Tagline>
+          <Tagline>Good pizza. Good mood</Tagline>
         </Brand>
 
         <Column>
           <ColumnTitle>Explore</ColumnTitle>
           <FooterLink to="/menu">Our menu</FooterLink>
-          <FooterLink to="/about">About Hauska</FooterLink>
+          <FooterLink to="/#about">About Hauska</FooterLink>
         </Column>
 
         <Column>
           <ColumnTitle>Get in touch</ColumnTitle>
-          <FooterLink to="/find-us">Find us</FooterLink>
-          <FooterLink to="/allergens">
-            Allergens &amp; dietary info
+          {/* Navigate directly to the restaurant location */}
+          <FooterLink to="/#location">Find us</FooterLink>
+          <FooterLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("allergens")}
+          >
+            Allergen & dietary Information
           </FooterLink>
         </Column>
 
@@ -273,23 +289,37 @@ export function Footer() {
           <ColumnTitle>Follow the good stuff</ColumnTitle>
           <Socials>
             <SocialLink
-              href="https://www.instagram.com/"
+              href="https://www.instagram.com/accounts/login/"
+              onClick={(event) =>
+                openSocialPopup(
+                  event,
+                  "https://www.instagram.com/accounts/login",
+                )
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on Instagram"
             >
               <InstagramIcon />
             </SocialLink>
+
             <SocialLink
-              href="https://www.facebook.com/"
+              href="https://www.facebook.com/login"
+              onClick={(event) =>
+                openSocialPopup(event, "https://www.facebook.com/login")
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on Facebook"
             >
               <FacebookIcon />
             </SocialLink>
+
             <SocialLink
-              href="https://www.tiktok.com/"
+              href="https://www.tiktok.com/login"
+              onClick={(event) =>
+                openSocialPopup(event, "https://www.tiktok.com/login")
+              }
               target="_blank"
               rel="noreferrer"
               aria-label="Hauska Pizza on TikTok"
@@ -301,14 +331,28 @@ export function Footer() {
       </Top>
 
       <Bottom>
-        <Copyright>&copy; 2026 HauskaPizza, All rights reserved.</Copyright>
+        <Copyright>&copy; 2026 HauskaPizza, All rights reserved</Copyright>
         <Legal>
-          <LegalLink to="/privacy">Privacy policy</LegalLink>
-          <LegalLink to="/terms">Terms &amp; conditions</LegalLink>
+          <LegalLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("privacy")}
+          >
+            Privacy Policy
+          </LegalLink>
+
+          <LegalLink
+            as="button"
+            type="button"
+            onClick={() => setActiveModal("terms")}
+          >
+            Terms & Conditions
+          </LegalLink>
         </Legal>
       </Bottom>
 
       <Attribution>
+        <Credits>Made with ❤️ from Alex, Unzila, Jukka and Igor</Credits>
         <AttributionLink
           href="https://leafletjs.com/"
           target="_blank"
@@ -317,6 +361,95 @@ export function Footer() {
           Leaflet - a JavaScript library for interactive maps
         </AttributionLink>
       </Attribution>
+
+      {/* Allergens and dietary information popup */}
+      {activeModal === "allergens" && (
+        <InfoModal
+          title="Allergens & Dietary Information"
+          onClose={() => setActiveModal(null)}
+        >
+          <p>Your wellbeing matters to us at Hauska Pizza.</p>
+
+          <h3>Common Allergens</h3>
+          <p>🌾 Wheat and gluten</p>
+          <p>🥛 Milk and dairy</p>
+          <p>🥚 Eggs</p>
+          <p>🥜 Nuts</p>
+
+          <h3>Dietary Preferences</h3>
+          <p>🌱 Vegetarian</p>
+          <p>🍃 Vegan</p>
+
+          <h3>Important Information</h3>
+          <p>
+            Please inform our staff about any food allergies or dietary
+            requirements before ordering. Cross-contamination may be possible.
+          </p>
+        </InfoModal>
+      )}
+
+      {/* Privacy policy popup */}
+      {activeModal === "privacy" && (
+        <InfoModal title="Privacy Policy" onClose={() => setActiveModal(null)}>
+          <p>Your privacy matters to us at Hauska Pizza.</p>
+
+          <h3>Personal Information</h3>
+          <p>
+            Information provided during account registration may include your
+            name and email address.
+          </p>
+
+          <h3>Use of Information</h3>
+          <p>
+            Information is intended to support account management and website
+            functionality.
+          </p>
+
+          <h3>Your Privacy Rights</h3>
+          <p>
+            You have rights concerning access, correction and deletion of your
+            personal information.
+          </p>
+
+          <h3>Educational Project</h3>
+          <p>
+            Hauska Pizza is a Metropolia University of Applied Sciences student
+            project.
+          </p>
+        </InfoModal>
+      )}
+
+      {/* Terms and conditions popup */}
+      {activeModal === "terms" && (
+        <InfoModal
+          title="Terms & Conditions"
+          onClose={() => setActiveModal(null)}
+        >
+          <p>Welcome to Hauska Pizza.</p>
+
+          <h3>Website Usage</h3>
+          <p>
+            Users are expected to use this website responsibly and provide
+            accurate account information.
+          </p>
+
+          <h3>Menu and Pricing</h3>
+          <p>Menu items, prices and availability are subject to change.</p>
+
+          <h3>Customer Accounts</h3>
+          <p>
+            Users are responsible for keeping their account credentials secure.
+          </p>
+
+          <h3>Educational Purpose</h3>
+          <p>
+            This website is developed as a university project and is intended
+            for demonstration purposes.
+          </p>
+
+          <strong>Good pizza. Good mood. That's Hauska!</strong>
+        </InfoModal>
+      )}
     </FooterBar>
   );
 }

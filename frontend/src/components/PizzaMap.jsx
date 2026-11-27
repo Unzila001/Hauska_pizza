@@ -1,6 +1,10 @@
+// This basically has some temporary stuff that will need to go after we got our hands to that map
+// Please remember to change location to some proper place and not on the middle of the road
+
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import styled from "styled-components";
+import { HAUSKA_MAP_PIN_SVG } from "@hauska/icons/HauskaMapPin";
 
 const MapCanvas = styled.div`
   position: absolute;
@@ -14,14 +18,8 @@ const MapElement = styled.div`
   height: 100%;
 `;
 
-const HauskaMarker = `
-<svg width="42" height="50" viewBox="0 0 42 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path d="M21 0C9.4 0 0 9.4 0 21c0 15.4 21 29 21 29s21-13.6 21-29C42 9.4 32.6 0 21 0Z" fill="#ec4569"/>
-  <circle cx="21" cy="21" r="7.5" fill="white"/>
-</svg>
-`;
-
-const TEMPORARY_LOCATION = [60.1699, 24.9384];
+// Hauska Pizza proposed location
+const TEMPORARY_LOCATION = [60.16995, 24.94056];
 
 export function PizzaMap() {
   const elementRef = useRef(null);
@@ -32,7 +30,7 @@ export function PizzaMap() {
 
     const map = L.map(element, {
       center: TEMPORARY_LOCATION,
-      zoom: 13,
+      zoom: 16,
       scrollWheelZoom: false,
       zoomControl: true,
     });
@@ -45,12 +43,12 @@ export function PizzaMap() {
 
     const icon = L.divIcon({
       className: "hauska-map-pin",
-      html: HauskaMarker,
+      html: HAUSKA_MAP_PIN_SVG,
       iconSize: [42, 50],
       iconAnchor: [21, 50],
     });
 
-    L.marker(TEMPORARY_LOCATION, { icon, keyboard: false })
+    L.marker(TEMPORARY_LOCATION, { icon })
       .addTo(map)
       .bindTooltip("Hauska Pizza", {
         permanent: true,

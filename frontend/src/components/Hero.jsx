@@ -1,5 +1,9 @@
 import styled from "styled-components";
-import { Bar, Box, Circle, Container } from "@hauska/Skeleton";
+import { useNavigate } from "react-router-dom";
+import { Container } from "@hauska/Skeleton";
+
+// import Hero Pizza image from assets folder
+const HeroPizza = `${import.meta.env.BASE_URL}assets/pizza/margherita.webp`;
 
 const Section = styled.section`
   padding-top: 18px;
@@ -32,62 +36,45 @@ const Copy = styled.div`
   }
 `;
 
-const Eyebrow = styled(Bar)`
-  width: 116px;
-  height: 9px;
-  margin-bottom: 8px;
+const Eyebrow = styled.p`
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 8px;
 `;
 
-const Heading = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 6px;
-`;
-
-const HeadingLine = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: clamp(36px, 4.4vw, 58px);
-  border-radius: 12px;
-  background: var(--skeleton-strong);
-
-  @media (max-width: 880px) {
-    height: clamp(32px, 7vw, 48px);
-  }
-`;
-
-const Paragraph = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  width: 100%;
-  max-width: 440px;
-`;
-
-const ParagraphLine = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: 11px;
-`;
-
-const Cta = styled(Bar)`
-  width: 154px;
-  height: 46px;
-  margin-top: 16px;
-  background: var(--accent);
-`;
-
-const Note = styled.div`
-  display: flex;
+// Pink call-to-action button for the Hero section
+const Cta = styled.a`
+  /* Keep the text centered */
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 40px;
-`;
+  justify-content: center;
 
-const NoteText = styled(Bar)`
-  width: 134px;
-  height: 9px;
+  /* Button dimesnions and spacing */
+  min-width: 154px;
+  padding: 0 24px;
+  height: 46px;
+  box-sizing: border-box;
+
+  /* Space above the button */
+  margin-top: 16px;
+
+  /* Pink background with wghite text */
+  background: var(--accent);
+  color: white;
+
+  /* Make the button fully rounded */
+  border-radius: var(--radius-pill);
+
+  /* Easy to read text */
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+
+  /* Show hand cursor when hovering */
+  cursor: pointer;
 `;
 
 const Media = styled.div`
@@ -100,11 +87,18 @@ const Media = styled.div`
   }
 `;
 
-const MediaFill = styled(Box)`
+// Style the pizza photograph on the right side of the homepage
+const MediaFill = styled.img`
+  /* Position the image inside the Media container */
   position: absolute;
   inset: 0;
+
+  /* Make the image fill the entire available space */
   height: 100%;
-  border-radius: 0;
+  width: 100%;
+
+  /* Crop te photograpg without stretching it */
+  object-fit: cover;
 `;
 
 const Badge = styled.div`
@@ -121,6 +115,19 @@ const Badge = styled.div`
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 10px 30px rgba(30, 20, 16, 0.08);
 
+  /* Main badge heading */
+  strong {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  /* Smaller description below the heading */
+  span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
   @media (max-width: 640px) {
     right: 14px;
     bottom: 14px;
@@ -128,43 +135,56 @@ const Badge = styled.div`
   }
 `;
 
-const BadgeTitle = styled(Bar)`
-  width: 144px;
-  height: 11px;
-`;
+// Small supporting message below the main button
+const HeroNote = styled.p`
+  /* Soft grey text */
+  color: var(--muted);
 
-const BadgeText = styled(Bar)`
-  width: 186px;
-  height: 9px;
-`;
+  /* Smaller than the main paragraph */
+  font-size: 13px;
 
+  /* Space above the message */
+  margin-top: 8px;
+`;
 export function Hero() {
+  const navigate = useNavigate();
+
   return (
     <Section aria-label="Promoted content">
       <Container>
         <Card>
           <Copy>
-            <Eyebrow $tone="blushStrong" $shimmer={false} />
-            <Heading>
-              <HeadingLine $w="94%" />
-              <HeadingLine $w="58%" />
-            </Heading>
-            <Paragraph>
-              <ParagraphLine $w="86%" />
-              <ParagraphLine $w="62%" />
-            </Paragraph>
-            <Cta $shimmer={false} $radius="var(--radius-pill)" />
-            <Note>
-              <Circle $size="15px" $tone="strong" $shimmer={false} />
-              <NoteText $tone="base" $shimmer={false} />
-            </Note>
+            <Eyebrow>FRESH FROM THE OVEN</Eyebrow>
+
+            <h1>
+              A little slice
+              <br />
+              of happiness
+            </h1>
+            <p>
+              Freshly baked pizzas, delicious toppings, and a little happiness
+              in every slice
+            </p>
+            <Cta onClick={() => navigate("/menu", { replace: true })}>
+              Explore our pizzas →
+            </Cta>
+
+            {/* Small promotional message */}
+            <HeroNote>♡ Made fresh, served with love</HeroNote>
           </Copy>
 
           <Media>
-            <MediaFill $tone="image" $radius="0" $delay="0.15s" />
+            {/*  Accessible description of the Hero pizza photograph */}
+            <MediaFill
+              src={HeroPizza}
+              alt="Freshly baked pizza with mozzarello, tomatos and basil"
+            />
             <Badge>
-              <BadgeTitle $tone="strong" $shimmer={false} />
-              <BadgeText $tone="base" $shimmer={false} />
+              {/*  Main promotional message - Highlight our pizza dough preparation */}
+              <strong>48-hour fermented dough</strong>
+
+              {/* Additional description */}
+              <span>Slowly rested for a light, airy crust</span>
             </Badge>
           </Media>
         </Card>

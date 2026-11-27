@@ -1,5 +1,17 @@
 import styled from "styled-components";
-import { Bar, Box, Circle, Container } from "@hauska/Skeleton";
+import { Circle, Container } from "@hauska/Skeleton";
+
+// Allows navigation between React pages
+import { useNavigate } from "react-router-dom";
+
+// UseRef references the slider element
+// useState stores the current scroll progress
+import { useEffect, useRef, useState } from "react";
+
+import { pizzas } from "@hauska/data/menu";
+import { ChevronIcon } from "@hauska/icons";
+import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { CategoryButton } from "@hauska/CategoryButton";
 
 const Section = styled.section`
   display: flex;
@@ -19,12 +31,21 @@ const TopRow = styled.div`
   }
 `;
 
-const Title = styled(Bar)`
-  width: min(310px, 70%);
-  height: 30px;
+// Main heading above the pizza menu
+const Title = styled.h2`
+  /* Dark text */
+  color: var(--ink);
 
+  /* Large, bold heading */
+  font-size: 28px;
+  font-weight: 700;
+
+  /* Remove default heading space */
+  margin: 0;
+
+  /* Smaller heading on mobile */
   @media (max-width: 680px) {
-    height: 24px;
+    font-size: 24px;
   }
 `;
 
@@ -39,6 +60,22 @@ const Search = styled.div`
   border-radius: var(--radius-pill);
   background: var(--skeleton-soft);
 
+  /* Style the search input */
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    }
+
+    /* Style the placeholder text */
+    input: :placeholder {
+    color: var(--muted);
+    }
+
   @media (max-width: 680px) {
     width: 100%;
     height: 42px;
@@ -50,11 +87,6 @@ const SearchGlyph = styled(Circle)`
   height: 12px;
   border: 2px solid var(--skeleton-strong);
   background: transparent;
-`;
-
-const SearchLine = styled(Bar)`
-  width: 54%;
-  height: 9px;
 `;
 
 const Filters = styled.div`
@@ -70,18 +102,12 @@ const Filters = styled.div`
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
     scrollbar-width: none;
+    overscroll-behavior-x: contain;
 
     &::-webkit-scrollbar {
       display: none;
     }
   }
-`;
-
-const FilterPill = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: 36px;
-  background: ${({ $active }) =>
-    $active ? "var(--ink)" : "var(--skeleton-soft)"};
 `;
 
 const Groups = styled.div`
@@ -111,14 +137,21 @@ const GroupTitles = styled.div`
   gap: 10px;
 `;
 
-const GroupTitle = styled(Bar)`
-  width: min(330px, 70vw);
-  height: 26px;
+// Main heading for each pizza section
+const GroupTitle = styled.h2`
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
 `;
 
-const GroupSubtitle = styled(Bar)`
-  width: min(260px, 62vw);
-  height: 9px;
+// Smaller description below heading
+const GroupSubtitle = styled.p`
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
 `;
 
 const Controls = styled.div`
@@ -128,7 +161,7 @@ const Controls = styled.div`
   padding-top: 2px;
 `;
 
-const Arrow = styled.span`
+const Arrow = styled.button`
   display: grid;
   place-items: center;
   width: 36px;
@@ -137,6 +170,24 @@ const Arrow = styled.span`
   color: var(--ink);
   background: var(--skeleton-soft);
   opacity: ${({ $muted }) => ($muted ? 0.55 : 1)};
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    opacity 160ms ease;
+
+  &:hover {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  &:active {
+    color: #d93a5c;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
   @media (max-width: 640px) {
     width: 32px;
@@ -144,20 +195,55 @@ const Arrow = styled.span`
   }
 `;
 
+// Horizontal container for pizza card
 const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Arrange pizza card next to each other */
+  display: flex;
+
+  /* Space between pizza cards */
   gap: 22px;
+
+  /* Allow horizontal scrolling */
+  overflow-x: auto;
+
+  /* Prevent carousel overscroll from moving the whole page */
+  overscroll-behavior-x: contain;
+
+  /* Make scrolling smooth */
+  scroll-behavior: smooth;
+
+  /* Snap scrolling to each pizza card */
+  scroll-snap-type: x mandatory;
+
+  /* Space above pizza card */
   margin-top: 22px;
 
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 18px;
+  /* Hide the scrollbar in Firefox*/
+  scrollbar-width: none;
+
+  /* Hide the scroll bar in other browsers*/
+  &::-webkit-scrollbar {
+    display: none;
   }
 
+  /* size of each pizza card is one quarter */
+  & > * {
+    flex: 0 0 calc((100% - 66px) / 4);
+    scroll-snap-align: start;
+  }
+
+  /* Tablet: show two cards */
+  @media (max-width: 1024px) {
+    & > * {
+      flex-basis: calc((100% - 22px) / 2);
+    }
+  }
+
+  /* Mobile: show one card and part of next card */
   @media (max-width: 560px) {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    & > * {
+      flex-basis: 85%;
+    }
   }
 `;
 
@@ -169,40 +255,88 @@ const Card = styled.div`
 
 const Media = styled.div`
   position: relative;
-`;
-
-const MediaImage = styled(Box)`
-  aspect-ratio: 1.22 / 1;
-  height: auto;
+  aspect-ratio: 1.6 / 1;
+  overflow: hidden;
   border-radius: var(--radius-md);
+  background: var(--skeleton-image);
 `;
 
-const MediaTag = styled(Bar)`
+const MissingImage = styled.div`
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  font-size: 12px;
+`;
+
+// Display each pizza pic inside a rounded card
+const PizzaImage = styled.img`
+  /* Fill the availabl card width */
+  width: 100%;
+
+  /* Match the proportions */
+  aspect-ratio: 1.6 / 1;
+
+  /* Crop the image without stretching it */
+  object-fit: cover;
+
+  /* Rounded corners */
+  border-radius: var(--radius-md);
+
+  /* Display image as block */
+  display: block;
+`;
+
+// Small category label displayed over each pizza pic
+const MediaTag = styled.span`
+  /* Position the label at top-left */
   position: absolute;
   top: 14px;
   left: 14px;
   z-index: 2;
-  width: 78px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.9);
+
+  /* Space inside the label */
+  padding: 6px 14px;
+
+  /* Soft pink background with rounded corners */
+  background: var(--blush);
+  border-radius: 999px;
+
+  /* Small dark text */
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
 `;
 
+// Container for the pizza name and description
 const CardBody = styled.div`
+  /* Arrange the text vertically */
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding-top: 16px;
-`;
 
-const CardTitle = styled(Bar)`
-  width: 58%;
-  height: 16px;
-  margin-bottom: 2px;
-`;
+  /* Space between the name and description */
+  gap: 8px;
 
-const CardText = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: 9px;
+  /* Space below the pizza pic */
+  padding-top: 14px;
+
+  /* Style the pizza name */
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  /* Style the ingredients description */
+  p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    min-height: 36px;
+  }
 `;
 
 const CardFooter = styled.div`
@@ -211,31 +345,39 @@ const CardFooter = styled.div`
   justify-content: space-between;
   gap: 16px;
   margin-top: 10px;
+  margin-bottom: 10px;
 `;
 
-const Price = styled(Bar)`
-  width: 46px;
-  height: 13px;
-`;
-
-const AddButton = styled(Circle)`
-  width: 30px;
-  height: 30px;
-  background: var(--blush);
-`;
-
+// Pink circular button for adding a pizza
 const ProgressRail = styled.div`
   position: relative;
-  height: 2px;
-  margin-top: 24px;
-  background: var(--line);
+  /* Larger invisible area for easier mouse interaction */
+  height: 14px;
+
+  /* Center teh thin line vertically */
+  display: flex;
+  align-items: center;
+
+  /* Show a hand cursor when hovering over the progress bar */
+  cursor: pointer;
+  /* Prevent text selection */
+  user-select: none;
+  /* Let dragging the rail work without scrolling the page on touch */
+  touch-action: none;
 `;
 
 const ProgressValue = styled.span`
   position: absolute;
-  inset: 0 auto 0 0;
+  height: 2px;
+  flex-shrink: 0;
+  /* Center the black line vertically inside the 14px clickable area */
+  top: 50%;
+  transform: translateY(-50%);
   width: calc(25% - 15px);
   background: var(--ink);
+  /* Move the black indicator across the remaining track */
+  left: ${({ $progress }) =>
+    `calc((100% - (25% - 15px)) * ${$progress / 100})`};
 
   @media (max-width: 1024px) {
     width: calc(50% - 9px);
@@ -246,113 +388,344 @@ const ProgressValue = styled.span`
   }
 `;
 
-const filterWidths = ["92px", "118px", "112px", "162px", "108px", "82px"];
-const cardWidths = ["90%", "74%", "86%", "68%"];
-
-function Chevron({ direction = "right" }) {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{
-        transform: direction === "left" ? "rotate(180deg)" : undefined,
-      }}
-    >
-      <path
-        d="M2.75 8h10.5M9.25 3.75 13.5 8l-4.25 4.25"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+// Categories displayed above the pizza menu
+const categories = [
+  "All pizzas",
+  "BestSellers",
+  "Vegetarian",
+  "Something different",
+  "Make your own", //Custom pizza builder category
+  "Sides & dips",
+  "Drinks",
+];
 
 function PizzaCardSkeleton({ index }) {
+  const pizza = pizzas[index];
+
   return (
     <Card>
       <Media>
-        <MediaImage $tone="image" $delay={`${index * 0.08}s`} />
-        <MediaTag $shimmer={false} />
+        {pizza.image ? (
+          <PizzaImage src={pizza.image} alt={pizza.name} />
+        ) : (
+          <MissingImage role="img" aria-label={`${pizza.name} photo unavailable`}>
+            Photo unavailable
+          </MissingImage>
+        )}
+
+        <MediaTag>{pizza.tag}</MediaTag>
       </Media>
       <CardBody>
-        <CardTitle $tone="strong" $shimmer={false} />
-        <CardText $w="88%" />
-        <CardText $w={cardWidths[index]} />
+        <h3>{pizza.name}</h3>
+        <p>{pizza.description}</p>
       </CardBody>
+
       <CardFooter>
-        <Price $tone="strong" $shimmer={false} />
-        <AddButton $size="30px" $tone="blush" $shimmer={false} />
+        <strong>{pizza.price}</strong>
+        <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
       </CardFooter>
     </Card>
   );
 }
 
-function MenuGroup({ delayOffset = 0 }) {
+// Each pizza section receives its own heading, description and selected category
+function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
+  // Store the slider's current progress (0 = beginning)
+  const slideRef = useRef(null);
+
+  // Remember whether the user is dragging the progress bar
+  const isDragging = useRef(false);
+
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [canScroll, setCanScroll] = useState(false);
+
+  // Show all pizzas or only pizzas from selected category
+  const filteredPizzas = pizzas
+    .filter((pizza) => {
+      // All pizzas shows every pizza
+      if (activeCategory === "All pizzas") {
+        return true;
+      }
+
+      // Or show only matching category pizza
+      return pizza.category === activeCategory;
+    })
+    .slice(start, limit === undefined ? undefined : start + limit);
+
+  useEffect(() => {
+    const slider = slideRef.current;
+    if (!slider) return undefined;
+
+    const updateScrollability = () => {
+      const scrollable = slider.scrollWidth - slider.clientWidth > 4;
+      setCanScroll(scrollable);
+
+      if (!scrollable) {
+        setScrollProgress(0);
+      }
+    };
+
+    updateScrollability();
+
+    const observer = new ResizeObserver(updateScrollability);
+    observer.observe(slider);
+    window.addEventListener("resize", updateScrollability);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScrollability);
+    };
+  }, [filteredPizzas.length, activeCategory]);
+
+  // Move the pizza slider left ot right
+  const scrollSlider = (direction) => {
+    // Get the slider element
+    const slider = slideRef.current;
+
+    // Stop if slider not available
+    if (!slider) return;
+
+    // Move the pizza card smoothly
+    slider.scrollBy({
+      left: direction * slider.clientWidth,
+      behavior: "smooth",
+    });
+  };
+
+  // Calculate how far a pizza slider has moved
+  const updateScrollProgress = () => {
+    // Get the slider element
+    const slider = slideRef.current;
+
+    // Stop if slider is not available
+    if (!slider) return;
+
+    // Calculate max scroll distance
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    // Calcuate progress as a percentage (0 to 100)
+    const progress = maxScroll > 0 ? (slider.scrollLeft / maxScroll) * 100 : 0;
+
+    // Save the new progress in React state
+    setScrollProgress(progress);
+  };
+
+  // Move the pizza slider when the progress bar is clicked
+  const handleProgressClick = (event) => {
+    console.log("Progress bar clicked");
+    // Get the pizza slider
+    const slider = slideRef.current;
+    if (!slider) return;
+
+    // Get the position and width of the progress bar
+    const rail = event.currentTarget.getBoundingClientRect();
+
+    // Calculate where the user clicked (between 0 and 1)
+    const position = (event.clientX - rail.left) / rail.width;
+
+    // Calculate the max scrolling distance
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    // Move the pizzas to the clicked position
+    slider.scrollTo({
+      left: position * maxScroll,
+      behavior: "smooth",
+    });
+  };
+
+  // Start dragging when the mouse button is pressed
+  const handleDragStart = (event) => {
+    // Rememberthat dragging has started
+    isDragging.current = true;
+
+    // Keep receiving mouse events during dragging
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    if (!isDragging.current) return;
+
+    // Get the pizza slider
+    const slider = slideRef.current;
+    if (!slider) return;
+
+    // Get the progress bar's position and width
+    const rail = event.currentTarget.getBoundingClientRect();
+
+    // Calculate mouse position between 0 and 1
+    const position = Math.max(
+      0,
+      Math.min(1, (event.clientX - rail.left) / rail.width),
+    );
+
+    // Calculate max scrolling distance
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    // Move the pizzas immediately with mouse
+    slider.scrollLeft = position * maxScroll;
+  };
+
+  // Move Pizzas when th emouse is dragged
+  const handleDragMove = (event) => {
+    // Only move when drag is active
+    if (!isDragging.current) return;
+
+    // Get the pizza slider
+    const slider = slideRef.current;
+    if (!slider) return;
+
+    // Get the progress bar's position and width
+    const rail = event.currentTarget.getBoundingClientRect();
+
+    // Calculate mouse position between 0 and 1
+    const position = Math.max(
+      0,
+      Math.min(1, (event.clientX - rail.left) / rail.width),
+    );
+
+    // Calculate max scrolling distance
+    const maxScroll = slider.scrollWidth - slider.clientWidth;
+
+    // Move the pizzas immediately with mouse
+    slider.scrollLeft = position * maxScroll;
+  };
+
+  // Stop dragging when the mouse button is released
+  const handleDragEnd = () => {
+    // Remember that dragging has stopped
+    isDragging.current = false;
+  };
+
   return (
     <Group>
       <GroupHeader>
         <GroupTitles>
-          <GroupTitle $tone="strong" $shimmer={false} />
-          <GroupSubtitle $tone="base" $shimmer={false} />
+          {/* Display the heading and description passed to this section */}
+          <GroupTitle>{title}</GroupTitle>
+          <GroupSubtitle>{subtitle}</GroupSubtitle>
         </GroupTitles>
-        <Controls aria-hidden="true">
-          <Arrow $muted>
-            <Chevron direction="left" />
-          </Arrow>
-          <Arrow>
-            <Chevron />
-          </Arrow>
-        </Controls>
+        {canScroll && (
+          <Controls>
+            {/* Click to move the pizza slider to the left */}
+            <Arrow
+              type="button"
+              aria-label="Scroll left"
+              onClick={() => scrollSlider(-1)}
+            >
+              <ChevronIcon direction="left" />
+            </Arrow>
+
+            {/* Click to move the pizza slider to the right */}
+            <Arrow
+              type="button"
+              aria-label="Scroll right"
+              onClick={() => scrollSlider(1)}
+            >
+              <ChevronIcon />
+            </Arrow>
+          </Controls>
+        )}
       </GroupHeader>
 
-      <Grid>
-        {Array.from({ length: 4 }, (_, index) => (
+      {/* Update progress whenever the pizza slider moves */}
+      <Grid ref={slideRef} onScroll={updateScrollProgress}>
+        {/* No Product at the moment message */}
+        {filteredPizzas.length === 0 && (
+          <p>No items available in this category yet</p>
+        )}
+        {/* Display only pizzas from the selected category */}
+        {filteredPizzas.map((pizza) => (
           <PizzaCardSkeleton
-            key={`${index}-${delayOffset}`}
-            index={index}
+            // Unique key for each pizza card
+            key={pizza.name}
+            // Find the correct pizza and its image
+            index={pizzas.indexOf(pizza)}
           />
         ))}
       </Grid>
 
-      <ProgressRail>
-        <ProgressValue />
-      </ProgressRail>
+      {/* Progress bar for controlling the pizza slider */}
+      {canScroll && (
+        <ProgressRail
+          // Move pizzas when the progress bar is clicked
+          onClick={handleProgressClick}
+          // Start dragging when the mouse button is pressed
+          onPointerDown={handleDragStart}
+          // Move pizzas while dragging the mouse
+          onPointerMove={handleDragMove}
+          // Stop dragging when the mouse button is released
+          onPointerUp={handleDragEnd}
+          // Stop dragging if the browser cancels the action
+          onPointerCancel={handleDragEnd}
+        >
+          {/* Black indicator showing slider progress */}
+          <ProgressValue $progress={scrollProgress} />
+        </ProgressRail>
+      )}
     </Group>
   );
 }
 
 export function MenuSection() {
+  // Remember which pizza category is selected
+  const [activeCategory, setActiveCategory] = useState("All pizzas");
+
+  // Allow navigate to another page
+  const navigate = useNavigate();
   return (
     <Section aria-label="Menu">
       <Container>
         <TopRow>
-          <Title $tone="strong" $shimmer={false} />
+          {/* Heading for the pizza menu */}
+          <Title>What are you craving?</Title>
+          {/* Search field for finding pizzas */}
           <Search>
-            <SearchGlyph $size="12px" $shimmer={false} />
-            <SearchLine $tone="base" />
+            <SearchGlyph aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search the menu"
+              aria-label="Search the menu"
+            />
           </Search>
         </TopRow>
 
-        <Filters aria-hidden="true">
-          {filterWidths.map((width, index) => (
-            <FilterPill
-              key={width}
-              $w={width}
-              $active={index === 0}
-              $shimmer={false}
-              $radius="var(--radius-pill)"
-            />
+        {/* Display the six pizza category buttons */}
+        <Filters>
+          {categories.map((category) => (
+            <CategoryButton
+              key={category}
+              active={activeCategory === category}
+              onClick={() => {
+                // If the user clicks "ALL PIZZAS", open the menu page
+                if (category === "All pizzas") {
+                  navigate("/menu");
+                } else {
+                  // Other category buttons continue filtering pizzas
+                  setActiveCategory(category);
+                }
+              }}
+            >
+              {/* Display "View Full Menu" */}
+              {category === "All pizzas" ? "View All" : category}
+            </CategoryButton>
           ))}
         </Filters>
 
         <Groups>
-          <MenuGroup />
-          <MenuGroup delayOffset={4} />
+          {/* First pizza section */}
+          <MenuGroup
+            title="The crowd favourites"
+            subtitle="The ones you'll come back for again and again"
+            activeCategory={activeCategory}
+            start={0}
+            limit={4}
+          />
+
+          {/* Second pizza section */}
+          <MenuGroup
+            title="A little less ordinary"
+            subtitle="New Favourites for your next pizza night"
+            activeCategory={activeCategory}
+            start={4}
+          />
         </Groups>
       </Container>
     </Section>
