@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import styled from "styled-components";
 import { Container } from "@hauska/Skeleton";
 import {
@@ -96,7 +96,7 @@ const StatsGrid = styled.div`
   display: grid;
 
   /* Create four equally sized columns */
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(${({ $columns = 4 }) => $columns}, 1fr);
 
   /* Space between statistics cards */
   gap: 20px;
@@ -142,6 +142,24 @@ const StatsIcon = styled.div`
 
   /* Align the icon to the right side */
   align-self: flex-end;
+
+  /* Pending orders - yellow */
+  &[data-status="pending"] {
+    background: #fef3c7;
+    color: #a16207;
+  }
+
+  /* Preparing orders - blue */
+  &[data-status="preparing"] {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  /* completed orders - green */
+  &[data-status="completed"] {
+    background: #dcfce7;
+    color: #15803d;
+  }
 `;
 
 // Container for the Recent Orders section
@@ -151,6 +169,74 @@ const RecentOrders = styled.div`
   border-radius: var(--radius-lg);
   padding: 24px;
   margin-top: 24px;
+`;
+
+// Container for all customer orders
+const AllOrders = styled(RecentOrders)`
+  /* Inherits styling from RecentOrders */
+`;
+
+// Layout for orders search and status filter
+const OrderFilters = styled.div`
+  /* Display search and filter in one row */
+  display: flex;
+
+  /* Space between search and filter */
+  gap: 16px;
+
+  /* ALign both elements vertically */
+  align-items: center;
+
+  /* Space above and below the filters */
+  margin-top: 20px;
+  margin-bottom: 20px;
+`;
+
+// Serach input for customers orders
+const OrderSearch = styled.input`
+  /* Fill the available space */
+  flex: 1;
+  min-width: 0;
+
+  /* Input appearance */
+  bakcground: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+
+  /* Texting styling */
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+
+  /* Highlight input when selected */
+  &:focus {
+    outline: 1px solid var(--accent);
+    border-color: var(--accent);
+  }
+`;
+
+// Dropdown for filtering orders by status
+const StatusFilter = styled.select`
+  /* Dropdown appearance */
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+
+  /* Text styling */
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+
+  /* Show pointer when hovering */
+  cursor: pointer;
+
+  /* Highlight dropdown when selected */
+  &:focus {
+    outline: 1px solid var(--accent);
+    border-color: var(--accent);
+  }
 `;
 
 // Header layout for Recent Orders
@@ -183,6 +269,125 @@ const ViewAllButton = styled.button`
   /* Underline when hovering */
   &:hover {
     text-decoration: underline;
+  }
+`;
+
+// Button for viewing individual customer orders
+const ViewOrderButton = styled(ViewAllButton)`
+  /* Light coral background */
+  background: var(--blush);
+
+  /* Button spacing and rounded corners */
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+
+  /* Hover effect */
+  &:hover {
+    background: var(--blush-strong);
+    text-decoration: none;
+  }
+`;
+
+// Popup container for individual order details
+const OrderDetailsDialog = styled.dialog`
+  /* Popup size */
+  width: 90%;
+  max-width: 550px;
+
+  /* Popup appearance */
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+
+  /* Position the popup in the centre */
+  margin: auto;
+
+  /* Dark background behind the popup */
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+`;
+
+// Header layout for the order details popup
+const OrderDetailsHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+`;
+
+// Close button for the popup
+const CloseDialogButton = styled.button`
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 26px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+`;
+
+// Two-column layout for customer order information
+const OrderDetailsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+
+  /* Information labels */
+  p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  /* Information values */
+  strong {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
+`;
+
+// Layout for the popup action buttons
+const OrderDialogActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+`;
+
+// Secondary button for closing the popup
+const CancelOrderButton = styled.button`
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 10px 24px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-soft);
+  }
+`;
+
+// Primary button for updating the order status
+const UpdateStatusButton = styled(CancelOrderButton)`
+  background: var(--accent);
+  color: white;
+  border: none;
+  font-weight: 600;
+
+  &:hover {
+    opacity: 0.85;
+    background: var(--accent);
   }
 `;
 
@@ -235,12 +440,180 @@ const OrderStatus = styled.span`
     background: #dcfce7;
     color: #15803d;
   }
+
+  /* confirmed orders - purple */
+  &[data-status="confirmed"] {
+    background: #ede9fe;
+    color: #6d28d9;
+  }
+
+  /* Ready for pickup orders - Orange */
+  &[data-status="ready"] {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  /* Completed orders - green */
+  &[data-status="completed"] {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  /* Out for delivery orders - light blue */
+  &[data-status="delivery"] {
+    background: #cffafe;
+    color: #0e7490;
+  }
+
+  /* Cancelled orders - red */
+  &[data-status="cancelled"] {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
 `;
+
+// Display names for order status
+const statusLabels = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready for Pickup",
+  delivery: "Out for Delivery",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+// Temporary customer orders for frontend testing
+const sampleOrders = [
+  {
+    id: 1001,
+    customer: "Mikko Virtanen",
+    amount: 24.9,
+    status: "pending",
+  },
+  {
+    id: 1002,
+    customer: "Anna Korhonen",
+    amount: 18.5,
+    status: "preparing",
+  },
+  {
+    id: 1003,
+    customer: "Emma Mäkinen",
+    amount: 33.0,
+    status: "completed",
+  },
+  {
+    id: 1004,
+    customer: "Juhani Nieminen",
+    amount: 28.5,
+    status: "pending",
+  },
+  {
+    id: 1005,
+    customer: "Laura Lahtinen",
+    amount: 21.9,
+    status: "ready",
+  },
+  {
+    id: 1006,
+    customer: "Oskari Heikkinen",
+    amount: 36.5,
+    status: "delivery",
+  },
+];
 
 // Main Admin Dashboard component
 export function Admin() {
   // Keep track of the selected admin section
   const [activeSection, setActiveSection] = useState("overview");
+
+  // Store customer orders so their statuses can be updated
+  const [orders, setOrders] = useState(sampleOrders);
+
+  //   Calculate the number of pending orders
+  const pendingCount = orders.filter(
+    (order) => order.status === "pending",
+  ).length;
+
+  //   Calculate the number of completed orders
+  const completedCount = orders.filter(
+    (order) => order.status === "completed",
+  ).length;
+
+  //   Calculate revenue from completed orders only
+  const totalRevenue = orders
+    .filter((order) => order.status === "completed")
+    .reduce((total, order) => total + order.amount, 0);
+
+  // Calculate the number of unique customers
+  const totalCustomers = new Set(orders.map((order) => order.customer)).size;
+
+  //   Calculate the number of orders being prepared
+  const preparingCount = orders.filter(
+    (order) => order.status === "preparing",
+  ).length;
+
+  // Store the selected order status
+  const [selectedStatus, setSelectedStatus] = useState("all");
+
+  //   Store the text entered in the order search field
+  const [searchQuery, setSearchQuery] = useState("");
+
+  //   Store the order selected by the administrator
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  //   Store the new status selected by the administrator
+  const [newStatus, setNewStatus] = useState("");
+
+  // Reference to the order details dialog
+  const orderDialogRef = useRef(null);
+
+  // Open or close the popup when the selected order changes
+  useEffect(() => {
+    const dialog = orderDialogRef.current;
+    if (!dialog) return;
+
+    if (selectedOrder && !dialog.open) {
+      dialog.showModal();
+    } else if (!selectedOrder && dialog.open) {
+      dialog.close();
+    }
+  }, [selectedOrder]);
+
+  // Filter orders by status and search text
+  const filteredOrders = orders.filter((order) => {
+    // Check whether the order matches the selected status
+    const matchesStatus =
+      selectedStatus === "all" || order.status === selectedStatus;
+
+    // Convert search text to lowercase
+    const query = searchQuery.trim().toLowerCase();
+
+    // Check customer name or order ID
+    const matchesSearch =
+      order.customer.toLowerCase().includes(query) ||
+      `#${order.id}`.includes(query);
+
+    // Both conditions must be true
+    return matchesStatus && matchesSearch;
+  });
+
+  // Update the status of the selected order
+  const handleUpdateStatus = () => {
+    // Stop if no order is selected
+    if (!selectedOrder) return;
+
+    // Update only the selected order
+    setOrders((previousOrders) =>
+      previousOrders.map((order) =>
+        order.id === selectedOrder.id ? { ...order, status: newStatus } : order,
+      ),
+    );
+
+    // Close the popup after updating
+    setSelectedOrder(null);
+  };
 
   return (
     <AdminContainer>
@@ -332,7 +705,7 @@ export function Admin() {
                     <BagIcon size={24} />
                   </StatsIcon>
                   <p>Today's Orders</p>
-                  <h2>24</h2>
+                  <h2>{orders.length}</h2>
                 </StatsCard>
 
                 {/* Today's Revenue card */}
@@ -342,7 +715,7 @@ export function Admin() {
                   </StatsIcon>
 
                   <p>Today's Revenue</p>
-                  <h2>€486.00</h2>
+                  <h2>€{totalRevenue.toFixed(2)}</h2>
                 </StatsCard>
 
                 {/* Pending Orders card */}
@@ -352,7 +725,7 @@ export function Admin() {
                   </StatsIcon>
 
                   <p>Pending Orders</p>
-                  <h2>5</h2>
+                  <h2>{pendingCount}</h2>
                 </StatsCard>
 
                 {/* Total Customers card */}
@@ -362,7 +735,7 @@ export function Admin() {
                   </StatsIcon>
 
                   <p>Total Customers</p>
-                  <h2>129</h2>
+                  <h2>{totalCustomers}</h2>
                 </StatsCard>
               </StatsGrid>
               {/* Recent Orders section */}
@@ -389,46 +762,249 @@ export function Admin() {
                     </tr>
                   </thead>
 
-                  {/* Sample order data */}
+                  {/* Display recent orders */}
                   <tbody>
-                    <tr>
-                      <td>#1001</td>
-                      <td>€24.90</td>
-                      <td>
-                        <OrderStatus data-status="pending">Pending</OrderStatus>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td>#1002</td>
-                      <td>€18.50</td>
-                      <td>
-                        <OrderStatus data-status="preparing">
-                          Preparing
-                        </OrderStatus>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td>#1003</td>
-                      <td>€33.00</td>
-                      <td>
-                        <OrderStatus data-status="completed">
-                          Completed
-                        </OrderStatus>
-                      </td>
-                    </tr>
+                    {orders.map((order) => (
+                      <tr key={order.id}>
+                        <td>#{order.id}</td>
+                        <td>€{order.amount.toFixed(2)}</td>
+                        <td>
+                          <OrderStatus data-status={order.status}>
+                            {statusLabels[order.status]}
+                          </OrderStatus>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </OrdersTable>
               </RecentOrders>
             </div>
           )}
 
+          {/* ==================== MANAGE ORDERS BUTTON ======================== */}
+
           {/* Display Manage Orders only when selected */}
           {activeSection === "orders" && (
             <div>
               <h2>Manage Orders</h2>
               <p>View and manage customer orders</p>
+
+              {/* ORDER summary cards */}
+              <StatsGrid $columns={3}>
+                {/* Pending orders */}
+                <StatsCard>
+                  <StatsIcon data-status="pending">
+                    <ClockIcon size={24} />
+                  </StatsIcon>
+                  <p>Pending Orders</p>
+                  <h2>{pendingCount}</h2>
+                </StatsCard>
+
+                {/* Preparing Orders */}
+                <StatsCard>
+                  <StatsIcon data-status="preparing">
+                    <PizzaIcon size={24} />
+                  </StatsIcon>
+                  <p>Preparing</p>
+                  <h2>{preparingCount}</h2>
+                </StatsCard>
+
+                {/* Completed orders */}
+                <StatsCard>
+                  <StatsIcon data-status="completed">
+                    <BagIcon size={24} />
+                  </StatsIcon>
+                  <p>Completed</p>
+                  <h2>{completedCount}</h2>
+                </StatsCard>
+              </StatsGrid>
+
+              {/* All Orders section */}
+              <AllOrders>
+                <h2>All Orders</h2>
+
+                {/* Search and filter section */}
+                <OrderFilters>
+                  {/* Search orders */}
+                  <OrderSearch
+                    type="search"
+                    placeholder="Search orders..."
+                    aria-label="Search orders"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                  />
+
+                  {/* Filter orders by status */}
+                  <StatusFilter
+                    aria-label="Filter by order status"
+                    value={selectedStatus}
+                    onChange={(event) => setSelectedStatus(event.target.value)}
+                  >
+                    <option value="all">Filter by Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="preparing">Preparing</option>
+                    <option value="ready">Ready for Pickup</option>
+                    <option value="delivery">Out for Delivery</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </StatusFilter>
+                </OrderFilters>
+                {/* Customer orders table */}
+                <OrdersTable>
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {/* Display each order from the array */}
+                    {filteredOrders.map((order) => (
+                      <tr key={order.id}>
+                        <td>#{order.id}</td>
+                        <td>{order.customer}</td>
+                        <td>€{order.amount.toFixed(2)}</td>
+                        <td>
+                          <OrderStatus data-status={order.status}>
+                            {statusLabels[order.status]}
+                          </OrderStatus>
+                        </td>
+                        {/* View individual order */}
+                        <td>
+                          <ViewOrderButton
+                            type="button"
+                            onClick={() => {
+                              setSelectedOrder(order);
+                              setNewStatus(order.status);
+                            }}
+                          >
+                            View
+                          </ViewOrderButton>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {/* Display a message when no orders match */}
+                    {filteredOrders.length === 0 && (
+                      <tr>
+                        <td colSpan={5} style={{ textAlign: "center" }}>
+                          No matching orders found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </OrdersTable>
+
+                {/* Display the number of matching orders */}
+                <p
+                  style={{
+                    marginTop: "16px",
+                    color: "var(--muted)",
+                    fontSize: "14px",
+                  }}
+                >
+                  Showing {filteredOrders.length} of {orders.length} orders
+                </p>
+              </AllOrders>
+
+              {/* Order details popup */}
+              <OrderDetailsDialog
+                ref={orderDialogRef}
+                onClose={() => setSelectedOrder(null)}
+                aria-labelledby="order-details-title"
+              >
+                {selectedOrder && (
+                  <>
+                    {/* Popup header */}
+                    <OrderDetailsHeader>
+                      <h2 id="order-details-title">
+                        Order Details #{selectedOrder.id}
+                      </h2>
+
+                      <CloseDialogButton
+                        type="button"
+                        aria-label="Close order details"
+                        onClick={() => setSelectedOrder(null)}
+                      >
+                        ×
+                      </CloseDialogButton>
+                    </OrderDetailsHeader>
+
+                    {/* Customer order information */}
+                    <OrderDetailsGrid>
+                      {/* Customer name */}
+                      <div>
+                        <p>Customer Name</p>
+                        <strong>{selectedOrder.customer}</strong>
+                      </div>
+
+                      {/* Order identification number */}
+                      <div>
+                        <p>Order ID</p>
+                        <strong>#{selectedOrder.id}</strong>
+                      </div>
+
+                      {/* Total order amount */}
+                      <div>
+                        <p>Total Amount</p>
+                        <strong>€{selectedOrder.amount.toFixed(2)}</strong>
+                      </div>
+
+                      {/* Current order status */}
+                      <div>
+                        <p>Current Status</p>
+                        <OrderStatus data-status={selectedOrder.status}>
+                          {statusLabels[selectedOrder.status]}
+                        </OrderStatus>
+                      </div>
+                    </OrderDetailsGrid>
+
+                    {/* Select a new order status */}
+                    <div style={{ marginTop: "24px" }}>
+                      <label htmlFor="update-order-status">
+                        Update Order Status
+                      </label>
+
+                      <StatusFilter
+                        id="update-order-status"
+                        value={newStatus}
+                        onChange={(event) => setNewStatus(event.target.value)}
+                        style={{ width: "100%", marginTop: "10px" }}
+                      >
+                        {Object.entries(statusLabels).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </StatusFilter>
+                    </div>
+
+                    {/* Popup action buttons */}
+                    <OrderDialogActions>
+                      {/* Close the popup without saving changes */}
+                      <CancelOrderButton
+                        type="button"
+                        onClick={() => setSelectedOrder(null)}
+                      >
+                        Close
+                      </CancelOrderButton>
+
+                      {/* Save the new order status */}
+                      <UpdateStatusButton
+                        type="button"
+                        onClick={handleUpdateStatus}
+                      >
+                        Update Status
+                      </UpdateStatusButton>
+                    </OrderDialogActions>
+                  </>
+                )}
+              </OrderDetailsDialog>
             </div>
           )}
           {/* Display Manage Menu only when selected */}
