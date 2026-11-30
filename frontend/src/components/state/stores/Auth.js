@@ -1,15 +1,9 @@
 import { action, computed, makeObservable, observable } from "mobx";
-import { decodeJwt, getExpiresAt, userFromClaims } from "../../utils/jwt.js";
 
 export class Auth {
   user = null;
-  token = null;
-  expiresAt = null;
-  rememberMe = true;
-  status = "anonymous";
+  status = "loading";
   error = null;
-
-  #expiryTimer = null;
 
   constructor({
     apiUrl = import.meta.env?.VITE_API_URL,
@@ -20,62 +14,114 @@ export class Auth {
     }
 
     this.apiUrl = apiUrl.replace(/\/+$/, "");
+    // Validate that current env has fetch function, because we need to be able to test auth
     this.fetchImpl =
       typeof fetchImpl === "function" ? fetchImpl.bind(globalThis) : fetchImpl;
 
     makeObservable(this, {
       user: observable,
-      token: observable,
-      expiresAt: observable,
-      rememberMe: observable,
       status: observable,
       error: observable,
       isAuthenticated: computed,
-      authorizationHeader: computed,
       login: action,
       register: action,
       logout: action,
-      setSession: action,
+      restore: action,
       updateUser: action,
-      hydrate: action,
+      updateProfile: action,
       setLoading: action,
       setError: action,
+      setUser: action,
+      clearUser: action,
     });
-
-    this.#scheduleExpiry();
   }
 
   get isAuthenticated() {
     return this.status === "authenticated";
   }
 
-  get authorizationHeader() {
-    return this.token ? `Bearer ${this.token}` : null;
+  async login(credentials, { rememberMe = false } = {}) {
+    return this.#authenticate("/auth/login", {
+      ...credentials,
+      rememberMe: Boolean(rememberMe),
+    });
   }
 
-  default() {
-    return {
-      session: undefined,
-    };
-  }
-
-  async login(credentials, { rememberMe = true } = {}) {
-    this.rememberMe = Boolean(rememberMe);
-    return this.#authenticate("/auth/login", credentials);
-  }
-
-  async register(details) {
-    this.rememberMe = true;
-    return this.#authenticate("/auth/register", details);
+  async register(details, { rememberMe = false } = {}) {
+    return this.#authenticate("/auth/register", {
+      ...details,
+      rememberMe: Boolean(rememberMe),
+    });
   }
 
   logout() {
-    this.#clearExpiryTimer();
-    this.user = null;
-    this.token = null;
-    this.expiresAt = null;
-    this.status = "anonymous";
-    this.error = null;
+    this.clearUser();
+
+    this.#request("/auth/logout", { method: "POST" }).catch((error) => {
+      console.error("Could not clear the server session", error);
+    });
+  }
+
+  async restore() {
+    this.setLoading();
+
+    try {
+      const response = await this.#request("/auth/me");
+      const body = await this.#readResponse(response);
+
+      if (response.status === 401) {
+        this.clearUser();
+        return null;
+      }
+
+      if (!response.ok) {
+        throw new Error(this.#errorMessage(body, response));
+      }
+
+      const user = body?.user;
+
+      if (!user) {
+        throw new Error("The server response did not include a user.");
+      }
+
+      this.setUser(user);
+      return user;
+    } catch {
+      this.clearUser();
+      return null;
+    }
+  }
+
+  updateUser(user) {
+    if (!this.isAuthenticated) return;
+
+    this.user = user;
+  }
+
+  async updateProfile(details) {
+    try {
+      const response = await this.#request("/auth/me", {
+        method: "PATCH",
+        body: JSON.stringify(details),
+      });
+      const body = await this.#readResponse(response);
+
+      if (!response.ok) {
+        throw new Error(this.#errorMessage(body, response));
+      }
+
+      const user = body?.user;
+
+      if (!user) {
+        throw new Error("The server response did not include a user.");
+      }
+
+      this.setUser(user);
+      return user;
+    } catch (error) {
+      this.setError(error);
+      throw error;
+    }
   }
 
   setLoading() {
@@ -84,117 +130,64 @@ export class Auth {
   }
 
   setError(error) {
-    this.status = this.token ? "authenticated" : "anonymous";
+    this.status = this.user ? "authenticated" : "anonymous";
     this.error = error instanceof Error ? error.message : String(error);
   }
 
-  setSession(session) {
-    const token =
-      session?.token ?? session?.accessToken ?? session?.access_token;
-
-    if (typeof token !== "string" || !token) {
-      throw new Error("A valid authentication token is required.");
-    }
-
-    const claims = decodeJwt(token);
-    if (!claims) {
-      throw new Error("The authentication token is not a valid JWT.");
-    }
-
-    const expiresAt = getExpiresAt(claims);
-    if (expiresAt !== null && expiresAt <= Date.now()) {
-      throw new Error("The authentication token has expired.");
-    }
-
-    const normalized = {
-      token,
-      user: session?.user ?? userFromClaims(claims),
-    };
-
-    this.user = normalized.user;
-    this.token = normalized.token;
-    this.expiresAt = expiresAt;
+  setUser(user) {
+    this.user = user;
     this.status = "authenticated";
     this.error = null;
-    this.#scheduleExpiry();
-
-    return normalized;
   }
 
-  updateUser(user) {
-    if (!this.token) return;
-
-    this.user = user;
-  }
-
-  hydrate(data) {
-    const session = data?.session ?? data;
-
-    if (!session?.token) {
-      this.logout();
-      return;
-    }
-
-    this.rememberMe = true;
-
-    try {
-      this.setSession({
-        token: session.token,
-        user: session.user ?? null,
-      });
-    } catch {
-      this.logout();
-    }
-  }
-
-  toJSON() {
-    return {
-      session:
-        this.token && this.rememberMe
-          ? {
-              token: this.token,
-              user: this.user ? { ...this.user } : null,
-            }
-          : undefined,
-    };
+  clearUser() {
+    this.user = null;
+    this.status = "anonymous";
+    this.error = null;
   }
 
   async #authenticate(path, payload) {
     this.setLoading();
 
     try {
-      if (typeof this.fetchImpl !== "function") {
-        throw new Error("Fetch is not available in this environment.");
-      }
-
-      const response = await this.fetchImpl(`${this.apiUrl}${path}`, {
+      const response = await this.#request(path, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
         body: JSON.stringify(payload),
       });
-
       const body = await this.#readResponse(response);
 
       if (!response.ok) {
         throw new Error(this.#errorMessage(body, response));
       }
 
-      const token = body?.token ?? body?.accessToken ?? body?.access_token;
+      const user = body?.user;
 
-      if (!token) {
-        throw new Error(
-          "The server response did not include an authentication token.",
-        );
+      if (!user) {
+        throw new Error("The server response did not include a user.");
       }
 
-      return this.setSession({ token, user: body?.user ?? null });
+      this.setUser(user);
+      return user;
     } catch (error) {
       this.setError(error);
       throw error;
     }
+  }
+
+  #request(path, options = {}) {
+    if (typeof this.fetchImpl !== "function") {
+      throw new Error("Fetch is not available in this environment.");
+    }
+
+    return this.fetchImpl(`${this.apiUrl}${path}`, {
+      credentials: "include",
+      ...options,
+      headers: {
+        Accept: "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
   }
 
   async #readResponse(response) {
@@ -212,29 +205,5 @@ export class Auth {
     if (typeof body?.message === "string") return body.message;
     if (typeof body?.error === "string") return body.error;
     return `Authentication request failed (${response.status}).`;
-  }
-
-  #scheduleExpiry() {
-    this.#clearExpiryTimer();
-    if (this.expiresAt === null) return;
-
-    const delay = this.expiresAt - Date.now();
-    if (delay <= 0) {
-      this.logout();
-      return;
-    }
-
-    this.#expiryTimer = setTimeout(
-      () => this.#scheduleExpiry(),
-      Math.min(delay + 100, 2_147_483_647),
-    );
-    this.#expiryTimer.unref?.();
-  }
-
-  #clearExpiryTimer() {
-    if (this.#expiryTimer === null) return;
-
-    clearTimeout(this.#expiryTimer);
-    this.#expiryTimer = null;
   }
 }

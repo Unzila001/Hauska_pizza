@@ -8,7 +8,7 @@ import {
   animateJelly,
   CART_BUMP_EVENT,
 } from "@hauska/utils/cartAnimation";
-import { CartIcon } from "@hauska/icons";
+import { CartIcon, UserIcon } from "@hauska/icons";
 
 const HeaderBar = styled.header`
   position: fixed;
@@ -137,8 +137,9 @@ const SignIn = styled(BaseButton)`
   }
 `;
 
-const Register = styled(BaseButton)`
+const FilledAction = styled(BaseButton)`
   height: 42px;
+  gap: 7px;
   padding: 0 22px;
   color: #fff;
   background: var(--ink);
@@ -254,12 +255,21 @@ export const Header = observer(function Header() {
         </Brand>
 
         <Actions aria-label="Account and cart">
-          <SignIn as={Link} to="/login">
-            Sign in
-          </SignIn>
-          <Register as={Link} to="/register">
-            Register
-          </Register>
+          {state.auth.isAuthenticated ? (
+            <FilledAction as={Link} to="/profile" aria-label="Open profile">
+              <UserIcon size={16} />
+              Profile
+            </FilledAction>
+          ) : (
+            <>
+              <SignIn as={Link} to="/login">
+                Sign in
+              </SignIn>
+              <FilledAction as={Link} to="/register">
+                Register
+              </FilledAction>
+            </>
+          )}
           <CartMotion ref={cartMotionRef}>
             <Cart
               as={Link}

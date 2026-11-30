@@ -22,18 +22,13 @@ export async function createOrder() {
     throw new Error("Your cart is empty.");
   }
 
-  const headers = {
-    "Content-Type": "application/json",
-    Accept: "application/json",
-  };
-
-  if (state.auth.authorizationHeader) {
-    headers.Authorization = state.auth.authorizationHeader;
-  }
-
   const response = await fetch(`${API_URL}/orders`, {
     method: "POST",
-    headers,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
     body: JSON.stringify({
       customer: customerFromUser(state.auth.user),
       items: state.cart.items.map(

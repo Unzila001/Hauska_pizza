@@ -9,6 +9,7 @@ import {
   LogoutIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
+import { observer } from "mobx-react-lite";
 
 // DM Sans only to customer dashboard
 const ProfileContainer = styled(Container)`
@@ -123,11 +124,37 @@ const SaveButton = styled.button`
     opacity: 0.85;
   }
 
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
   &:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 `;
+
+const FormMessage = styled.p`
+  margin: 0;
+  font-size: 14px;
+  color: ${({ $error }) => ($error ? "#b42318" : "#067647")};
+`;
+
+function profileFromUser(user) {
+  return {
+    firstName: user?.firstName ?? "",
+    lastName: user?.lastName ?? "",
+    email: user?.email ?? "",
+    phoneNumber: user?.phoneNumber ?? "",
+    address: user?.address ?? user?.adress ?? "",
+    city: user?.city ?? "",
+    postalCode:
+      user?.postalCode === null || user?.postalCode === undefined
+        ? ""
+        : String(user.postalCode),
+  };
+}
 
 // Container for empty orders ad favourite sections
 const EmptyState = styled.div`
@@ -145,9 +172,47 @@ const EmptyState = styled.div`
   gap: 16px;
 `;
 
-export function Profile() {
+export const Profile = observer(function Profile() {
   // Track which dashboard section is selected
   const [activeSection, setActiveSection] = useState("profile");
+
+  // Editable copy of the current account details
+  const [profile, setProfile] = useState(() =>
+    profileFromUser(state.auth.user),
+  );
+  const [saving, setSaving] = useState(false);
+  const [formMessage, setFormMessage] = useState(null);
+  const [formError, setFormError] = useState(null);
+
+  function updateField(field, value) {
+    setProfile((current) => ({ ...current, [field]: value }));
+
+    if (formError) setFormError(null);
+    if (formMessage) setFormMessage(null);
+  }
+
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
+    setSaving(true);
+    setFormError(null);
+    setFormMessage(null);
+
+    try {
+      const updated = await state.auth.updateProfile(profile);
+      setProfile(profileFromUser(updated));
+      setFormMessage("Profile updated");
+    } catch (error) {
+      setFormError(
+        error instanceof TypeError
+          ? "Unable to reach the server. Please try again."
+          : error instanceof Error
+            ? error.message
+            : "Unable to update profile",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   // Validate the values entered in the form
   const handlePasswordSubmit = (e) => {
@@ -232,20 +297,42 @@ export function Profile() {
               <ContentSubtitle>Manage your account details.</ContentSubtitle>
 
               {/* Personal information form */}
-              <ProfileForm onSubmit={(e) => e.preventDefault()}>
-                {/* Full name input field */}
-                <label htmlFor="fullName">Full Name</label>
+              <ProfileForm onSubmit={handleProfileSubmit}>
+                {/* First name input field */}
+                <label htmlFor="firstName">First Name</label>
 
                 <input
                   type="text"
-                  id="fullName"
-                  name="fullName"
-                  placeholder="Enter your full name"
-                  autoComplete="name"
+                  id="firstName"
+                  name="firstName"
+                  placeholder="Enter your first name"
+                  autoComplete="given-name"
+                  value={profile.firstName}
+                  onChange={(event) =>
+                    updateField("firstName", event.target.value)
+                  }
+                  disabled={saving}
                   required
                 />
 
-                {/* Email adress input field */}
+                {/* Last name input field */}
+                <label htmlFor="lastName">Last Name</label>
+
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  placeholder="Enter your last name"
+                  autoComplete="family-name"
+                  value={profile.lastName}
+                  onChange={(event) =>
+                    updateField("lastName", event.target.value)
+                  }
+                  disabled={saving}
+                  required
+                />
+
+                {/* Email address input field */}
                 <label htmlFor="email">Email Address</label>
 
                 <input
@@ -254,18 +341,28 @@ export function Profile() {
                   name="email"
                   placeholder="Enter your email address"
                   autoComplete="email"
+                  value={profile.email}
+                  onChange={(event) =>
+                    updateField("email", event.target.value)
+                  }
+                  disabled={saving}
                   required
                 />
 
                 {/* Phone number input field */}
-                <label htmlFor="phone">Phone Number</label>
+                <label htmlFor="phoneNumber">Phone Number</label>
 
                 <input
                   type="tel"
-                  id="phone"
-                  name="phone"
+                  id="phoneNumber"
+                  name="phoneNumber"
                   placeholder="Enter your phone number"
                   autoComplete="tel"
+                  value={profile.phoneNumber}
+                  onChange={(event) =>
+                    updateField("phoneNumber", event.target.value)
+                  }
+                  disabled={saving}
                   required
                 />
 
@@ -278,11 +375,58 @@ export function Profile() {
                   name="address"
                   placeholder="Enter your delivery address"
                   autoComplete="street-address"
+                  value={profile.address}
+                  onChange={(event) =>
+                    updateField("address", event.target.value)
+                  }
+                  disabled={saving}
                   required
                 />
 
+                {/* City input field */}
+                <label htmlFor="city">City</label>
+
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  placeholder="Enter your city"
+                  autoComplete="address-level2"
+                  value={profile.city}
+                  onChange={(event) =>
+                    updateField("city", event.target.value)
+                  }
+                  disabled={saving}
+                  required
+                />
+
+                {/* Postal code input field */}
+                <label htmlFor="postalCode">Postal Code</label>
+
+                <input
+                  type="text"
+                  id="postalCode"
+                  name="postalCode"
+                  placeholder="00100"
+                  autoComplete="postal-code"
+                  inputMode="numeric"
+                  pattern="[0-9]{5}"
+                  maxLength={5}
+                  value={profile.postalCode}
+                  onChange={(event) =>
+                    updateField("postalCode", event.target.value)
+                  }
+                  disabled={saving}
+                  required
+                />
+
+                {formError && <FormMessage $error>{formError}</FormMessage>}
+                {formMessage && <FormMessage>{formMessage}</FormMessage>}
+
                 {/* Button to submit personal information */}
-                <SaveButton type="submit">Save Changes</SaveButton>
+                <SaveButton type="submit" disabled={saving}>
+                  {saving ? "Saving..." : "Save Changes"}
+                </SaveButton>
               </ProfileForm>
             </>
           )}
@@ -382,4 +526,4 @@ export function Profile() {
       </DashboardLayout>
     </ProfileContainer>
   );
-}
+});

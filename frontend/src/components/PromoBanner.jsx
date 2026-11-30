@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { Bar, Container } from "@hauska/Skeleton";
+import { Container } from "@hauska/Skeleton";
 import { useNavigate } from "react-router-dom";
 
 const Section = styled.section`
@@ -28,20 +28,6 @@ const Copy = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
-`;
-
-const Title = styled(Bar)`
-  width: min(330px, 74vw);
-  height: 30px;
-
-  @media (max-width: 640px) {
-    height: 24px;
-  }
-`;
-
-const Subtitle = styled(Bar)`
-  width: min(300px, 66vw);
-  height: 10px;
 `;
 
 const Button = styled.button`

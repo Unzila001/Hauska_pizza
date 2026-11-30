@@ -3,9 +3,9 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import App from "./App.jsx";
-import { hydrateState, state } from "./components/state";
+import { hydrateState } from "./components/state";
 
-state.hydrate().then(async () => {
+async function start() {
   try {
     await hydrateState();
   } catch (error) {
@@ -17,4 +17,6 @@ state.hydrate().then(async () => {
       <App />
     </StrictMode>,
   );
-});
+}
+
+start();

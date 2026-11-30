@@ -19,7 +19,7 @@ export class State {
   constructor() {
     this.auth = new Auth();
     this.cart = new Cart();
-    this.persistent = [this.auth, this.cart].map((store) => [
+    this.persistent = [this.cart].map((store) => [
       getStorageKey(store),
       store,
     ]);
@@ -54,6 +54,9 @@ export class State {
   }
 
   async hydrate() {
+    // Remove tokens saved by the old localforage auth implementation.
+    await localforage.removeItem("session").catch(() => {});
+
     for (const [id, store] of this.persistent) {
       try {
         const value = await localforage.getItem(id);
@@ -74,6 +77,7 @@ export const state = new State();
 
 export async function hydrateState() {
   await state.hydrate();
+  await state.auth.restore();
   state.register();
   return state;
 }

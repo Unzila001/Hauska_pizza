@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { Bar, Circle, Container } from "@hauska/Skeleton";
+import { Container } from "@hauska/Skeleton";
 import { PizzaMap } from "@hauska/PizzaMap";
 
 const Section = styled.section`
@@ -25,62 +25,11 @@ const Copy = styled.div`
   gap: 16px;
 `;
 
-const Eyebrow = styled(Bar)`
-  width: 96px;
-  height: 9px;
-  margin-bottom: 6px;
-`;
-
-const Heading = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  margin-bottom: 4px;
-`;
-
-const HeadingLine = styled(Bar)`
-  width: ${({ $w }) => $w};
-  height: clamp(30px, 3.4vw, 42px);
-  border-radius: 10px;
-  background: var(--skeleton-strong);
-`;
-
-const BodyLine = styled(Bar)`
-  width: min(250px, 72%);
-  height: 10px;
-`;
-
 const Address = styled.div`
   display: flex;
   align-items: flex-start;
   gap: 12px;
   margin-top: 16px;
-`;
-
-const AddressIcon = styled(Circle)`
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  border: 2px solid var(--skeleton-strong);
-  background: transparent;
-`;
-
-const AddressLines = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 1px;
-`;
-
-const AddressTitle = styled(Bar)`
-  width: 104px;
-  height: 11px;
-`;
-
-const AddressText = styled(Bar)`
-  width: 190px;
-  height: 9px;
 `;
 
 const MapWrap = styled.div`
