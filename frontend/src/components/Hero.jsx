@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 
 // import Hero Pizza image from assets folder
@@ -46,7 +46,7 @@ const Eyebrow = styled.p`
 `;
 
 // Pink call-to-action button for the Hero section
-const Cta = styled.a`
+const Cta = styled(Link)`
   /* Keep the text centered */
   display: inline-flex;
   align-items: center;
@@ -175,8 +175,6 @@ const HeroNote = styled.p`
   margin-top: 8px;
 `;
 export function Hero() {
-  const navigate = useNavigate();
-
   return (
     <Section aria-label="Promoted content">
       <Container>
@@ -193,7 +191,7 @@ export function Hero() {
               Freshly baked pizzas, delicious toppings, and a little happiness
               in every slice
             </p>
-            <Cta onClick={() => navigate("/menu", { replace: true })}>
+            <Cta to="/menu" replace>
               Explore our pizzas →
             </Cta>
 
