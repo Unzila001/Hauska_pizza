@@ -109,7 +109,7 @@ const ProfileForm = styled.form`
 // Style the form submission button
 const SaveButton = styled.button`
   background: var(--accent);
-  color: var(--ink);
+  color: #ffffff;
   border: none;
   border-radius: var(--radius-pill);
   padding: 12px 28px;
@@ -342,9 +342,7 @@ export const Profile = observer(function Profile() {
                   placeholder="Enter your email address"
                   autoComplete="email"
                   value={profile.email}
-                  onChange={(event) =>
-                    updateField("email", event.target.value)
-                  }
+                  onChange={(event) => updateField("email", event.target.value)}
                   disabled={saving}
                   required
                 />
@@ -393,9 +391,7 @@ export const Profile = observer(function Profile() {
                   placeholder="Enter your city"
                   autoComplete="address-level2"
                   value={profile.city}
-                  onChange={(event) =>
-                    updateField("city", event.target.value)
-                  }
+                  onChange={(event) => updateField("city", event.target.value)}
                   disabled={saving}
                   required
                 />

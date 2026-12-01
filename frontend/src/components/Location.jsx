@@ -57,7 +57,11 @@ export function Location() {
           <Copy>
             {/* Small heading above the main title */}
             <p
-              style={{ color: "#ff315c", fontWeight: "bold", fontSize: "12px" }}
+              style={{
+                color: "var(--accent)",
+                fontWeight: "bold",
+                fontSize: "12px",
+              }}
             >
               COME SAY HEI
             </p>
@@ -70,7 +74,7 @@ export function Location() {
             </h2>
 
             {/* Restaurant introduction */}
-            <p style={{ color: "#777" }}>
+            <p style={{ color: "var(--muted)" }}>
               Craving something delicious? Visit Hauska Pizza for freshly made
               pizzas, good vibes and a warm welcome.
             </p>

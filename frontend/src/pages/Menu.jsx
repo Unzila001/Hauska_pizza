@@ -40,7 +40,7 @@ const MenuNavigation = styled.div`
   font-size: 14px;
 
   .breadcrumb {
-    color: #888;
+    color: var(--muted);
   }
 
   .breadcrumb strong {
@@ -114,7 +114,7 @@ const Heading = styled.div`
   }
 
   p {
-    color: #888888;
+    color: var(--muted);
     margin: 0;
   }
 `;
@@ -136,7 +136,7 @@ const SectionHeading = styled.div`
   }
 
   span {
-    color: #ff385c;
+    color: var(--accent);
     font-size: 13px;
   }
 `;
@@ -233,10 +233,7 @@ function PizzaCards({ items }) {
             <p>{pizza.description}</p>
             <CardBottom>
               <strong>{pizza.price}</strong>
-              <AddToCartButton
-                menuItemId={pizza.id}
-                label={pizza.name}
-              />
+              <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
             </CardBottom>
           </PizzaCard>
         );

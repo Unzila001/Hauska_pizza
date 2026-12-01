@@ -42,7 +42,7 @@ const Content = styled.div`
 
 // Close button
 const CloseButton = styled.button`
-  background: #e83260;
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 10px;

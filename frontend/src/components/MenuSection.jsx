@@ -58,9 +58,17 @@ const Search = styled.div`
   padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: var(--skeleton-soft);
+  background: var(--surface-soft);
 
-  /* Style the search input */
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(236, 69, 105, 0.12);
+  }
+
   input {
     flex: 1;
     min-width: 0;
@@ -69,12 +77,12 @@ const Search = styled.div`
     background: transparent;
     color: var(--ink);
     font-size: 13px;
-    }
+  }
 
-    /* Style the placeholder text */
-    input: :placeholder {
+  input::placeholder {
     color: var(--muted);
-    }
+    opacity: 1;
+  }
 
   @media (max-width: 680px) {
     width: 100%;
@@ -181,7 +189,7 @@ const Arrow = styled.button`
   }
 
   &:active {
-    color: #d93a5c;
+    color: var(--accent-hover);
   }
 
   &:focus-visible {
@@ -408,7 +416,10 @@ function PizzaCardSkeleton({ index }) {
         {pizza.image ? (
           <PizzaImage src={pizza.image} alt={pizza.name} />
         ) : (
-          <MissingImage role="img" aria-label={`${pizza.name} photo unavailable`}>
+          <MissingImage
+            role="img"
+            aria-label={`${pizza.name} photo unavailable`}
+          >
             Photo unavailable
           </MissingImage>
         )}

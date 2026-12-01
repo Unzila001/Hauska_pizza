@@ -634,7 +634,7 @@ export const CheckoutButton = styled.button`
   transition: background-color 160ms ease;
 
   &:hover {
-    background: #d93a5c;
+    background: var(--accent-hover);
   }
 
   &:disabled {

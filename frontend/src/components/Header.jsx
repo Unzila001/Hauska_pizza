@@ -4,10 +4,7 @@ import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
-import {
-  animateJelly,
-  CART_BUMP_EVENT,
-} from "@hauska/utils/cartAnimation";
+import { animateJelly, CART_BUMP_EVENT } from "@hauska/utils/cartAnimation";
 import { CartIcon, UserIcon } from "@hauska/icons";
 
 const HeaderBar = styled.header`
@@ -171,7 +168,7 @@ const Cart = styled(BaseButton)`
   background: var(--accent);
 
   &:hover {
-    background: #d93a5c;
+    background: var(--accent-hover);
   }
 
   @media (max-width: 640px) {

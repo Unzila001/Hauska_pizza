@@ -53,7 +53,8 @@ export const Input = styled.input`
     box-shadow 160ms ease;
 
   &::placeholder {
-    color: #a69d97;
+    color: var(--muted);
+    opacity: 1;
   }
 
   &:focus {
@@ -150,7 +151,7 @@ export const SubmitButton = styled.button`
     opacity 160ms ease;
 
   &:hover:not(:disabled) {
-    background: #d93a5c;
+    background: var(--accent-hover);
   }
 
   &:focus-visible {
