@@ -11,8 +11,12 @@ import {
   LogoutIcon,
   EuroIcon,
   ClockIcon,
+  MenuItemsIcon,
+  DrinkIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
+// Import existing pizzas, drinks and price formatter
+import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 
 // Styles the main admin sidebar container
 const AdminSidebar = styled.aside`
@@ -531,6 +535,147 @@ export function Admin() {
   // Store customer orders so their statuses can be updated
   const [orders, setOrders] = useState(sampleOrders);
 
+  //   Store all existing pizzas and drinks in the admin menu
+  const [menuItems, setMenuItems] = useState([
+    ...pizzas.map((pizza) => ({
+      ...pizza,
+      itemType: "Pizza",
+    })),
+    ...drinkItems.map((drink) => ({
+      ...drink,
+      itemType: "Drink",
+    })),
+  ]);
+
+  //   Calculate total menu items
+  const totalMenuItems = menuItems.length;
+
+  // Count all pizzas
+  const pizzaCount = menuItems.filter(
+    (item) => item.itemType === "Pizza",
+  ).length;
+
+  // Count all drinks
+  const drinkCount = menuItems.filter(
+    (item) => item.itemType === "Drink",
+  ).length;
+
+  //   Store the menu search input
+  const [menuSearchQuery, setMenuSearchQuery] = useState("");
+
+  //   Store the selected menu item type
+  const [selectedMenuType, setSelectedMenuType] = useState("all");
+
+  // Control whether the Add Item popup is open
+  const [isAddItemOpen, setIsAddItemOpen] = useState(false);
+
+  //   Reference to the Add Item popup
+  const addItemDialogRef = useRef(null);
+
+  // Store the details of the new menu item
+  const [newMenuItem, setNewMenuItem] = useState({
+    name: "",
+    itemType: "Pizza",
+    category: "",
+    price: "",
+    description: "",
+    tag: "",
+  });
+
+  // Update the new menu item form fields
+  const handleMenuItemChange = (event) => {
+    const { name, value } = event.target;
+
+    setNewMenuItem((previousItem) => ({
+      ...previousItem,
+      [name]: value,
+    }));
+  };
+
+  // Add a new item to the menu
+  const handleAddMenuItem = (event) => {
+    // Prevent the page from reloading
+    event.preventDefault();
+
+    // Convert the entered price into cents
+    const priceCents = Math.round(Number(newMenuItem.price) * 100);
+
+    // Validate the entered information
+    if (
+      !newMenuItem.name.trim() ||
+      !newMenuItem.description.trim() ||
+      !Number.isSafeInteger(priceCents) ||
+      priceCents <= 0 ||
+      (newMenuItem.itemType === "Pizza" && !newMenuItem.category)
+    ) {
+      alert("Please enter valid menu item details.");
+      return;
+    }
+
+    // Create the new menu item
+    const item = {
+      id: Date.now(),
+      name: newMenuItem.name.trim(),
+      itemType: newMenuItem.itemType,
+      category:
+        newMenuItem.itemType === "Drink" ? "Drinks" : newMenuItem.category,
+      price: formatPrice(priceCents),
+      priceCents: priceCents,
+      description: newMenuItem.description.trim(),
+      tag: newMenuItem.itemType === "Drink" ? "Drink" : newMenuItem.tag.trim(),
+      image: null,
+    };
+
+    // Add the new item without removing existing items
+    setMenuItems((previousItems) => [...previousItems, item]);
+
+    // Reset the form fields
+    setNewMenuItem({
+      name: "",
+      itemType: "Pizza",
+      category: "",
+      price: "",
+      description: "",
+      tag: "",
+    });
+
+    // Close the popup
+    setIsAddItemOpen(false);
+  };
+
+  // Open or close the Add Item popup
+  useEffect(() => {
+    const dialog = addItemDialogRef.current;
+
+    // Stop if the dialog does not exist
+    if (!dialog) return;
+
+    // Open the popup
+    if (isAddItemOpen && !dialog.open) {
+      dialog.showModal();
+    }
+
+    // Close the popup
+    else if (!isAddItemOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isAddItemOpen]);
+
+  //   Filter menu items by name and type
+  const filteredMenuItems = menuItems.filter((item) => {
+    // Check whether the item matches the selected type
+    const matchesType =
+      selectedMenuType === "all" || item.itemType === selectedMenuType;
+
+    // Check whether the item matches the search text
+    const matchesSearch = item.name
+      .toLowerCase()
+      .includes(menuSearchQuery.trim().toLowerCase());
+
+    // Both conditions must be true
+    return matchesType && matchesSearch;
+  });
+
   //   Calculate the number of pending orders
   const pendingCount = orders.filter(
     (order) => order.status === "pending",
@@ -1007,13 +1152,293 @@ export function Admin() {
               </OrderDetailsDialog>
             </div>
           )}
+          {/* ==================================MANAGE MENU================================  */}
+
           {/* Display Manage Menu only when selected */}
           {activeSection === "menu" && (
             <div>
               <h2>Manage Menu</h2>
               <p>Add, edit and manage pizzas and drinks</p>
+
+              {/* <Menu statistics cards */}
+              <StatsGrid $columns={3}>
+                {/* Total menu items */}
+                <StatsCard>
+                  <StatsIcon>
+                    <MenuItemsIcon />
+                  </StatsIcon>
+                  <p>Total Items</p>
+                  <h2>{totalMenuItems}</h2>
+                </StatsCard>
+
+                {/* Total pizzas */}
+                <StatsCard>
+                  <StatsIcon>
+                    <PizzaIcon />
+                  </StatsIcon>
+                  <p>Pizzas</p>
+                  <h2>{pizzaCount}</h2>
+                </StatsCard>
+
+                {/* Total drinks */}
+                <StatsCard>
+                  <StatsIcon>
+                    <DrinkIcon />
+                  </StatsIcon>
+                  <p>Drinks</p>
+                  <h2>{drinkCount}</h2>
+                </StatsCard>
+              </StatsGrid>
+
+              {/* All menu items */}
+              <AllOrders>
+                <RecentOrdersHeader>
+                  <h3>All Menu Items</h3>
+
+                  {/* Open the Add Item popup */}
+                  <UpdateStatusButton
+                    type="button"
+                    onClick={() => setIsAddItemOpen(true)}
+                  >
+                    + Add Item
+                  </UpdateStatusButton>
+                </RecentOrdersHeader>
+
+                {/* Search menu items */}
+                <OrderFilters>
+                  {/* Search menu items by name */}
+                  <OrderSearch
+                    type="search"
+                    placeholder="Search menu items..."
+                    aria-label="Search menu items"
+                    value={menuSearchQuery}
+                    onChange={(event) => setMenuSearchQuery(event.target.value)}
+                  />
+
+                  {/* Filter menu items by type */}
+
+                  <StatusFilter
+                    aria-label="Filter menu items by type"
+                    value={selectedMenuType}
+                    onChange={(event) =>
+                      setSelectedMenuType(event.target.value)
+                    }
+                  >
+                    <option value="all">All Types</option>
+                    <option value="Pizza">Pizzas</option>
+                    <option value="Drink">Drinks</option>
+                  </StatusFilter>
+                </OrderFilters>
+
+                <OrdersTable>
+                  <thead>
+                    <tr>
+                      <th>Item Name</th>
+                      <th>Type</th>
+                      <th>Price</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredMenuItems.map((item) => (
+                      <tr key={`${item.itemType}-${item.id}`}>
+                        <td>{item.name}</td>
+                        <td>{item.itemType}</td>
+                        <td>
+                          {item.itemType === "Pizza"
+                            ? item.price
+                            : formatPrice(item.priceCents)}
+                        </td>
+                        <td>
+                          <ViewOrderButton type="button">Edit</ViewOrderButton>
+                        </td>
+                      </tr>
+                    ))}
+
+                    {/* Display a message when no menu items match */}
+                    {filteredMenuItems.length === 0 && (
+                      <tr>
+                        <td colSpan={4} style={{ textAlign: "center" }}>
+                          No matching menu items found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </OrdersTable>
+
+                {/* Display the number of matching menu items */}
+                <p
+                  style={{
+                    marginTop: "16px",
+                    color: "var(--muted)",
+                    fontSize: "14px",
+                  }}
+                >
+                  Showing {filteredMenuItems.length} of {menuItems.length} menu
+                  items
+                </p>
+              </AllOrders>
+
+              {/* Add menu item popup */}
+              <OrderDetailsDialog
+                ref={addItemDialogRef}
+                onClose={() => setIsAddItemOpen(false)}
+                aria-labelledby="add-item-title"
+              >
+                {/* Popup header */}
+                <OrderDetailsHeader>
+                  <h2 id="add-item-title">Add Menu Item</h2>
+
+                  <CloseDialogButton
+                    type="button"
+                    aria-label="Close add item popup"
+                    onClick={() => setIsAddItemOpen(false)}
+                  >
+                    ×
+                  </CloseDialogButton>
+                </OrderDetailsHeader>
+
+                {/* Add menu item form */}
+                <form onSubmit={handleAddMenuItem}>
+                  {/* Item name */}
+                  <div>
+                    <label htmlFor="menu-item-name">Item Name</label>
+
+                    <OrderSearch
+                      id="menu-item-name"
+                      type="text"
+                      name="name"
+                      placeholder="Enter item name"
+                      value={newMenuItem.name}
+                      onChange={handleMenuItemChange}
+                      required
+                      style={{ width: "100%", marginTop: "8px" }}
+                    />
+                  </div>
+
+                  {/* Select item type */}
+                  <div style={{ marginTop: "16px" }}>
+                    <label htmlFor="menu-item-type">Item Type</label>
+
+                    <StatusFilter
+                      id="menu-item-type"
+                      name="itemType"
+                      value={newMenuItem.itemType}
+                      onChange={handleMenuItemChange}
+                      style={{ width: "100%", marginTop: "8px" }}
+                    >
+                      <option value="Pizza">Pizza</option>
+                      <option value="Drink">Drink</option>
+                    </StatusFilter>
+                  </div>
+
+                  {/* Select item category */}
+                  <div style={{ marginTop: "16px" }}>
+                    <label htmlFor="menu-item-category">Category</label>
+
+                    <StatusFilter
+                      id="menu-item-category"
+                      name="category"
+                      value={
+                        newMenuItem.itemType === "Drink"
+                          ? "Drinks"
+                          : newMenuItem.category
+                      }
+                      onChange={handleMenuItemChange}
+                      disabled={newMenuItem.itemType === "Drink"}
+                      required
+                      style={{ width: "100%", marginTop: "8px" }}
+                    >
+                      {newMenuItem.itemType === "Pizza" ? (
+                        <>
+                          <option value="">Select category</option>
+                          <option value="BestSellers">Best Sellers</option>
+                          <option value="Vegetarian">Vegetarian</option>
+                          <option value="Something different">
+                            Something different
+                          </option>
+                        </>
+                      ) : (
+                        <option value="Drinks">Drinks</option>
+                      )}
+                    </StatusFilter>
+                  </div>
+
+                  {/* Enter item price */}
+                  <div style={{ marginTop: "16px" }}>
+                    <label htmlFor="menu-item-price">Price (€)</label>
+
+                    <OrderSearch
+                      id="menu-item-price"
+                      type="number"
+                      name="price"
+                      placeholder="0.00"
+                      min="0.01"
+                      step="0.01"
+                      value={newMenuItem.price}
+                      onChange={handleMenuItemChange}
+                      required
+                      style={{ width: "100%", marginTop: "8px" }}
+                    />
+                  </div>
+
+                  {/* Enter item description */}
+                  <div style={{ marginTop: "16px" }}>
+                    <label htmlFor="menu-item-description">Description</label>
+
+                    <OrderSearch
+                      as="textarea"
+                      id="menu-item-description"
+                      name="description"
+                      placeholder={
+                        newMenuItem.itemType === "Pizza"
+                          ? "Enter pizza ingredients"
+                          : "Enter drink size and details"
+                      }
+                      value={newMenuItem.description}
+                      onChange={handleMenuItemChange}
+                      rows={3}
+                      required
+                      style={{ width: "100%", marginTop: "8px" }}
+                    />
+                  </div>
+
+                  {/* Display tag field only for pizzas */}
+                  {newMenuItem.itemType === "Pizza" && (
+                    <div style={{ marginTop: "16px" }}>
+                      <label htmlFor="menu-item-tag">Tag</label>
+
+                      <OrderSearch
+                        id="menu-item-tag"
+                        type="text"
+                        name="tag"
+                        placeholder="e.g. Classic, Popular, Spicy"
+                        value={newMenuItem.tag}
+                        onChange={handleMenuItemChange}
+                        style={{ width: "100%", marginTop: "8px" }}
+                      />
+                    </div>
+                  )}
+
+                  {/* Add menu item action buttons */}
+                  <OrderDialogActions>
+                    <CancelOrderButton
+                      type="button"
+                      onClick={() => setIsAddItemOpen(false)}
+                    >
+                      Cancel
+                    </CancelOrderButton>
+
+                    <UpdateStatusButton type="submit">
+                      Add Item
+                    </UpdateStatusButton>
+                  </OrderDialogActions>
+                </form>
+              </OrderDetailsDialog>
             </div>
           )}
+
           {/* Display Manage Customers only when selected */}
           {activeSection === "customers" && (
             <div>
