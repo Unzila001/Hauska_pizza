@@ -39,6 +39,16 @@ CORS_ORIGIN=http://localhost:5173
 
 API: `http://localhost:3000/api/v1`
 
+The API runs migrations on startup. On a fresh machine it creates the
+database, the `revision` table, and the `user` table automatically. Each
+migration increases the revision by 1, and only migrations above the stored
+revision are applied. The database user needs `CREATE` privileges the first
+time. You can also run the migrations manually:
+
+```shell
+npm run migrate
+```
+
 ### 2. Frontend
 
 ```shell
@@ -53,7 +63,11 @@ Set the API URL in `frontend/.env.development`:
 
 ```env
 VITE_API_URL=http://localhost:3000/api/v1
+VITE_SITE_URL=http://localhost:5173
 ```
+
+`VITE_SITE_URL` is used for Open Graph link previews and the canonical URL. Set
+it to the public production URL before building.
 
 ## Auth
 
@@ -75,7 +89,16 @@ VITE_API_URL=http://localhost:3000/api/v1
 
 ## Database
 
-The API expects a `user` table with these main columns:
+Migrations live in `api/migrations`. The runner creates the database named by
+`DB_NAME`, the `revision` table, and the initial `user` table.
+
+The `revision` table stores the migration currently applied. Each migration
+increases that number by 1, so only newer migrations run. Migration files must
+be numbered sequentially: `001-...sql`, `002-...sql`, and so on. Existing
+`schema_migrations` data from older versions is imported once to initialize the
+revision.
+
+The `user` table contains:
 
 ```text
 ID, firstName, lastName, email, phoneNumber,
@@ -85,11 +108,15 @@ adress, city, postalcode, userType, hash
 `email` and `hash` are required for login and registration. Set
 `DB_USER_TABLE` in `.env` if the table has a different name.
 
+If the database user cannot create databases, create `DB_NAME` manually once
+and run `npm run migrate`.
+
 ## Scripts
 
 API:
 
 ```shell
+npm run migrate
 npm run dev
 npm start
 ```

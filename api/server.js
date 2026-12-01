@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import { ZodError } from "zod";
 import { ApiError } from "./src/errors/api-error.js";
+import { runMigrations } from "./src/database/migrator.js";
 import apiRouter from "./src/routes/index.js";
 
 const port = Number(process.env.PORT || 3000);
@@ -96,6 +97,13 @@ app.use((err, req, res, next) => {
 
   return res.status(status).json({ message });
 });
+
+try {
+  await runMigrations();
+} catch (error) {
+  console.error(`[startup] Database migration failed: ${error.message}`);
+  process.exit(1);
+}
 
 app.listen(port, () => {
   console.log(`Hauska Pizza API running at http://localhost:${port}/api/v1`);
