@@ -34,9 +34,6 @@ export function Home() {
 
   return (
     <Main aria-busy="true">
-      <span className="sr-only" role="status">
-        Homepage content is loading
-      </span>
       <Hero />
       <MenuSection />
       <About />
