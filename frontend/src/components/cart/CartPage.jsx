@@ -17,7 +17,6 @@ import {
 import {
   AddDrink,
   Allergies,
-  AllergiesAccent,
   BackLink,
   CheckoutButton,
   CheckoutNote,
@@ -320,10 +319,7 @@ export const CartPage = observer(function CartPage() {
 
             <Allergies>
               <InfoIcon style={{ flex: "none", marginTop: "1px" }} />
-              <span>
-                Allergies? Please contact us before ordering.{" "}
-                <AllergiesAccent>Allergens &amp; dietary info</AllergiesAccent>
-              </span>
+              <span>Allergies? Please contact us before ordering. </span>
             </Allergies>
 
             <Drinks>

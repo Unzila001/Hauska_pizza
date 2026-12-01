@@ -70,7 +70,7 @@ export const StepDot = styled.span`
   width: 24px;
   height: 24px;
   border: 1px solid
-    ${({ $active }) => ($active ? "var(--accent)" : "var(--line)")};
+    ${({ $active }) => ($active ? "var(--accent)" : "var(--muted)")};
   border-radius: 50%;
   background: ${({ $active }) => ($active ? "var(--accent)" : "transparent")};
   color: ${({ $active }) => ($active ? "#fff" : "var(--muted)")};
@@ -278,11 +278,19 @@ export const RemoveButton = styled.button`
   color: var(--muted);
   font: inherit;
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+
+  transition: color 160ms ease;
 
   &:hover {
     color: var(--accent);
     text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 `;
 
@@ -310,7 +318,7 @@ export const NoteInput = styled.textarea`
   width: 100%;
   min-height: 64px;
   padding: 16px 18px;
-  border: 0;
+  border: 1px solid var(--muted);
   border-radius: 8px;
   background: #f7f3f0;
   color: var(--ink);
@@ -320,15 +328,20 @@ export const NoteInput = styled.textarea`
   outline: none;
   resize: vertical;
 
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+
   &::placeholder {
-    color: #a69d97;
+    color: var(--muted);
+    opacity: 1;
   }
 
   &:focus {
+    border-color: var(--accent);
     box-shadow: 0 0 0 2px var(--accent);
   }
 `;
-
 export const Allergies = styled.p`
   display: flex;
   align-items: flex-start;
