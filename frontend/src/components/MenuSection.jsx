@@ -402,8 +402,6 @@ const categories = [
   "BestSellers",
   "Vegetarian",
   "Something different",
-  "Make your own", //Custom pizza builder category
-  "Sides & dips",
   "Drinks",
 ];
 
@@ -698,24 +696,34 @@ export function MenuSection() {
           </Search>
         </TopRow>
 
-        {/* Display the six pizza category buttons */}
+        {/* Display the five menu category buttons */}
         <Filters>
           {categories.map((category) => (
             <CategoryButton
               key={category}
               active={activeCategory === category}
               onClick={() => {
-                // If the user clicks "ALL PIZZAS", open the menu page
+                // Open the full menu page
+                // Open the full menu page
                 if (category === "All pizzas") {
                   navigate("/menu");
+                } else if (category === "Drinks") {
+                  // Open the menu with the Drinks category selected
+                  navigate("/menu", {
+                    state: { category: "Drinks" },
+                  });
                 } else {
-                  // Other category buttons continue filtering pizzas
+                  // Filter pizzas on the homepage
                   setActiveCategory(category);
                 }
               }}
             >
-              {/* Display "View Full Menu" */}
-              {category === "All pizzas" ? "View All" : category}
+              {/* Match category labels with the Menu page */}
+              {category === "All pizzas"
+                ? "All items"
+                : category === "BestSellers"
+                  ? "Best sellers"
+                  : category}
             </CategoryButton>
           ))}
         </Filters>

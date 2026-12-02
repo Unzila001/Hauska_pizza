@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { reaction } from "mobx";
 import localforage from "localforage";
-import { Auth, Cart } from "./stores";
+import { Auth, Cart, RestaurantSettings } from "./stores";
 
 function getStorageKey(store) {
   const [key] = Object.keys(store.default());
@@ -18,14 +18,19 @@ function getStorageKey(store) {
 export class State {
   constructor() {
     this.auth = new Auth();
-    this.cart = new Cart();
-    this.persistent = [this.cart].map((store) => [
+
+    // Initialize shared restaurant settings
+    this.restaurantSettings = new RestaurantSettings();
+
+    // Pass restaurant settings to the cart store
+    this.cart = new Cart(this.restaurantSettings);
+
+    // Store cart and restaurant settings in browser storage
+    this.persistent = [this.cart, this.restaurantSettings].map((store) => [
       getStorageKey(store),
       store,
     ]);
-    this.disposers = [];
   }
-
   register() {
     const dispose = reaction(
       () => JSON.stringify(this.persistent.map(([, store]) => store.toJSON())),

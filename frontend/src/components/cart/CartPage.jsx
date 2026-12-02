@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
@@ -114,7 +114,7 @@ function CartSteps() {
   );
 }
 
-function CartLine({ line, menuItem }) {
+function CartLine({ line, menuItem, canOrder }) {
   const isDrink = menuItem.category === "Drinks";
   const art = menuItem.image ? (
     <ItemImage src={menuItem.image} alt={menuItem.name} />
@@ -151,6 +151,7 @@ function CartLine({ line, menuItem }) {
               <QuantityValue>{line.quantity}</QuantityValue>
               <QuantityButton
                 type="button"
+                disabled={!canOrder}
                 aria-label={`Increase ${menuItem.name} quantity`}
                 onClick={() => state.cart.increment(line.lineId)}
               >
@@ -196,6 +197,14 @@ function DrinkVisual({ drink }) {
 }
 
 export const CartPage = observer(function CartPage() {
+  // Access shared restaurant settings
+  const settings = state.restaurantSettings;
+  // Check whether customers can add items
+  const canOrder =
+    settings.isRestaurantOpen &&
+    settings.acceptOnlineOrders &&
+    (settings.pickupAvailable || settings.deliveryAvailable);
+
   const [checkoutStatus, setCheckoutStatus] = useState("idle");
   const [checkoutMessage, setCheckoutMessage] = useState("");
 
@@ -205,9 +214,49 @@ export const CartPage = observer(function CartPage() {
   const itemCount = state.cart.itemCount;
   const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
   const isDelivery = state.cart.orderType === "delivery";
+  // Check if the delivery orders meets the minimum amount
+  const meetsMinimumOrder =
+    !isDelivery || state.cart.subtotal >= settings.minimumOrder;
+
+  // Calculate how much more the customers need to add
+  const remainingAmount = Math.max(
+    0,
+    settings.minimumOrder - state.cart.subtotal,
+  );
+
+  // Check whether the selected order type is available
+  const isOrderTypeAvailable = isDelivery
+    ? settings.deliveryAvailable
+    : settings.pickupAvailable;
+
+  // Check whether the customer can proceed to checkout
+  const canCheckout = canOrder && isOrderTypeAvailable && meetsMinimumOrder;
+
+  // Automatically select an available order type
+  useEffect(() => {
+    if (isDelivery && !settings.deliveryAvailable && settings.pickupAvailable) {
+      state.cart.setOrderType("pickup");
+    } else if (
+      !isDelivery &&
+      !settings.pickupAvailable &&
+      settings.deliveryAvailable
+    ) {
+      state.cart.setOrderType("delivery");
+    }
+  }, [isDelivery, settings.deliveryAvailable, settings.pickupAvailable]);
+
+  // Explain why checkout is unavailable
+  const orderWarning = !settings.isRestaurantOpen
+    ? "The restaurant is currently closed."
+    : !settings.acceptOnlineOrders
+      ? "Online orders are temporarily paused."
+      : !isOrderTypeAvailable
+        ? "The selected order method is currently unavailable."
+        : "";
 
   async function handleCheckout() {
-    if (checkoutStatus === "loading") return;
+    // Prevent checkout when ordering is unavailable
+    if (checkoutStatus === "loading" || !canCheckout) return;
 
     setCheckoutStatus("loading");
     setCheckoutMessage("");
@@ -300,7 +349,12 @@ export const CartPage = observer(function CartPage() {
 
             <Items>
               {lines.map(({ line, menuItem }) => (
-                <CartLine key={line.lineId} line={line} menuItem={menuItem} />
+                <CartLine
+                  key={line.lineId}
+                  line={line}
+                  menuItem={menuItem}
+                  canOrder={canOrder}
+                />
               ))}
             </Items>
 
@@ -336,6 +390,7 @@ export const CartPage = observer(function CartPage() {
                     </DrinkText>
                     <AddDrink
                       type="button"
+                      disabled={!canOrder}
                       aria-label={`Add ${drink.name} to cart`}
                       onClick={() => state.cart.addItem(drink.id)}
                     >
@@ -353,14 +408,17 @@ export const CartPage = observer(function CartPage() {
             <TypeToggle>
               <TypeButton
                 type="button"
+                disabled={!settings.deliveryAvailable}
                 $active={isDelivery}
                 onClick={() => state.cart.setOrderType("delivery")}
               >
                 <ScooterIcon />
                 Delivery
               </TypeButton>
+
               <TypeButton
                 type="button"
+                disabled={!settings.pickupAvailable}
                 $active={!isDelivery}
                 onClick={() => state.cart.setOrderType("pickup")}
               >
@@ -375,9 +433,7 @@ export const CartPage = observer(function CartPage() {
                   <ClockIcon size={24} />
                 </PlanIcon>
                 <PlanMain>
-                  <strong>
-                    ASAP · {isDelivery ? "30–40 min" : "20–25 min"}
-                  </strong>
+                  <strong>Preparation · {settings.preparationTime} min</strong>
                   <span>
                     {isDelivery
                       ? "Good things are on their way"
@@ -396,7 +452,7 @@ export const CartPage = observer(function CartPage() {
                   <span>
                     {isDelivery
                       ? "Add your delivery address at checkout"
-                      : "Hauska Pizza · Address coming soon"}
+                      : `${settings.restaurantName} . ${settings.address}`}
                   </span>
                 </PlanMain>
               </PlanRow>
@@ -431,10 +487,23 @@ export const CartPage = observer(function CartPage() {
             </TotalRow>
             <Vat>Including VAT</Vat>
 
+            {/* Display restaurant availability warning */}
+            {orderWarning && (
+              <CheckoutNote role="alert">{orderWarning}</CheckoutNote>
+            )}
+
+            {/* Display warning when delivery minimum is not reached */}
+            {!meetsMinimumOrder && (
+              <CheckoutNote role="alert">
+                Minimum delivery order is {formatPrice(settings.minimumOrder)}.
+                Add {formatPrice(remainingAmount)} more to continue-
+              </CheckoutNote>
+            )}
+
             <CheckoutButton
               type="button"
               onClick={handleCheckout}
-              disabled={checkoutStatus === "loading"}
+              disabled={checkoutStatus === "loading" || !canCheckout}
             >
               {checkoutStatus === "loading" ? (
                 "Sending order..."

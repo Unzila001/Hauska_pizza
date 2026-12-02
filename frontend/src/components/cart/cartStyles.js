@@ -532,6 +532,11 @@ export const TypeButton = styled.button`
   font-size: 12px;
   font-weight: ${({ $active }) => ($active ? 600 : 500)};
   cursor: pointer;
+  /* Show when delivery or pickup is unavailable */
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 `;
 
 export const PlanInfo = styled.div`

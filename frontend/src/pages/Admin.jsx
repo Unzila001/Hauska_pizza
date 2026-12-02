@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { observer } from "mobx-react-lite";
 import styled from "styled-components";
 import { Container } from "@hauska/Skeleton";
 import {
@@ -527,41 +528,50 @@ const sampleOrders = [
   },
 ];
 
+// Convert shared restaurant settings into form values
+function getRestaurantSettings() {
+  const settings = state.restaurantSettings;
+
+  return {
+    restaurantName: settings.restaurantName,
+    phoneNumber: settings.phoneNumber,
+    email: settings.email,
+    address: settings.address,
+
+    weekdayOpening: settings.weekdayOpening,
+    weekdayClosing: settings.weekdayClosing,
+    weekendOpening: settings.weekendOpening,
+    weekendClosing: settings.weekendClosing,
+
+    isRestaurantOpen: settings.isRestaurantOpen,
+    acceptOnlineOrders: settings.acceptOnlineOrders,
+    pickupAvailable: settings.pickupAvailable,
+    deliveryAvailable: settings.deliveryAvailable,
+    preparationTime: settings.preparationTime,
+
+    // Convert cents into euros for the admin form
+    deliveryFee: settings.deliveryFee / 100,
+    minimumOrder: settings.minimumOrder / 100,
+  };
+}
+
 // Main Admin Dashboard component
-export function Admin() {
+export const Admin = observer(function Admin() {
   // Keep track of the selected admin section
   const [activeSection, setActiveSection] = useState("overview");
 
-  // Store restaurant settings
-  const [restaurantSettings, setRestaurantSettings] = useState({
-    restaurantName: "Hauska Pizza",
-    phoneNumber: "",
-    email: "",
-    address: "Kaivopiha, 00100 Helsinki",
+  // Store editable restaurant settings from MobX
+  const [restaurantSettings, setRestaurantSettings] = useState(
+    getRestaurantSettings,
+  );
 
-    // Opening hours
-    weekdayOpening: "10:00",
-    weekdayClosing: "21:00",
-    weekendOpening: "11:00",
-    weekendClosing: "22:00",
-
-    // Order settings
-    isRestaurantOpen: true,
-    acceptOnlineOrders: true,
-    pickupAvailable: true,
-    deliveryAvailable: true,
-    preparationTime: 25,
-
-    // Delivery settings
-    deliveryFee: 3.9,
-    minimumOrder: 15.0,
-  });
-
-  // Store the last saved restaurant settings
-  const [savedSettings, setSavedSettings] = useState({
-    ...restaurantSettings,
-  });
-
+  // Read the saved settings from the shared MobX store
+  const savedSettings = getRestaurantSettings();
+  // Check whether the restaurant can actually accept orders
+  const canAcceptOrders =
+    savedSettings.isRestaurantOpen &&
+    savedSettings.acceptOnlineOrders &&
+    (savedSettings.pickupAvailable || savedSettings.deliveryAvailable);
   // Handle changes to restaurant settings
   const handleSettingsChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -573,15 +583,50 @@ export function Admin() {
     }));
   };
 
-  // Save restaurant settings locally
+  // Save restaurant settings to the shared MobX store
   const handleSaveSettings = () => {
-    setSavedSettings({ ...restaurantSettings });
+    // Convert form values into numbers and cents
+    const preparationTime = Number(restaurantSettings.preparationTime);
+    const deliveryFee = Math.round(
+      Number(restaurantSettings.deliveryFee) * 100,
+    );
+    const minimumOrder = Math.round(
+      Number(restaurantSettings.minimumOrder) * 100,
+    );
+
+    // Validate numeric settings
+    if (
+      String(restaurantSettings.preparationTime).trim() === "" ||
+      String(restaurantSettings.deliveryFee).trim() === "" ||
+      String(restaurantSettings.minimumOrder).trim() === "" ||
+      !Number.isSafeInteger(preparationTime) ||
+      preparationTime < 1 ||
+      !Number.isSafeInteger(deliveryFee) ||
+      deliveryFee < 0 ||
+      !Number.isSafeInteger(minimumOrder) ||
+      minimumOrder < 0
+    ) {
+      alert("Please enter valid restaurant settings.");
+      return;
+    }
+
+    // Update the shared MobX store
+    state.restaurantSettings.updateSettings({
+      ...restaurantSettings,
+      preparationTime,
+      deliveryFee,
+      minimumOrder,
+    });
+
+    // Refresh the form with saved values
+    setRestaurantSettings(getRestaurantSettings());
+
     alert("Settings saved for this session.");
   };
 
   // Cancel unsaved changes
   const handleCancelSettings = () => {
-    setRestaurantSettings({ ...savedSettings });
+    setRestaurantSettings(getRestaurantSettings());
   };
 
   // Store customer orders so their statuses can be updated
@@ -1094,18 +1139,17 @@ export function Admin() {
                     <p>Online Orders</p>
                     <strong
                       style={{
-                        color: savedSettings.acceptOnlineOrders
-                          ? "green"
-                          : "red",
+                        color: canAcceptOrders ? "green" : "red",
                       }}
                     >
-                      {savedSettings.acceptOnlineOrders
+                      {canAcceptOrders
                         ? "Accepting Orders"
                         : "Not Accepting Orders"}
                     </strong>
                   </div>
                 </OrderDetailsGrid>
               </AllOrders>
+
               {/* Recent Orders section */}
               <RecentOrders>
                 <RecentOrdersHeader>
@@ -2201,4 +2245,4 @@ export function Admin() {
       </AdminLayout>
     </AdminContainer>
   );
-}
+});

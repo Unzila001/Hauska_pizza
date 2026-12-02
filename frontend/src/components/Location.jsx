@@ -1,6 +1,8 @@
 import styled from "styled-components";
 import { Container } from "@hauska/Skeleton";
 import { PizzaMap } from "@hauska/PizzaMap";
+import { observer } from "mobx-react-lite";
+import { state } from "@hauska/state";
 
 const Section = styled.section`
   display: flex;
@@ -49,7 +51,9 @@ const MapWrap = styled.div`
   }
 `;
 
-export function Location() {
+export const Location = observer(function Location() {
+  // Read saved restaurant settings from MobX
+  const settings = state.restaurantSettings;
   return (
     <Section id="location" aria-label="Location">
       <Container>
@@ -75,22 +79,28 @@ export function Location() {
 
             {/* Restaurant introduction */}
             <p style={{ color: "var(--muted)" }}>
-              Craving something delicious? Visit Hauska Pizza for freshly made
-              pizzas, good vibes and a warm welcome.
+              Craving something delicious? Visit {settings.restaurantName} for
+              freshly made pizzas, good vibes and a warm welcome.
             </p>
 
             {/* Restaurant location */}
             <Address>
               <div>
-                <strong>📍 HauskaPizza</strong>
-                <p>Kaivopiha, 00100 Helsinki, Finland</p>
+                <strong>📍 {settings.restaurantName}</strong>
+                <p>{settings.address}</p>
 
                 {/* Opening hours */}
                 <strong style={{ display: "block", marginTop: "20px" }}>
                   ⏱️ Opening Hours
                 </strong>
-                <p>Monday - Thursday: 10:00 - 21:00</p>
-                <p>Friday - Sunday: 11:00 - 22:00</p>
+                <p>
+                  Monday - Thursday: {settings.weekdayOpening} -{" "}
+                  {settings.weekdayClosing}
+                </p>
+                <p>
+                  Friday - Sunday: {settings.weekendOpening} -{" "}
+                  {settings.weekendClosing}
+                </p>
               </div>
             </Address>
           </Copy>
@@ -102,4 +112,4 @@ export function Location() {
       </Container>
     </Section>
   );
-}
+});

@@ -5,6 +5,10 @@ import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 
+import { observer } from "mobx-react-lite";
+import { state } from "@hauska/state";
+import { useLocation } from "react-router-dom";
+
 const menuCategories = [
   { label: "All items", value: "All pizzas" },
   { label: "Best sellers", value: "BestSellers" },
@@ -117,6 +121,25 @@ const Heading = styled.div`
     color: var(--muted);
     margin: 0;
   }
+`;
+
+// Warning banner when online ordering is unavailable
+const AvailabilityWarning = styled.p`
+  /* Apply existing Hauska theme colours */
+  background: var(--blush);
+  color: var(--accent);
+
+  /* Space inside and below the warning */
+  padding: 14px 20px;
+  margin: 0 0 24px;
+
+  /* Rounded corners */
+  border-radius: var(--radius-md);
+
+  /* Text appearance */
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
 `;
 
 const MenuSection = styled.section`
@@ -265,9 +288,27 @@ function DrinkCards({ items }) {
   );
 }
 
-export function Menu() {
+export const Menu = observer(function Menu() {
+  // Read shared restaurant settings from MobX
+  const settings = state.restaurantSettings;
+
+  // Determine which availability warning to display
+  const orderWarning = !settings.isRestaurantOpen
+    ? "The restaurant is currently closed."
+    : !settings.acceptOnlineOrders
+      ? "Online orders are temporarily paused."
+      : !settings.pickupAvailable && !settings.deliveryAvailable
+        ? "Pickup and delivery are currently unavailable."
+        : "";
+  // Receive the selected category from the homepage
+  const location = useLocation();
+
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All pizzas");
+
+  // Use the received category or show all items by default
+  const [activeCategory, setActiveCategory] = useState(
+    location.state?.category === "Drinks" ? "Drinks" : "All pizzas",
+  );
   const searchQuery = searchTerm.trim().toLowerCase();
   const isSearching = Boolean(searchQuery);
   const matchesSearch = (item) =>
@@ -317,6 +358,12 @@ export function Menu() {
 
       <MenuContainer>
         <Heading>
+          {/* Display a warning only when ordering is unavailable */}
+          {orderWarning && (
+            <AvailabilityWarning role="alert">
+              {orderWarning}
+            </AvailabilityWarning>
+          )}
           <h1>The menu</h1>
           <p>Slow dough. Great toppings. Something for everyone</p>
         </Heading>
@@ -386,4 +433,4 @@ export function Menu() {
       </MenuContainer>
     </Main>
   );
-}
+});

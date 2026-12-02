@@ -5,6 +5,8 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import styled from "styled-components";
 import { HAUSKA_MAP_PIN_SVG } from "@hauska/icons/HauskaMapPin";
+import { observer } from "mobx-react-lite";
+import { state } from "@hauska/state";
 
 const MapCanvas = styled.div`
   position: absolute;
@@ -21,8 +23,11 @@ const MapElement = styled.div`
 // Hauska Pizza proposed location
 const TEMPORARY_LOCATION = [60.16995, 24.94056];
 
-export function PizzaMap() {
+export const PizzaMap = observer(function PizzaMap() {
   const elementRef = useRef(null);
+
+  // Read the saved restaurant name from MobX
+  const restaurantName = state.restaurantSettings.restaurantName;
 
   useEffect(() => {
     const element = elementRef.current;
@@ -50,12 +55,18 @@ export function PizzaMap() {
 
     L.marker(TEMPORARY_LOCATION, { icon })
       .addTo(map)
-      .bindTooltip("Hauska Pizza", {
-        permanent: true,
-        direction: "bottom",
-        offset: [0, 8],
-        className: "hauska-map-tooltip",
-      });
+      .bindTooltip(
+        document.createTextNode(restaurantName).parentElement ??
+          Object.assign(document.createElement("span"), {
+            textContent: restaurantName,
+          }),
+        {
+          permanent: true,
+          direction: "bottom",
+          offset: [0, 8],
+          className: "hauska-map-tooltip",
+        },
+      );
 
     const resizeObserver = new ResizeObserver(() => map.invalidateSize());
     resizeObserver.observe(element);
@@ -65,11 +76,11 @@ export function PizzaMap() {
       resizeObserver.disconnect();
       map.remove();
     };
-  }, []);
+  }, [restaurantName]);
 
   return (
-    <MapCanvas aria-label="Hauska Pizza location map">
+    <MapCanvas aria-label={`${restaurantName} location map`}>
       <MapElement ref={elementRef} />
     </MapCanvas>
   );
-}
+});

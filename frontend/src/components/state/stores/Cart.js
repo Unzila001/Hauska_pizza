@@ -2,7 +2,6 @@ import { action, computed, makeObservable, observable } from "mobx";
 import { getMenuItem } from "@hauska/data/menu";
 
 const CART_TTL = 8 * 60 * 60 * 1000;
-const DELIVERY_FEE = 290;
 
 export class Cart {
   items = [];
@@ -10,7 +9,10 @@ export class Cart {
   orderType = "delivery";
   expiresAt = null;
 
-  constructor() {
+  constructor(restaurantSettings) {
+    // Access shared restaurant settings
+    this.restaurantSettings = restaurantSettings;
+
     makeObservable(this, {
       items: observable,
       comment: observable,
@@ -49,8 +51,9 @@ export class Cart {
   }
 
   get deliveryFee() {
+    // Apply the delivery fee from restaurant settings
     return this.items.length > 0 && this.orderType === "delivery"
-      ? DELIVERY_FEE
+      ? this.restaurantSettings.deliveryFee
       : 0;
   }
 

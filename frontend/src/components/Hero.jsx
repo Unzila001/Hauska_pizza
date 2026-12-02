@@ -181,6 +181,7 @@ export function Hero() {
         <Card>
           <Copy>
             <Eyebrow>FRESH FROM THE OVEN</Eyebrow>
+            {/* Display the current restaurant status */}
 
             <h1>
               A little slice

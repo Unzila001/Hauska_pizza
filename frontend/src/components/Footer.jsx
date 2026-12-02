@@ -4,6 +4,8 @@ import { Container } from "@hauska/Skeleton";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@hauska/icons";
 import { useState } from "react";
 import { InfoModal } from "@hauska/InfoModal";
+import { observer } from "mobx-react-lite";
+import { state } from "@hauska/state";
 
 const FooterBar = styled.footer`
   margin-top: 64px;
@@ -238,7 +240,9 @@ const AttributionLink = styled.a`
   }
 `;
 
-export function Footer() {
+export const Footer = observer(function Footer() {
+  // Access shared restaurant settings
+  const settings = state.restaurantSettings;
   // Track which information popup is open
   const [activeModal, setActiveModal] = useState(null);
 
@@ -274,6 +278,20 @@ export function Footer() {
 
         <Column>
           <ColumnTitle>Get in touch</ColumnTitle>
+
+          {/* Display phone number if available */}
+          {settings.phoneNumber && (
+            <FooterLink as="a" href={`tel:${settings.phoneNumber}`}>
+              {settings.phoneNumber}
+            </FooterLink>
+          )}
+
+          {/* Display email address if available */}
+          {settings.email && (
+            <FooterLink as="a" href={`mailto:${settings.email}`}>
+              {settings.email}
+            </FooterLink>
+          )}
           {/* Navigate directly to the restaurant location */}
           <FooterLink to="/#location">Find us</FooterLink>
           <FooterLink
@@ -452,4 +470,4 @@ export function Footer() {
       )}
     </FooterBar>
   );
-}
+});
