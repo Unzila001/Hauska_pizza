@@ -532,8 +532,99 @@ export function Admin() {
   // Keep track of the selected admin section
   const [activeSection, setActiveSection] = useState("overview");
 
+  // Store restaurant settings
+  const [restaurantSettings, setRestaurantSettings] = useState({
+    restaurantName: "Hauska Pizza",
+    phoneNumber: "",
+    email: "",
+    address: "Kaivopiha, 00100 Helsinki",
+
+    // Opening hours
+    weekdayOpening: "10:00",
+    weekdayClosing: "21:00",
+    weekendOpening: "11:00",
+    weekendClosing: "22:00",
+
+    // Order settings
+    isRestaurantOpen: true,
+    acceptOnlineOrders: true,
+    pickupAvailable: true,
+    deliveryAvailable: true,
+    preparationTime: 25,
+
+    // Delivery settings
+    deliveryFee: 3.9,
+    minimumOrder: 15.0,
+  });
+
+  // Store the last saved restaurant settings
+  const [savedSettings, setSavedSettings] = useState({
+    ...restaurantSettings,
+  });
+
+  // Handle changes to restaurant settings
+  const handleSettingsChange = (event) => {
+    const { name, value, type, checked } = event.target;
+
+    // Update only the setting that was changed
+    setRestaurantSettings((previousSettings) => ({
+      ...previousSettings,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  // Save restaurant settings locally
+  const handleSaveSettings = () => {
+    setSavedSettings({ ...restaurantSettings });
+    alert("Settings saved for this session.");
+  };
+
+  // Cancel unsaved changes
+  const handleCancelSettings = () => {
+    setRestaurantSettings({ ...savedSettings });
+  };
+
   // Store customer orders so their statuses can be updated
   const [orders, setOrders] = useState(sampleOrders);
+
+  // Store registered customers received from the API
+  const [customers, setCustomers] = useState([]);
+
+  // Store the customer search input
+  const [customerSearchQuery, setCustomerSearchQuery] = useState("");
+
+  // Store the customer selected for viewing details
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
+  // Reference to the customer details popup
+  const customerDialogRef = useRef(null);
+
+  //   Calculate the total number of registered customers
+  const registeredCustomerCount = customers.length;
+
+  // Calculate the number of registered customers
+  const registeredCityCount = new Set(
+    customers
+      .map((customer) => customer.city?.trim().toLowerCase())
+      .filter(Boolean),
+  ).size;
+
+  // Filter customers by name, email or city
+  const filteredCustomers = customers.filter((customer) => {
+    // Convert the search text to lowercase
+    const query = customerSearchQuery.trim().toLowerCase();
+
+    // Combine first name and last name
+    const fullName =
+      `${customer.firstName ?? ""} ${customer.lastName ?? ""}`.toLowerCase();
+
+    // Check whether the customer matches the search
+    return (
+      fullName.includes(query) ||
+      (customer.email ?? "").toLowerCase().includes(query) ||
+      (customer.phoneNumber ?? "").includes(query) ||
+      (customer.city ?? "").toLowerCase().includes(query)
+    );
+  });
 
   //   Store all existing pizzas and drinks in the admin menu
   const [menuItems, setMenuItems] = useState([
@@ -568,6 +659,8 @@ export function Admin() {
 
   // Control whether the Add Item popup is open
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
+  // Store the menu item currently being edited
+  const [editingMenuItem, setEditingMenuItem] = useState(null);
 
   //   Reference to the Add Item popup
   const addItemDialogRef = useRef(null);
@@ -592,9 +685,43 @@ export function Admin() {
     }));
   };
 
-  // Add a new item to the menu
+  // Open the popup with the selected menu item's details
+  const handleEditMenuItem = (item) => {
+    setEditingMenuItem(item);
+
+    setNewMenuItem({
+      name: item.name,
+      itemType: item.itemType,
+      category: item.category,
+      price:
+        item.priceCents != null
+          ? (item.priceCents / 100).toFixed(2)
+          : item.price.replace("€", "").trim(),
+      description: item.description,
+      tag: item.tag || "",
+    });
+
+    setIsAddItemOpen(true);
+  };
+
+  // Close the popup and reset all form fields
+  const handleCloseMenuItem = () => {
+    setEditingMenuItem(null);
+
+    setNewMenuItem({
+      name: "",
+      itemType: "Pizza",
+      category: "",
+      price: "",
+      description: "",
+      tag: "",
+    });
+
+    setIsAddItemOpen(false);
+  };
+
+  // Add a new item or update an existing item
   const handleAddMenuItem = (event) => {
-    // Prevent the page from reloading
     event.preventDefault();
 
     // Convert the entered price into cents
@@ -612,9 +739,10 @@ export function Admin() {
       return;
     }
 
-    // Create the new menu item
+    // Create or update the menu item
     const item = {
-      id: Date.now(),
+      ...editingMenuItem,
+      id: editingMenuItem ? editingMenuItem.id : Date.now(),
       name: newMenuItem.name.trim(),
       itemType: newMenuItem.itemType,
       category:
@@ -623,25 +751,63 @@ export function Admin() {
       priceCents: priceCents,
       description: newMenuItem.description.trim(),
       tag: newMenuItem.itemType === "Drink" ? "Drink" : newMenuItem.tag.trim(),
-      image: null,
+      image: editingMenuItem?.image ?? null,
     };
 
-    // Add the new item without removing existing items
-    setMenuItems((previousItems) => [...previousItems, item]);
+    // Update an existing item or add a new item
+    if (editingMenuItem) {
+      setMenuItems((previousItems) =>
+        previousItems.map((menuItem) =>
+          menuItem.id === editingMenuItem.id &&
+          menuItem.itemType === editingMenuItem.itemType
+            ? item
+            : menuItem,
+        ),
+      );
+    } else {
+      setMenuItems((previousItems) => [...previousItems, item]);
+    }
 
-    // Reset the form fields
-    setNewMenuItem({
-      name: "",
-      itemType: "Pizza",
-      category: "",
-      price: "",
-      description: "",
-      tag: "",
-    });
-
-    // Close the popup
-    setIsAddItemOpen(false);
+    // Reset the form and close the popup
+    handleCloseMenuItem();
   };
+
+  // Delete the selected menu item
+  const handleDeleteMenuItem = (item) => {
+    // Ask for confirmation before deleting
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${item.name}?`,
+    );
+
+    // Stop if the administrator cancels
+    if (!confirmed) return;
+
+    // Remove only the selected menu item
+    setMenuItems((previousItems) =>
+      previousItems.filter(
+        (menuItem) =>
+          !(menuItem.id === item.id && menuItem.itemType === item.itemType),
+      ),
+    );
+  };
+
+  // Open or close the customer details popup
+  useEffect(() => {
+    const dialog = customerDialogRef.current;
+
+    // Stop if the dialog does not exist
+    if (!dialog) return;
+
+    // Open the popup when a customer is selected
+    if (selectedCustomer && !dialog.open) {
+      dialog.showModal();
+    }
+
+    // Close the popup when no customer is selected
+    else if (!selectedCustomer && dialog.open) {
+      dialog.close();
+    }
+  }, [selectedCustomer, activeSection]);
 
   // Open or close the Add Item popup
   useEffect(() => {
@@ -690,6 +856,28 @@ export function Admin() {
   const totalRevenue = orders
     .filter((order) => order.status === "completed")
     .reduce((total, order) => total + order.amount, 0);
+
+  // Calculate the average value of completed orders
+  const averageOrderValue =
+    completedCount > 0 ? totalRevenue / completedCount : 0;
+
+  // Calculate the number of orders for each status
+  const orderStatusBreakdown = Object.entries(statusLabels).map(
+    ([status, label]) => {
+      // Count orders matching the current status
+      const count = orders.filter((order) => order.status === status).length;
+
+      // Calculate the percentage of total orders
+      const percentage = orders.length > 0 ? (count / orders.length) * 100 : 0;
+
+      return { status, label, count, percentage };
+    },
+  );
+
+  // Count cancelled orders
+  const cancelledOrders = orders.filter(
+    (order) => order.status === "cancelled",
+  ).length;
 
   // Calculate the number of unique customers
   const totalCustomers = new Set(orders.map((order) => order.customer)).size;
@@ -883,6 +1071,41 @@ export function Admin() {
                   <h2>{totalCustomers}</h2>
                 </StatsCard>
               </StatsGrid>
+
+              {/* Current restaurant operational status */}
+              <AllOrders>
+                <h2>Restaurant Status</h2>
+
+                <OrderDetailsGrid style={{ marginTop: "20px" }}>
+                  {/* Restaurant open or closed */}
+                  <div>
+                    <p>Restaurant</p>
+                    <strong
+                      style={{
+                        color: savedSettings.isRestaurantOpen ? "green" : "red",
+                      }}
+                    >
+                      {savedSettings.isRestaurantOpen ? "Open" : "Closed"}
+                    </strong>
+                  </div>
+
+                  {/* Online ordering status */}
+                  <div>
+                    <p>Online Orders</p>
+                    <strong
+                      style={{
+                        color: savedSettings.acceptOnlineOrders
+                          ? "green"
+                          : "red",
+                      }}
+                    >
+                      {savedSettings.acceptOnlineOrders
+                        ? "Accepting Orders"
+                        : "Not Accepting Orders"}
+                    </strong>
+                  </div>
+                </OrderDetailsGrid>
+              </AllOrders>
               {/* Recent Orders section */}
               <RecentOrders>
                 <RecentOrdersHeader>
@@ -1195,10 +1418,13 @@ export function Admin() {
                 <RecentOrdersHeader>
                   <h3>All Menu Items</h3>
 
-                  {/* Open the Add Item popup */}
+                  {/* Reset the form before opening the Add Item popup */}
                   <UpdateStatusButton
                     type="button"
-                    onClick={() => setIsAddItemOpen(true)}
+                    onClick={() => {
+                      handleCloseMenuItem();
+                      setIsAddItemOpen(true);
+                    }}
                   >
                     + Add Item
                   </UpdateStatusButton>
@@ -1251,7 +1477,21 @@ export function Admin() {
                             : formatPrice(item.priceCents)}
                         </td>
                         <td>
-                          <ViewOrderButton type="button">Edit</ViewOrderButton>
+                          <ViewOrderButton
+                            type="button"
+                            onClick={() => handleEditMenuItem(item)}
+                          >
+                            Edit
+                          </ViewOrderButton>
+
+                          {/* Delete the selected menu item */}
+                          <ViewOrderButton
+                            type="button"
+                            onClick={() => handleDeleteMenuItem(item)}
+                            style={{ marginLeft: "8px" }}
+                          >
+                            Delete
+                          </ViewOrderButton>
                         </td>
                       </tr>
                     ))}
@@ -1288,7 +1528,9 @@ export function Admin() {
               >
                 {/* Popup header */}
                 <OrderDetailsHeader>
-                  <h2 id="add-item-title">Add Menu Item</h2>
+                  <h2 id="add-item-title">
+                    {editingMenuItem ? "Edit Menu Item" : "Add Menu Item"}
+                  </h2>
 
                   <CloseDialogButton
                     type="button"
@@ -1326,6 +1568,7 @@ export function Admin() {
                       name="itemType"
                       value={newMenuItem.itemType}
                       onChange={handleMenuItemChange}
+                      disabled={editingMenuItem !== null}
                       style={{ width: "100%", marginTop: "8px" }}
                     >
                       <option value="Pizza">Pizza</option>
@@ -1431,19 +1674,165 @@ export function Admin() {
                     </CancelOrderButton>
 
                     <UpdateStatusButton type="submit">
-                      Add Item
+                      {editingMenuItem ? "Save Changes" : "Add Item"}
                     </UpdateStatusButton>
                   </OrderDialogActions>
                 </form>
               </OrderDetailsDialog>
             </div>
           )}
+          {/* ===================================== MANAGE CUSTOMERS ================================ */}
 
           {/* Display Manage Customers only when selected */}
           {activeSection === "customers" && (
             <div>
               <h2>Manage Customers</h2>
-              <p>View and manage registered customer</p>
+              <p>View and manage registered customers</p>
+
+              {/* Customer statistics cards */}
+              <StatsGrid $columns={2}>
+                <StatsCard>
+                  <StatsIcon>
+                    <CustomersIcon size={24} />
+                  </StatsIcon>
+                  <p>Total Customers</p>
+                  <h2>--</h2>
+                </StatsCard>
+
+                <StatsCard>
+                  <StatsIcon>
+                    <CustomersIcon size={24} />
+                  </StatsIcon>
+                  <p>Customer Cities</p>
+                  <h2>--</h2>
+                </StatsCard>
+              </StatsGrid>
+              {/* All registered customers */}
+              <AllOrders>
+                <h2>All Customers</h2>
+
+                {/* Customer search */}
+                <OrderFilters>
+                  <OrderSearch
+                    type="search"
+                    placeholder="Search customers..."
+                    aria-label="Search customers"
+                    value={customerSearchQuery}
+                    onChange={(event) =>
+                      setCustomerSearchQuery(event.target.value)
+                    }
+                  />
+                </OrderFilters>
+
+                {/* Customer table */}
+                <OrdersTable>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Phone Number</th>
+                      <th>City</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {/* Display registered customers */}
+                    {filteredCustomers.map((customer) => (
+                      <tr key={customer.id}>
+                        <td>#{customer.id}</td>
+                        <td>
+                          {customer.firstName} {customer.lastName}
+                        </td>
+                        <td>{customer.phoneNumber || "—"}</td>
+                        <td>{customer.city || "—"}</td>
+                        <td>
+                          <ViewOrderButton
+                            type="button"
+                            onClick={() => setSelectedCustomer(customer)}
+                          >
+                            View
+                          </ViewOrderButton>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </OrdersTable>
+
+                {/* Temporary message until API integration */}
+                <p style={{ marginTop: "16px", color: "var(--muted)" }}>
+                  Awaiting customer API connection.
+                </p>
+              </AllOrders>
+
+              {/* Customer details popup */}
+              <OrderDetailsDialog
+                ref={customerDialogRef}
+                onClose={() => setSelectedCustomer(null)}
+              >
+                {selectedCustomer && (
+                  <>
+                    {/* Popup heading */}
+                    <OrderDetailsHeader>
+                      <h2>Customer Details #{selectedCustomer.id}</h2>
+
+                      <CloseDialogButton
+                        type="button"
+                        aria-label="Close customer details"
+                        onClick={() => setSelectedCustomer(null)}
+                      >
+                        ×
+                      </CloseDialogButton>
+                    </OrderDetailsHeader>
+
+                    {/* Customer personal information */}
+                    <OrderDetailsGrid>
+                      <div>
+                        <p>Full Name</p>
+                        <strong>
+                          {selectedCustomer.firstName}{" "}
+                          {selectedCustomer.lastName}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <p>Phone Number</p>
+                        <strong>{selectedCustomer.phoneNumber || "—"}</strong>
+                      </div>
+
+                      <div>
+                        <p>Email Address</p>
+                        <strong>{selectedCustomer.email || "—"}</strong>
+                      </div>
+
+                      <div>
+                        <p>Street Address</p>
+                        <strong>{selectedCustomer.address || "—"}</strong>
+                      </div>
+
+                      <div>
+                        <p>City</p>
+                        <strong>{selectedCustomer.city || "—"}</strong>
+                      </div>
+
+                      <div>
+                        <p>Postal Code</p>
+                        <strong>{selectedCustomer.postalCode || "—"}</strong>
+                      </div>
+                    </OrderDetailsGrid>
+
+                    {/* Close popup button */}
+                    <OrderDialogActions>
+                      <CancelOrderButton
+                        type="button"
+                        onClick={() => setSelectedCustomer(null)}
+                      >
+                        Close
+                      </CancelOrderButton>
+                    </OrderDialogActions>
+                  </>
+                )}
+              </OrderDetailsDialog>
             </div>
           )}
           {/* Display Sales Reports only when selected */}
@@ -1451,6 +1840,97 @@ export function Admin() {
             <div>
               <h2>Sales Reports</h2>
               <p>Monitor sales and restaurant revenue</p>
+              {/* Sales statistics cards */}
+              <StatsGrid $columns={4}>
+                {/* Total revenue */}
+                <StatsCard>
+                  <StatsIcon>
+                    <EuroIcon size={24} />
+                  </StatsIcon>
+                  <p>Total Revenue</p>
+                  <h2>€{totalRevenue.toFixed(2)}</h2>
+                </StatsCard>
+
+                {/* Completed orders */}
+                <StatsCard>
+                  <StatsIcon>
+                    <BagIcon size={24} />
+                  </StatsIcon>
+                  <p>Completed Orders</p>
+                  <h2>{completedCount}</h2>
+                </StatsCard>
+
+                {/* Average order value */}
+                <StatsCard>
+                  <StatsIcon>
+                    <SalesIcon size={24} />
+                  </StatsIcon>
+                  <p>Average Order Value</p>
+                  <h2>€{averageOrderValue.toFixed(2)}</h2>
+                </StatsCard>
+
+                {/* Cancelled orders */}
+                <StatsCard>
+                  <StatsIcon>
+                    <BagIcon size={24} />
+                  </StatsIcon>
+                  <p>Cancelled Orders</p>
+                  <h2>{cancelledOrders}</h2>
+                </StatsCard>
+              </StatsGrid>
+
+              {/* Temporary notice */}
+              {/* Order status breakdown chart */}
+              <AllOrders>
+                <h2>Order Status Breakdown</h2>
+                <p>Distribution of all orders by status</p>
+
+                {/* Display each order status */}
+                {orderStatusBreakdown.map((item) => (
+                  <div key={item.status} style={{ marginTop: "20px" }}>
+                    {/* Status name, count and percentage */}
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      <span>{item.label}</span>
+                      <strong>
+                        {item.count} ({Math.round(item.percentage)}%)
+                      </strong>
+                    </div>
+
+                    {/* Background of the progress bar */}
+                    <div
+                      style={{
+                        background: "var(--blush)",
+                        borderRadius: "10px",
+                        height: "12px",
+                      }}
+                    >
+                      {/* Dynamic progress bar */}
+                      <div
+                        style={{
+                          width: `${item.percentage}%`,
+                          background: "var(--accent)",
+                          height: "100%",
+                          borderRadius: "10px",
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+
+                {/* Total number of orders */}
+                <p style={{ marginTop: "24px" }}>
+                  Total Orders: <strong>{orders.length}</strong>
+                </p>
+              </AllOrders>
+              <p style={{ marginTop: "16px", color: "var(--muted)" }}>
+                Sales statistics are currently based on sample orders.
+              </p>
             </div>
           )}
           {/* Display Settings only when selected */}
@@ -1458,6 +1938,263 @@ export function Admin() {
             <div>
               <h2>Settings</h2>
               <p>Manage restaurant information and opening hours</p>
+
+              {/* Restaurant information */}
+              <AllOrders>
+                <h2>Restaurant Information</h2>
+
+                <OrderDetailsGrid style={{ marginTop: "24px" }}>
+                  {/* Restaurant name */}
+                  <div>
+                    <label htmlFor="restaurantName">Restaurant Name</label>
+                    <OrderSearch
+                      id="restaurantName"
+                      name="restaurantName"
+                      type="text"
+                      value={restaurantSettings.restaurantName}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Restaurant phone number */}
+                  <div>
+                    <label htmlFor="restaurantPhone">Phone Number</label>
+                    <OrderSearch
+                      id="restaurantPhone"
+                      name="phoneNumber"
+                      type="tel"
+                      placeholder="Enter phone number"
+                      value={restaurantSettings.phoneNumber}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Restaurant email */}
+                  <div>
+                    <label htmlFor="restaurantEmail">Email Address</label>
+                    <OrderSearch
+                      id="restaurantEmail"
+                      name="email"
+                      type="email"
+                      placeholder="Enter email address"
+                      value={restaurantSettings.email}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Restaurant address */}
+                  <div>
+                    <label htmlFor="restaurantAddress">Address</label>
+                    <OrderSearch
+                      id="restaurantAddress"
+                      name="address"
+                      type="text"
+                      value={restaurantSettings.address}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+                </OrderDetailsGrid>
+              </AllOrders>
+
+              {/* Restaurant opening hours */}
+              <AllOrders>
+                <h2>Opening Hours</h2>
+
+                <OrderDetailsGrid style={{ marginTop: "24px" }}>
+                  {/* Monday to Thursday opening time */}
+                  <div>
+                    <label htmlFor="weekdayOpening">
+                      Monday – Thursday Opening
+                    </label>
+                    <OrderSearch
+                      id="weekdayOpening"
+                      name="weekdayOpening"
+                      type="time"
+                      value={restaurantSettings.weekdayOpening}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Monday to Thursday closing time */}
+                  <div>
+                    <label htmlFor="weekdayClosing">
+                      Monday – Thursday Closing
+                    </label>
+                    <OrderSearch
+                      id="weekdayClosing"
+                      name="weekdayClosing"
+                      type="time"
+                      value={restaurantSettings.weekdayClosing}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Friday to Sunday opening time */}
+                  <div>
+                    <label htmlFor="weekendOpening">
+                      Friday – Sunday Opening
+                    </label>
+                    <OrderSearch
+                      id="weekendOpening"
+                      name="weekendOpening"
+                      type="time"
+                      value={restaurantSettings.weekendOpening}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Friday to Sunday closing time */}
+                  <div>
+                    <label htmlFor="weekendClosing">
+                      Friday – Sunday Closing
+                    </label>
+                    <OrderSearch
+                      id="weekendClosing"
+                      name="weekendClosing"
+                      type="time"
+                      value={restaurantSettings.weekendClosing}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+                </OrderDetailsGrid>
+              </AllOrders>
+
+              {/* Restaurant order settings */}
+              <AllOrders>
+                <h2>Order Settings</h2>
+
+                <div style={{ marginTop: "24px" }}>
+                  {/* Restaurant status */}
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="isRestaurantOpen"
+                      checked={restaurantSettings.isRestaurantOpen}
+                      onChange={handleSettingsChange}
+                    />{" "}
+                    Restaurant Open
+                  </label>
+                  <p>Temporarily open or close the restaurant.</p>
+                </div>
+
+                {/* Online orders */}
+                <div style={{ marginTop: "20px" }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="acceptOnlineOrders"
+                      checked={restaurantSettings.acceptOnlineOrders}
+                      onChange={handleSettingsChange}
+                    />{" "}
+                    Accept Online Orders
+                  </label>
+                  <p>Allow customers to place online orders.</p>
+                </div>
+
+                {/* Pickup service */}
+                <div style={{ marginTop: "20px" }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="pickupAvailable"
+                      checked={restaurantSettings.pickupAvailable}
+                      onChange={handleSettingsChange}
+                    />{" "}
+                    Pickup Available
+                  </label>
+                  <p>Allow customers to collect their orders.</p>
+                </div>
+
+                {/* Delivery service */}
+                <div style={{ marginTop: "20px" }}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="deliveryAvailable"
+                      checked={restaurantSettings.deliveryAvailable}
+                      onChange={handleSettingsChange}
+                    />{" "}
+                    Delivery Available
+                  </label>
+                  <p>Allow customers to order for delivery.</p>
+                </div>
+
+                {/* Estimated preparation time */}
+                <div style={{ marginTop: "24px" }}>
+                  <label htmlFor="preparationTime">
+                    Estimated Preparation Time (minutes)
+                  </label>
+                  <OrderSearch
+                    id="preparationTime"
+                    name="preparationTime"
+                    type="number"
+                    min="1"
+                    value={restaurantSettings.preparationTime}
+                    onChange={handleSettingsChange}
+                    style={{ width: "100%" }}
+                  />
+                </div>
+              </AllOrders>
+
+              {/* Restaurant delivery settings */}
+              <AllOrders>
+                <h2>Delivery Settings</h2>
+
+                <OrderDetailsGrid style={{ marginTop: "24px" }}>
+                  {/* Delivery fee */}
+                  <div>
+                    <label htmlFor="deliveryFee">Delivery Fee (€)</label>
+                    <OrderSearch
+                      id="deliveryFee"
+                      name="deliveryFee"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={restaurantSettings.deliveryFee}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {/* Minimum delivery order amount */}
+                  <div>
+                    <label htmlFor="minimumOrder">Minimum Order (€)</label>
+                    <OrderSearch
+                      id="minimumOrder"
+                      name="minimumOrder"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={restaurantSettings.minimumOrder}
+                      onChange={handleSettingsChange}
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+                </OrderDetailsGrid>
+
+                <p style={{ marginTop: "16px", color: "var(--muted)" }}>
+                  These settings apply to delivery orders.
+                </p>
+              </AllOrders>
+
+              {/* Settings action buttons */}
+              <OrderDialogActions>
+                <CancelOrderButton type="button" onClick={handleCancelSettings}>
+                  Cancel
+                </CancelOrderButton>
+
+                <UpdateStatusButton type="button" onClick={handleSaveSettings}>
+                  Save Changes
+                </UpdateStatusButton>
+              </OrderDialogActions>
             </div>
           )}
         </div>
