@@ -15,7 +15,7 @@ admins manage menu items, customer orders, customer information, sales reports
 and restaurant settings.
 
 The main goal of Hauska Pizza is to simplify the online food ordering experience
-for customers while providing restaurant staff with a centralized management platform.
+for customers while providing restaurant administrators with a centralized management platform.
 
 ## Target Audience
 
@@ -23,18 +23,16 @@ Hauska Pizza is designed for two main groups of users:
 
 ### Customers
 
-- Prople who want to order pizzas and drinks online.
+- People who want to order pizzas and drinks online.
 - Customers who prefer home delivery or restaurant pickup.
 - Registered users who want to manage their personal information and enjoy a
   convenient online ordering experience.
 
 ### Restaurant Administrators
 
-- Restaurant administrators who want to manage daily restaurants operations.
+- Restaurant administrators who want to manage daily restaurant operations.
 - Administrators responsible for managing customer orders and menu items.
 - Administrators who monitor sales, customer information and restaurant settings.
-
-#### User Roles and Permissions
 
 ### User Roles and Permissions
 
@@ -57,7 +55,7 @@ and simplify restaurant management through single web application.
 ### Benefits for Customers
 
 - Easy access to the restaurant menu.
-- Clear piza description, images and prices.
+- Clear pizza description, images and prices.
 - Convenient online ordering.
 - Flexible delivery and pickup options.
 - Easy management of personal information.
@@ -82,6 +80,7 @@ information.
 #### Header and Navigation
 
 - Hauska Pizza logo and branding.
+- Clickable logo that navigates users back to the homepage.
 - Access to the customer profile.
 - Shopping cart button with an item count indicator (how many items in cart).
 
@@ -94,12 +93,12 @@ information.
   menu page.
 
   #### Menu Section
-  - Display pizzas and drinks.
+  - Display of pizzas and drinks.
   - Product images, names, descriptions and prices.
   - Product labels such as Classic, BestSeller, Fan Favourite and
     Vegetarian.
   - Menu search field.
-  - Menu filtering by category:
+  - Menu navigation and filtering:
     - All items ( Navigates to dedicated Menu page ).
     - Best Sellers
     - Vegetarian
@@ -113,7 +112,7 @@ information.
 #### Our Story
 
 - Introduction to Hauska Pizza.
-- Informartion about restauranst's concept and values.
+- Information about restauranst's concept and values.
 - Images representing traditional pizza preparation.
 
 #### Join Hauska
@@ -131,27 +130,28 @@ information.
 
 #### Footer
 
-- Restaurant logo an slogan.
+- Restaurant logo and slogan.
 - Navigation to the menu, restaurant information and location.
 - Restaurant telephone and email address.
 - Allergen and dietary information link.
-- Instagram, Facebook and TikTik icons.
+- Instagram, Facebook and TikTok icons.
 - Privacy Policy and Terms & Conditions links.
-- Copyright informartion and project team credits.
+- Copyright information and project team credits.
 
-#### Restaurant Settings Integration.
+#### Restaurant Settings Integration
 
 - Integration with shared restaurant settings.
 - Dynamic display of restaurant name and contact information.
 - Dynamic display of restaurant address and opening hours.
-- Online ordering availability controlled by Admin Dashboard Setting tab.
+- Online ordering availability controlled through Admin Dashboard Settings tab.
 - Synchronization between the homepage and admin dashboard through
-  shared application state.
+  shared application state using MobX.
 
 ## Applications
 
-- `frontend/` — React, Vite, MobX
-- `api/` — Express, MariaDB, JWT, Zod
+- `frontend/` — Customer-facing application and admin dashboard built
+  using React, Vite and MobX.
+- `api/` — Backend REST API built using Express, MariaDB, JWT and Zod.
 
 ## Preview
 
