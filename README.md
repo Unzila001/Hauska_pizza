@@ -1,6 +1,154 @@
 # Hauska Pizza
 
-Full-stack pizza ordering website.
+## Project Introduction
+
+Hauska Pizza is a full-stack pizza ordering web application developed by
+Igor, Alex, Unzila and Jukka as a group project for the Web Application
+Development course at Metropolia University of Applied Sciences.
+
+The application provides a modern and user-friendly platform where customers
+can browse pizzas and drinks, create an account, manage their profile, place
+an online order and select delivery and pickup option.
+
+The application also includes an admin dashboard designed to help restaurant
+admins manage menu items, customer orders, customer information, sales reports
+and restaurant settings.
+
+The main goal of Hauska Pizza is to simplify the online food ordering experience
+for customers while providing restaurant staff with a centralized management platform.
+
+## Target Audience
+
+Hauska Pizza is designed for two main groups of users:
+
+### Customers
+
+- Prople who want to order pizzas and drinks online.
+- Customers who prefer home delivery or restaurant pickup.
+- Registered users who want to manage their personal information and enjoy a
+  convenient online ordering experience.
+
+### Restaurant Administrators
+
+- Restaurant administrators who want to manage daily restaurants operations.
+- Administrators responsible for managing customer orders and menu items.
+- Administrators who monitor sales, customer information and restaurant settings.
+
+#### User Roles and Permissions
+
+### User Roles and Permissions
+
+| Functionality              | Customer | Administrator |
+| -------------------------- | :------: | :-----------: |
+| Browse menu                |    ✅    |      ✅       |
+| Place orders               |    ✅    |       —       |
+| Manage own profile         |    ✅    |       —       |
+| Manage menu items          |    ❌    |      ✅       |
+| Manage customer orders     |    ❌    |      ✅       |
+| Manage customers           |    ❌    |      ✅       |
+| View sales reports         |    ❌    |      ✅       |
+| Manage restaurant settings |    ❌    |      ✅       |
+
+## Project Benefits
+
+Hauska Pizza aims to improve the online food ordering experience
+and simplify restaurant management through single web application.
+
+### Benefits for Customers
+
+- Easy access to the restaurant menu.
+- Clear piza description, images and prices.
+- Convenient online ordering.
+- Flexible delivery and pickup options.
+- Easy management of personal information.
+
+### Benefits for Administrators
+
+- Centralized restaurant management through single dashboard.
+- Easy management of pizzas, drinks and prices.
+- Efficient monitoring and management of customer orders.
+- Access to customer information and sales statistics.
+- Control over restaurant opening hours and operational settings.
+- Flexible management of delivery and pickup services.
+
+## Application Functionalities
+
+### Homepage
+
+The homepage introduces Hauska Pizza and allow customers to explore
+the restaurant menu, add products to their cart and access restaurant
+information.
+
+#### Header and Navigation
+
+- Hauska Pizza logo and branding.
+- Access to the customer profile.
+- Shopping cart button with an item count indicator (how many items in cart).
+
+#### Hero Section
+
+- Welcome message introducing Hauska Pizza.
+- Featured pizza image.
+- Information about pizza preparation and quality.
+- Explore our pizzas button that navigates customers to the dedicated
+  menu page.
+
+  #### Menu Section
+  - Display pizzas and drinks.
+  - Product images, names, descriptions and prices.
+  - Product labels such as Classic, BestSeller, Fan Favourite and
+    Vegetarian.
+  - Menu search field.
+  - Menu filtering by category:
+    - All items ( Navigates to dedicated Menu page ).
+    - Best Sellers
+    - Vegetarian
+    - Something different
+    - Drinks
+
+- Crowd favourites section.
+- Horizontally scrollable pizza selection.
+- Add-to-cart buttons ( + ) for individual products.
+
+#### Our Story
+
+- Introduction to Hauska Pizza.
+- Informartion about restauranst's concept and values.
+- Images representing traditional pizza preparation.
+
+#### Join Hauska
+
+- Invitation to customers to join the Hauska community.
+- Join Hauska button.
+
+#### Restaurant Opening Hours and Location
+
+- Display of restaurant name and address.
+- Display of restaurant opening hours.
+- Interactive map implemented using Leaflet and OpenStreetMap.
+- Restaurant location marker.
+- Interactive map Zoom control.
+
+#### Footer
+
+- Restaurant logo an slogan.
+- Navigation to the menu, restaurant information and location.
+- Restaurant telephone and email address.
+- Allergen and dietary information link.
+- Instagram, Facebook and TikTik icons.
+- Privacy Policy and Terms & Conditions links.
+- Copyright informartion and project team credits.
+
+#### Restaurant Settings Integration.
+
+- Integration with shared restaurant settings.
+- Dynamic display of restaurant name and contact information.
+- Dynamic display of restaurant address and opening hours.
+- Online ordering availability controlled by Admin Dashboard Setting tab.
+- Synchronization between the homepage and admin dashboard through
+  shared application state.
+
+## Applications
 
 - `frontend/` — React, Vite, MobX
 - `api/` — Express, MariaDB, JWT, Zod
