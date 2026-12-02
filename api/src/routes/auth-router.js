@@ -15,5 +15,6 @@ authRouter.post("/register", authController.register);
 authRouter.post("/logout", authController.logout);
 authRouter.get("/me", authenticate, authController.getMe);
 authRouter.patch("/me", authenticate, authController.updateProfile);
+authRouter.patch("/password", authenticate, authController.changePassword);
 
 export default authRouter;

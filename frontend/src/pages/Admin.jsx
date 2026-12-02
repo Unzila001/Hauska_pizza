@@ -16,6 +16,11 @@ import {
   DrinkIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
+import {
+  fetchAdminCustomers,
+  fetchAdminOrders,
+  updateOrderStatus,
+} from "@hauska/utils/admin";
 // Import existing pizzas, drinks and price formatter
 import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 
@@ -59,6 +64,12 @@ const AdminLayout = styled.div`
 `;
 
 // Styles the admin sidebar navigation buttons
+const AdminNotice = styled.p`
+  margin-top: 16px;
+  color: ${({ $error }) => ($error ? "#b42318" : "var(--muted)")};
+  font-size: 14px;
+`;
+
 const AdminNavButton = styled.button`
   /* Highlight the selected section */
   background: ${({ $active }) => ($active ? "var(--blush)" : "transparent")};
@@ -394,6 +405,11 @@ const UpdateStatusButton = styled(CancelOrderButton)`
     opacity: 0.85;
     background: var(--accent);
   }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
 `;
 
 // Table for displaying recent orders
@@ -488,45 +504,19 @@ const statusLabels = {
   cancelled: "Cancelled",
 };
 
-// Temporary customer orders for frontend testing
-const sampleOrders = [
-  {
-    id: 1001,
-    customer: "Mikko Virtanen",
-    amount: 24.9,
-    status: "pending",
-  },
-  {
-    id: 1002,
-    customer: "Anna Korhonen",
-    amount: 18.5,
-    status: "preparing",
-  },
-  {
-    id: 1003,
-    customer: "Emma Mäkinen",
-    amount: 33.0,
-    status: "completed",
-  },
-  {
-    id: 1004,
-    customer: "Juhani Nieminen",
-    amount: 28.5,
-    status: "pending",
-  },
-  {
-    id: 1005,
-    customer: "Laura Lahtinen",
-    amount: 21.9,
-    status: "ready",
-  },
-  {
-    id: 1006,
-    customer: "Oskari Heikkinen",
-    amount: 36.5,
-    status: "delivery",
-  },
-];
+// Check whether a timestamp belongs to today
+function isToday(value) {
+  if (!value) return false;
+
+  const date = new Date(value);
+  const today = new Date();
+
+  return (
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate()
+  );
+}
 
 // Convert shared restaurant settings into form values
 function getRestaurantSettings() {
@@ -629,8 +619,11 @@ export const Admin = observer(function Admin() {
     setRestaurantSettings(getRestaurantSettings());
   };
 
-  // Store customer orders so their statuses can be updated
-  const [orders, setOrders] = useState(sampleOrders);
+  // Store live customer orders
+  const [orders, setOrders] = useState([]);
+  const [adminError, setAdminError] = useState(null);
+  const [updatingOrder, setUpdatingOrder] = useState(false);
+  const [orderUpdateError, setOrderUpdateError] = useState(null);
 
   // Store registered customers received from the API
   const [customers, setCustomers] = useState([]);
@@ -642,6 +635,47 @@ export const Admin = observer(function Admin() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   // Reference to the customer details popup
   const customerDialogRef = useRef(null);
+
+  // Load customers and orders from the API
+  useEffect(() => {
+    let active = true;
+
+    async function loadDashboard() {
+      setAdminError(null);
+
+      try {
+        const [ordersResponse, customersResponse] = await Promise.all([
+          fetchAdminOrders(),
+          fetchAdminCustomers(),
+        ]);
+
+        if (!active) return;
+
+        setOrders(
+          Array.isArray(ordersResponse?.orders) ? ordersResponse.orders : [],
+        );
+        setCustomers(
+          Array.isArray(customersResponse?.customers)
+            ? customersResponse.customers
+            : [],
+        );
+      } catch (error) {
+        if (!active) return;
+
+        setAdminError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load dashboard data.",
+        );
+      }
+    }
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   //   Calculate the total number of registered customers
   const registeredCustomerCount = customers.length;
@@ -902,6 +936,15 @@ export const Admin = observer(function Admin() {
     .filter((order) => order.status === "completed")
     .reduce((total, order) => total + order.amount, 0);
 
+  // Calculate today's orders and completed revenue
+  const todayOrders = orders.filter((order) => isToday(order.createdAt));
+  const todayRevenue = todayOrders
+    .filter((order) => order.status === "completed")
+    .reduce((total, order) => total + order.amount, 0);
+
+  // Show only the newest orders in the overview
+  const recentOrders = orders.slice(0, 5);
+
   // Calculate the average value of completed orders
   const averageOrderValue =
     completedCount > 0 ? totalRevenue / completedCount : 0;
@@ -923,9 +966,6 @@ export const Admin = observer(function Admin() {
   const cancelledOrders = orders.filter(
     (order) => order.status === "cancelled",
   ).length;
-
-  // Calculate the number of unique customers
-  const totalCustomers = new Set(orders.map((order) => order.customer)).size;
 
   //   Calculate the number of orders being prepared
   const preparingCount = orders.filter(
@@ -977,26 +1017,41 @@ export const Admin = observer(function Admin() {
     return matchesStatus && matchesSearch;
   });
 
-  // Update the status of the selected order
-  const handleUpdateStatus = () => {
-    // Stop if no order is selected
+  // Update the status of the selected order through the API
+  const handleUpdateStatus = async () => {
     if (!selectedOrder) return;
 
-    // Update only the selected order
-    setOrders((previousOrders) =>
-      previousOrders.map((order) =>
-        order.id === selectedOrder.id ? { ...order, status: newStatus } : order,
-      ),
-    );
+    setUpdatingOrder(true);
+    setOrderUpdateError(null);
 
-    // Close the popup after updating
-    setSelectedOrder(null);
+    try {
+      const response = await updateOrderStatus(selectedOrder.id, newStatus);
+      const updatedOrder = response?.order;
+
+      if (updatedOrder) {
+        setOrders((previousOrders) =>
+          previousOrders.map((order) =>
+            order.id === updatedOrder.id ? updatedOrder : order,
+          ),
+        );
+      }
+
+      setSelectedOrder(null);
+    } catch (error) {
+      setOrderUpdateError(
+        error instanceof Error ? error.message : "Unable to update order.",
+      );
+    } finally {
+      setUpdatingOrder(false);
+    }
   };
 
   return (
     <AdminContainer>
       <h1>Hauska Admin</h1>
       <p>Manage your restaurant, orders and customers.</p>
+
+      {adminError && <AdminNotice $error>{adminError}</AdminNotice>}
 
       {/* =====================================LEFT SIDEBAR======================================= */}
       <AdminLayout>
@@ -1083,7 +1138,7 @@ export const Admin = observer(function Admin() {
                     <BagIcon size={24} />
                   </StatsIcon>
                   <p>Today's Orders</p>
-                  <h2>{orders.length}</h2>
+                  <h2>{todayOrders.length}</h2>
                 </StatsCard>
 
                 {/* Today's Revenue card */}
@@ -1093,7 +1148,7 @@ export const Admin = observer(function Admin() {
                   </StatsIcon>
 
                   <p>Today's Revenue</p>
-                  <h2>€{totalRevenue.toFixed(2)}</h2>
+                  <h2>€{todayRevenue.toFixed(2)}</h2>
                 </StatsCard>
 
                 {/* Pending Orders card */}
@@ -1113,7 +1168,7 @@ export const Admin = observer(function Admin() {
                   </StatsIcon>
 
                   <p>Total Customers</p>
-                  <h2>{totalCustomers}</h2>
+                  <h2>{registeredCustomerCount}</h2>
                 </StatsCard>
               </StatsGrid>
 
@@ -1176,7 +1231,7 @@ export const Admin = observer(function Admin() {
 
                   {/* Display recent orders */}
                   <tbody>
-                    {orders.map((order) => (
+                    {recentOrders.map((order) => (
                       <tr key={order.id}>
                         <td>#{order.id}</td>
                         <td>€{order.amount.toFixed(2)}</td>
@@ -1187,6 +1242,14 @@ export const Admin = observer(function Admin() {
                         </td>
                       </tr>
                     ))}
+
+                    {recentOrders.length === 0 && (
+                      <tr>
+                        <td colSpan={3} style={{ textAlign: "center" }}>
+                          No orders yet.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </OrdersTable>
               </RecentOrders>
@@ -1293,6 +1356,7 @@ export const Admin = observer(function Admin() {
                             onClick={() => {
                               setSelectedOrder(order);
                               setNewStatus(order.status);
+                              setOrderUpdateError(null);
                             }}
                           >
                             View
@@ -1396,6 +1460,15 @@ export const Admin = observer(function Admin() {
                       </StatusFilter>
                     </div>
 
+                    {orderUpdateError && (
+                      <p
+                        role="alert"
+                        style={{ marginTop: "12px", color: "#b42318" }}
+                      >
+                        {orderUpdateError}
+                      </p>
+                    )}
+
                     {/* Popup action buttons */}
                     <OrderDialogActions>
                       {/* Close the popup without saving changes */}
@@ -1410,8 +1483,9 @@ export const Admin = observer(function Admin() {
                       <UpdateStatusButton
                         type="button"
                         onClick={handleUpdateStatus}
+                        disabled={updatingOrder}
                       >
-                        Update Status
+                        {updatingOrder ? "Updating..." : "Update Status"}
                       </UpdateStatusButton>
                     </OrderDialogActions>
                   </>
@@ -1740,7 +1814,7 @@ export const Admin = observer(function Admin() {
                     <CustomersIcon size={24} />
                   </StatsIcon>
                   <p>Total Customers</p>
-                  <h2>--</h2>
+                  <h2>{registeredCustomerCount}</h2>
                 </StatsCard>
 
                 <StatsCard>
@@ -1748,7 +1822,7 @@ export const Admin = observer(function Admin() {
                     <CustomersIcon size={24} />
                   </StatsIcon>
                   <p>Customer Cities</p>
-                  <h2>--</h2>
+                  <h2>{registeredCityCount}</h2>
                 </StatsCard>
               </StatsGrid>
               {/* All registered customers */}
@@ -1803,9 +1877,10 @@ export const Admin = observer(function Admin() {
                   </tbody>
                 </OrdersTable>
 
-                {/* Temporary message until API integration */}
+                {/* Display the number of matching customers */}
                 <p style={{ marginTop: "16px", color: "var(--muted)" }}>
-                  Awaiting customer API connection.
+                  Showing {filteredCustomers.length} of {customers.length}{" "}
+                  customers
                 </p>
               </AllOrders>
 
@@ -1923,7 +1998,6 @@ export const Admin = observer(function Admin() {
                 </StatsCard>
               </StatsGrid>
 
-              {/* Temporary notice */}
               {/* Order status breakdown chart */}
               <AllOrders>
                 <h2>Order Status Breakdown</h2>
@@ -1973,7 +2047,7 @@ export const Admin = observer(function Admin() {
                 </p>
               </AllOrders>
               <p style={{ marginTop: "16px", color: "var(--muted)" }}>
-                Sales statistics are currently based on sample orders.
+                Sales statistics are based on orders stored in the database.
               </p>
             </div>
           )}

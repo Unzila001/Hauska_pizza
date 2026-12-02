@@ -70,6 +70,31 @@ export class UserModel {
     return rows[0] ? this.#toPublicUser(rows[0], columns) : null;
   }
 
+  async listAll() {
+    const columns = await this.#getColumns();
+    const orderBy = columns.id
+      ? `ORDER BY \`${columns.id.name}\``
+      : "";
+    const rows = await this.#database.query(
+      `SELECT * FROM \`${this.#table}\` ${orderBy}`,
+    );
+
+    return rows.map((row) => this.#toPublicUser(row, columns));
+  }
+
+  async findPasswordHashById(id) {
+    const columns = await this.#getColumns();
+
+    if (!columns.id || !columns.passwordHash) return null;
+
+    const rows = await this.#database.query(
+      `SELECT \`${columns.passwordHash.name}\` FROM \`${this.#table}\` WHERE \`${columns.id.name}\` = ? LIMIT 1`,
+      [id],
+    );
+
+    return rows[0] ? rows[0][columns.passwordHash.name] : null;
+  }
+
   async create(details) {
     const columns = await this.#getColumns();
 

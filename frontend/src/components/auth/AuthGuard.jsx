@@ -19,3 +19,16 @@ export const RequireAuth = observer(function RequireAuth() {
 
   return <Outlet />;
 });
+
+// Only allow accounts listed in ADMIN_EMAILS
+export const RequireAdmin = observer(function RequireAdmin() {
+  if (!state.auth.isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!state.auth.isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
+});

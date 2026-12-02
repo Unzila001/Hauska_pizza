@@ -64,3 +64,16 @@ export const profileSchema = registerSchema
     (details) => Object.keys(details).length > 0,
     "Provide at least one profile field to update.",
   );
+
+export const changePasswordSchema = z.object({
+  currentPassword: z
+    .string({ error: "Current password is required." })
+    .min(1, "Current password is required."),
+  newPassword: z
+    .string({ error: "New password is required." })
+    .min(8, "Use at least 8 characters.")
+    .refine(
+      (value) => Buffer.byteLength(value) <= 72,
+      "Use 72 bytes or fewer.",
+    ),
+});

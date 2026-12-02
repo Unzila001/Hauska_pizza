@@ -13,6 +13,14 @@ export class ApiError extends Error {
     return new ApiError(401, message);
   }
 
+  static forbidden(message = "Access denied.") {
+    return new ApiError(403, message);
+  }
+
+  static notFound(message = "Not found.") {
+    return new ApiError(404, message);
+  }
+
   static conflict(message) {
     return new ApiError(409, message);
   }

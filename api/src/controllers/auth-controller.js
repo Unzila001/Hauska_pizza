@@ -1,4 +1,5 @@
 import {
+  changePasswordSchema,
   loginSchema,
   profileSchema,
   registerSchema,
@@ -53,5 +54,18 @@ export class AuthController {
     );
 
     return res.json({ user });
+  };
+
+  changePassword = async (req, res) => {
+    const { currentPassword, newPassword } = changePasswordSchema.parse(
+      req.body ?? {},
+    );
+    const result = await this.#authService.changePassword(
+      res.locals.user,
+      currentPassword,
+      newPassword,
+    );
+
+    return res.json(result);
   };
 }

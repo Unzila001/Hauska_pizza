@@ -5,6 +5,10 @@ Full-stack pizza ordering website.
 - `frontend/` — React, Vite, MobX
 - `api/` — Express, MariaDB, JWT, Zod
 
+## Preview
+
+![Hauska Pizza home menu](docs/home-menu.jpg)
+
 ## Requirements
 
 - Node.js and npm
@@ -39,15 +43,9 @@ CORS_ORIGIN=http://localhost:5173
 
 API: `http://localhost:3000/api/v1`
 
-The API runs migrations on startup. On a fresh machine it creates the
-database, the `revision` table, and the `user` table automatically. Each
-migration increases the revision by 1, and only migrations above the stored
-revision are applied. The database user needs `CREATE` privileges the first
-time. You can also run the migrations manually:
-
-```shell
-npm run migrate
-```
+Migrations run on startup. They create the database, the `revision` table, and
+the application tables. Run them manually with `npm run migrate`. The database
+user needs `CREATE` privileges the first time.
 
 ### 2. Frontend
 
@@ -59,24 +57,19 @@ npm run dev
 
 Frontend: `http://localhost:5173`
 
-Set the API URL in `frontend/.env.development`:
-
 ```env
 VITE_API_URL=http://localhost:3000/api/v1
 VITE_SITE_URL=http://localhost:5173
 ```
 
-`VITE_SITE_URL` is used for Open Graph link previews and the canonical URL. Set
-it to the public production URL before building.
+`VITE_SITE_URL` is used for link previews and the canonical URL.
 
 ## Auth
 
-- Login and registration set a JWT in an HttpOnly `hauska_session` cookie
+- Login and registration set the JWT in an HttpOnly cookie
 - The frontend sends requests with `credentials: "include"`
-- MobX keeps only the current user in memory
-- The token is not stored in localforage
-- `GET /auth/me` restores the session after a page reload
-- The header shows a Profile button when logged in
+- MobX keeps the current user in memory
+- `GET /auth/me` restores the session
 
 ## Routes
 
@@ -84,32 +77,41 @@ it to the public production URL before building.
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/logout`
 - `GET /api/v1/auth/me`
-- `PATCH /api/v1/auth/me` — partial profile update
+- `PATCH /api/v1/auth/me` — update profile
+- `PATCH /api/v1/auth/password` — change password
+- `POST /api/v1/orders`
+- `GET /api/v1/admin/customers`
+- `GET /api/v1/admin/orders`
+- `PATCH /api/v1/admin/orders/:id/status`
 - `GET /api/v1/health`
+
+## User roles
+
+`userType` controls access: `1` = customer, `2` = admin.
+
+```sql
+-- Make a user admin
+UPDATE `user` SET `userType` = 2 WHERE `email` = 'user@example.com';
+
+-- Make a user a customer
+UPDATE `user` SET `userType` = 1 WHERE `email` = 'user@example.com';
+```
+
+Reload the page after changing a role.
 
 ## Database
 
-Migrations live in `api/migrations`. The runner creates the database named by
-`DB_NAME`, the `revision` table, and the initial `user` table.
-
-The `revision` table stores the migration currently applied. Each migration
-increases that number by 1, so only newer migrations run. Migration files must
-be numbered sequentially: `001-...sql`, `002-...sql`, and so on. Existing
-`schema_migrations` data from older versions is imported once to initialize the
-revision.
-
-The `user` table contains:
+Migrations live in `api/migrations` and create `user`, `orders`, and
+`order_items`. They are tracked in the `revision` table and must be numbered
+sequentially.
 
 ```text
-ID, firstName, lastName, email, phoneNumber,
-adress, city, postalcode, userType, hash
+user: ID, firstName, lastName, email, phoneNumber,
+      adress, city, postalcode, userType, hash
 ```
 
-`email` and `hash` are required for login and registration. Set
-`DB_USER_TABLE` in `.env` if the table has a different name.
-
-If the database user cannot create databases, create `DB_NAME` manually once
-and run `npm run migrate`.
+`email` and `hash` are required for login. Set `DB_USER_TABLE` if the table has
+a different name.
 
 ## Scripts
 

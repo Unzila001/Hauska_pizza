@@ -23,12 +23,14 @@ export class Auth {
       status: observable,
       error: observable,
       isAuthenticated: computed,
+      isAdmin: computed,
       login: action,
       register: action,
       logout: action,
       restore: action,
       updateUser: action,
       updateProfile: action,
+      changePassword: action,
       setLoading: action,
       setError: action,
       setUser: action,
@@ -38,6 +40,10 @@ export class Auth {
 
   get isAuthenticated() {
     return this.status === "authenticated";
+  }
+
+  get isAdmin() {
+    return Boolean(this.isAuthenticated && this.user?.isAdmin);
   }
 
   async login(credentials, { rememberMe = false } = {}) {
@@ -144,6 +150,20 @@ export class Auth {
     this.user = null;
     this.status = "anonymous";
     this.error = null;
+  }
+
+  async changePassword({ currentPassword, newPassword }) {
+    const response = await this.#request("/auth/password", {
+      method: "PATCH",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const body = await this.#readResponse(response);
+
+    if (!response.ok) {
+      throw new Error(this.#errorMessage(body, response));
+    }
+
+    return body;
   }
 
   async #authenticate(path, payload) {

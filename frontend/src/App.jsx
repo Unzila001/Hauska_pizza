@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@hauska/Layout";
 import { Login } from "@hauska/auth/Login";
 import { Register } from "@hauska/auth/Register";
-import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
+import { GuestOnly, RequireAdmin, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
 import { Admin } from "./pages/Admin";
@@ -27,6 +27,17 @@ function App() {
           </Route>
         </Route>
 
+        <Route element={<RequireAdmin />}>
+          <Route element={<Layout />}>
+            <Route path="admin" element={<Admin />} />
+
+            {/* Temporary admin preview for local development */}
+            {import.meta.env.DEV && (
+              <Route path="admin-preview" element={<Admin />} />
+            )}
+          </Route>
+        </Route>
+
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />
@@ -35,11 +46,6 @@ function App() {
           {/* Temporary dashboard preview for local development */}
           {import.meta.env.DEV && (
             <Route path="profile-preview" element={<Profile />} />
-          )}
-
-          {/* Temporary admin dashboard preview for local development */}
-          {import.meta.env.DEV && (
-            <Route path="admin-preview" element={<Admin />} />
           )}
         </Route>
 

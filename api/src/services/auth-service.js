@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ApiError } from "../errors/api-error.js";
+import { isAdminUser } from "../utils/admin-access.js";
 
 const BCRYPT_ROUNDS = 10;
 
@@ -81,12 +82,11 @@ export class AuthService {
       throw ApiError.unauthorized("Account not found.");
     }
 
-    return user;
+    return this.#withAccess(user);
   }
 
   async updateProfile(claims, details) {
     const userId = claims?.sub;
-
     if (!userId) {
       throw ApiError.unauthorized();
     }
@@ -118,14 +118,54 @@ export class AuthService {
       throw ApiError.unauthorized("Account not found.");
     }
 
-    return user;
+    return this.#withAccess(user);
+  }
+
+  async changePassword(claims, currentPassword, newPassword) {
+    const userId = claims?.sub;
+
+    if (!userId) {
+      throw ApiError.unauthorized();
+    }
+
+    const storedHash = await this.#userModel.findPasswordHashById(userId);
+
+    if (!storedHash) {
+      throw ApiError.unauthorized("Account not found.");
+    }
+
+    const hash = String(storedHash);
+    const isBcrypt = /^\$2[aby]\$\d{2}\$/.test(hash);
+    const passwordMatches = isBcrypt
+      ? await bcrypt.compare(currentPassword, hash)
+      : this.#safeEqual(hash, currentPassword);
+
+    if (!passwordMatches) {
+      throw ApiError.unauthorized("Current password is incorrect.");
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    const updated = await this.#userModel.updatePasswordHash(
+      userId,
+      passwordHash,
+    );
+
+    if (!updated) {
+      throw new Error("The password could not be updated.");
+    }
+
+    return { message: "Password updated." };
   }
 
   #session(user) {
     return {
       token: this.#createToken(user),
-      user,
+      user: this.#withAccess(user),
     };
+  }
+
+  #withAccess(user) {
+    return { ...user, isAdmin: isAdminUser(user) };
   }
 
   #createToken(user) {

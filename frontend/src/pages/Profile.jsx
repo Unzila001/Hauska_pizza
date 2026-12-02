@@ -1,5 +1,6 @@
 import { useState } from "react";
 import styled from "styled-components";
+import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 import {
   UserIcon,
@@ -7,6 +8,7 @@ import {
   HeartIcon,
   LockIcon,
   LogoutIcon,
+  OverviewIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
@@ -183,6 +185,9 @@ export const Profile = observer(function Profile() {
   const [saving, setSaving] = useState(false);
   const [formMessage, setFormMessage] = useState(null);
   const [formError, setFormError] = useState(null);
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState(null);
+  const [passwordError, setPasswordError] = useState(null);
 
   function updateField(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -214,24 +219,51 @@ export const Profile = observer(function Profile() {
     }
   }
 
-  // Validate the values entered in the form
-  const handlePasswordSubmit = (e) => {
-    e.preventDefault();
+  // Update the password through the API
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
 
-    // Read the values entered in the form
-    const formData = new FormData(e.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const currentPassword = String(formData.get("currentPassword") ?? "");
+    const newPassword = String(formData.get("newPassword") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
-    const newPassword = formData.get("newPassword");
-    const confirmPassword = formData.get("confirmPassword");
+    setPasswordError(null);
+    setPasswordMessage(null);
 
-    // Check whether both new passwords match
-    if (newPassword !== confirmPassword) {
-      alert("New passwords do not match");
+    if (!currentPassword) {
+      setPasswordError("Current password is required.");
       return;
     }
 
-    // Actual password update required API integration
-    alert("Passwords match.");
+    if (newPassword.length < 8) {
+      setPasswordError("Use at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+
+    setPasswordSaving(true);
+
+    try {
+      await state.auth.changePassword({ currentPassword, newPassword });
+      form.reset();
+      setPasswordMessage("Password updated");
+    } catch (error) {
+      setPasswordError(
+        error instanceof TypeError
+          ? "Unable to reach the server. Please try again."
+          : error instanceof Error
+            ? error.message
+            : "Unable to update password",
+      );
+    } finally {
+      setPasswordSaving(false);
+    }
   };
 
   return (
@@ -281,6 +313,14 @@ export const Profile = observer(function Profile() {
             <LockIcon size={20} />
             Change Password
           </NavButton>
+
+          {/* Admin-only dashboard link */}
+          {state.auth.isAdmin && (
+            <NavButton as={Link} to="/admin">
+              <OverviewIcon size={20} />
+              Admin Dashboard
+            </NavButton>
+          )}
 
           <NavButton type="button" onClick={() => state.auth.logout()}>
             <LogoutIcon size={20} />
@@ -486,6 +526,7 @@ export const Profile = observer(function Profile() {
                   name="currentPassword"
                   placeholder="Enter your current password"
                   autoComplete="current-password"
+                  disabled={passwordSaving}
                   required
                 />
 
@@ -498,6 +539,7 @@ export const Profile = observer(function Profile() {
                   name="newPassword"
                   placeholder="Enter your new password"
                   autoComplete="new-password"
+                  disabled={passwordSaving}
                   required
                 />
 
@@ -510,11 +552,21 @@ export const Profile = observer(function Profile() {
                   name="confirmPassword"
                   placeholder="Confirm your new password"
                   autoComplete="new-password"
+                  disabled={passwordSaving}
                   required
                 />
 
+                {passwordError && (
+                  <FormMessage $error>{passwordError}</FormMessage>
+                )}
+                {passwordMessage && (
+                  <FormMessage>{passwordMessage}</FormMessage>
+                )}
+
                 {/* Submit the change password form */}
-                <SaveButton type="submit">Update Password</SaveButton>
+                <SaveButton type="submit" disabled={passwordSaving}>
+                  {passwordSaving ? "Updating..." : "Update Password"}
+                </SaveButton>
               </ProfileForm>
             </>
           )}

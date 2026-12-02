@@ -75,6 +75,24 @@ export class Database {
       throw error;
     }
   }
+
+  async transaction(callback) {
+    this.#assertConfigured();
+
+    const connection = await this.#pool.getConnection();
+
+    try {
+      await connection.beginTransaction();
+      const result = await callback(connection);
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
 }
 
 export const database = new Database();
