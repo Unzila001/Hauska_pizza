@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
+import styled from "styled-components";
+import { BackLink } from "@hauska/BackLink";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
 import { formatPrice } from "@hauska/utils/price";
@@ -19,7 +21,6 @@ import {
 import {
   AddDrink,
   Allergies,
-  BackLink,
   CheckoutButton,
   CheckoutNote,
   CountPill,
@@ -83,6 +84,10 @@ import {
   UnitPrice,
   Vat,
 } from "./cartStyles";
+
+const MenuBackLink = styled(BackLink)`
+  margin-bottom: 22px;
+`;
 
 function ItemOptionsText(line) {
   const size = line.size === 1 ? "Regular" : `Size ${line.size}`;
@@ -213,10 +218,7 @@ export const CartPage = observer(function CartPage() {
   const pageHeader = (
     <PageHeader>
       <div>
-        <BackLink to="/menu">
-          <span aria-hidden="true">&larr;</span>
-          Back to the menu
-        </BackLink>
+        <MenuBackLink to="/menu">Back to the menu</MenuBackLink>
         <Title>A little cart of happiness</Title>
         <Subtitle>
           Good choices. Great pizza. Let&apos;s make this pizza night happen
