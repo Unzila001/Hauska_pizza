@@ -11,8 +11,8 @@ export class OrderModel {
         `INSERT INTO \`orders\`
           (\`userId\`, \`firstName\`, \`lastName\`, \`email\`, \`phoneNumber\`,
            \`adress\`, \`city\`, \`postalCode\`, \`comment\`, \`orderType\`,
-           \`status\`, \`totalPrice\`)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           \`status\`, \`totalPrice\`, \`requestId\`)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           details.userId ?? null,
           details.firstName ?? null,
@@ -26,6 +26,7 @@ export class OrderModel {
           details.orderType,
           details.status ?? "pending",
           details.totalPrice,
+          details.requestId ?? null,
         ],
       );
 
@@ -46,6 +47,15 @@ export class OrderModel {
 
       return Number(result.insertId);
     });
+  }
+
+  async findByRequestId(requestId) {
+    const rows = await this.#database.query(
+      "SELECT `id`, `userId` FROM `orders` WHERE `requestId` = ? LIMIT 1",
+      [requestId],
+    );
+
+    return rows[0] ?? null;
   }
 
   async listAll() {
