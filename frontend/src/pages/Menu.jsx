@@ -3,6 +3,7 @@ import styled from "styled-components";
 
 import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { BackToTopButton } from "@hauska/BackToTopButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 
 import { observer } from "mobx-react-lite";
@@ -328,7 +329,7 @@ export const Menu = observer(function Menu() {
   const houseSpecials = filteredPizzas.slice(4);
 
   return (
-    <Main>
+    <Main tabIndex={-1}>
       <MenuNavigation>
         <div className="breadcrumb">
           Home / <strong>Our menu</strong>
@@ -431,6 +432,7 @@ export const Menu = observer(function Menu() {
           </>
         )}
       </MenuContainer>
+      <BackToTopButton />
     </Main>
   );
 });

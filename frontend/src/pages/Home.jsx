@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { BackToTopButton } from "@hauska/BackToTopButton";
 import { Hero } from "@hauska/Hero";
 import { MenuSection } from "@hauska/MenuSection";
 import { Location } from "@hauska/Location";
@@ -31,10 +32,11 @@ export function Home() {
   }, [hash]);
 
   return (
-    <Main aria-busy="true">
+    <Main aria-busy="true" tabIndex={-1}>
       <Hero />
       <MenuSection />
       <Location />
+      <BackToTopButton />
     </Main>
   );
 }

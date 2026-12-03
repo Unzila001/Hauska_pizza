@@ -61,6 +61,12 @@ const Logo = styled.div`
     font-weight: 700;
     letter-spacing: 3px;
   }
+
+  a:hover & span,
+  a:hover & small {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 `;
 
 const Tagline = styled.p`
@@ -102,6 +108,8 @@ const FooterLink = styled(Link)`
 
   &:hover {
     color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   &:focus-visible {
@@ -187,6 +195,8 @@ const LegalLink = styled(Link)`
 
   &:hover {
     color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   &:focus-visible {
