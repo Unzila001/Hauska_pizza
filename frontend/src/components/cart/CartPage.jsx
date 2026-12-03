@@ -347,10 +347,10 @@ export const CartPage = observer(function CartPage() {
               </TypeButton>
             </TypeToggle>
 
-            {/* Show the delivery minimum next to the delivery option */}
-            {isDelivery && (
-              <MinimumOrderNotice $met={meetsMinimumOrder}>
-                <MinimumOrderIcon $met={meetsMinimumOrder}>
+            {/* Show the delivery minimum only when it is not met */}
+            {isDelivery && !meetsMinimumOrder && (
+              <MinimumOrderNotice>
+                <MinimumOrderIcon>
                   <InfoIcon size={20} />
                 </MinimumOrderIcon>
 
@@ -359,9 +359,8 @@ export const CartPage = observer(function CartPage() {
                     Minimum delivery order: {formatPrice(settings.minimumOrder)}
                   </strong>
                   <span>
-                    {meetsMinimumOrder
-                      ? "Minimum reached. You can continue with delivery."
-                      : `Add ${formatPrice(remainingAmount)} more to continue with delivery.`}
+                    Add {formatPrice(remainingAmount)} more to continue with
+                    delivery.
                   </span>
                 </MinimumOrderCopy>
               </MinimumOrderNotice>

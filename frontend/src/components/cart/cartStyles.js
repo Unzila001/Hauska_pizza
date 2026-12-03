@@ -616,18 +616,16 @@ export const MinimumOrderNotice = styled.div`
   gap: 10px;
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1px solid
-    ${({ $met }) =>
-      $met ? "rgba(6, 118, 71, 0.22)" : "rgba(181, 31, 68, 0.24)"};
+  border: 1px solid rgba(181, 31, 68, 0.24);
   border-radius: 12px;
-  background: ${({ $met }) => ($met ? "#f2fbf5" : "#fff6f7")};
+  background: #fff6f7;
 `;
 
 export const MinimumOrderIcon = styled.span`
   display: inline-flex;
   flex: none;
   padding-top: 1px;
-  color: ${({ $met }) => ($met ? "#067647" : "#b51f44")};
+  color: #b51f44;
 `;
 
 export const MinimumOrderCopy = styled.div`
