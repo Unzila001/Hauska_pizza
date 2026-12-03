@@ -2,6 +2,7 @@ import { useState } from "react";
 import styled from "styled-components";
 
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { BackLink } from "@hauska/BackLink";
 import { BackToTopButton } from "@hauska/BackToTopButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 import { formatPrice } from "@hauska/utils/price";
@@ -40,14 +41,6 @@ const MenuNavigation = styled.div`
   gap: 20px;
   flex-wrap: wrap;
   font-size: 14px;
-
-  .breadcrumb {
-    color: var(--muted);
-  }
-
-  .breadcrumb strong {
-    color: #222;
-  }
 
   .categories {
     display: flex;
@@ -339,9 +332,7 @@ export const Menu = observer(function Menu() {
   return (
     <Main tabIndex={-1}>
       <MenuNavigation>
-        <div className="breadcrumb">
-          Home / <strong>Our menu</strong>
-        </div>
+        <BackLink to="/">Back to home</BackLink>
 
         <div className="categories">
           {menuCategories.map((category) => (

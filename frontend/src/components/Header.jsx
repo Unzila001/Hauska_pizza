@@ -2,6 +2,7 @@ import styled from "styled-components";
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
+import { ActionButton, TextButton } from "@hauska/ActionButton";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
 import { animateJelly, CART_BUMP_EVENT } from "@hauska/utils/cartAnimation";
@@ -95,46 +96,13 @@ const Actions = styled.nav`
   }
 `;
 
-const BaseButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  &:active {
-    transform: translateY(1px);
+const SignIn = styled(TextButton)`
+  @media (max-width: 420px) {
+    padding-inline: 8px;
   }
 `;
 
-const SignIn = styled(BaseButton)`
-  padding: 12px 14px;
-  color: var(--ink);
-  background: transparent;
-
-  &:hover {
-    background: var(--surface-soft);
-  }
-
-  @media (max-width: 760px) {
-    display: none;
-  }
-`;
-
-const FilledAction = styled(BaseButton)`
+const FilledAction = styled(ActionButton)`
   height: 42px;
   gap: 7px;
   padding: 0 22px;
@@ -156,7 +124,7 @@ const FilledAction = styled(BaseButton)`
   }
 `;
 
-const Cart = styled(BaseButton)`
+const Cart = styled(ActionButton)`
   position: relative;
   display: inline-flex;
   align-items: center;

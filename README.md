@@ -95,6 +95,7 @@ Frontend: `http://localhost:5173`
 
 ## Features
 
+- Homepage browsing with pizza and drink filters, search, and a **View menu** link
 - Customer menu with search and category filters
 - Cart with delivery and pickup options
 - Customer registration, login, profile editing, and password changes
