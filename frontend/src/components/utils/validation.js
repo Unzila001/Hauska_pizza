@@ -27,7 +27,7 @@ export function validateLogin(values) {
   return errors;
 }
 
-export function validateRegister(values) {
+export function validateContactDetails(values) {
   const errors = {};
 
   const firstName = trimmed(values.firstName);
@@ -63,6 +63,11 @@ export function validateRegister(values) {
     errors.phoneNumber = "Enter a valid phone number (7–15 digits).";
   }
 
+  return errors;
+}
+
+export function validateDeliveryAddress(values) {
+  const errors = {};
   const address = trimmed(values.address);
   if (!address) {
     errors.address = "Address is required.";
@@ -83,6 +88,15 @@ export function validateRegister(values) {
   } else if (!patterns.postalCode.test(postalCode)) {
     errors.postalCode = "Enter a 5-digit postal code.";
   }
+
+  return errors;
+}
+
+export function validateRegister(values) {
+  const errors = {
+    ...validateContactDetails(values),
+    ...validateDeliveryAddress(values),
+  };
 
   if (!values.password) {
     errors.password = "Password is required.";

@@ -29,6 +29,7 @@ export class Cart {
       setComment: action,
       setOrderType: action,
       clear: action,
+      completeOrder: action,
       hydrate: action,
     });
   }
@@ -138,6 +139,18 @@ export class Cart {
     this.comment = "";
     this.orderType = "delivery";
     this.expiresAt = null;
+  }
+
+  completeOrder(orderedQuantities) {
+    this.items = this.items.filter((line) => {
+      const remaining = line.quantity - (orderedQuantities.get(line) ?? 0);
+      if (remaining <= 0) return false;
+
+      line.quantity = remaining;
+      return true;
+    });
+
+    if (this.items.length === 0) this.clear();
   }
 
   hydrate(data) {

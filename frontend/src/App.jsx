@@ -8,6 +8,8 @@ import { Profile } from "./pages/Profile";
 import { Admin } from "./pages/Admin";
 import { Menu } from "./pages/Menu";
 import { CartPage } from "@hauska/cart/CartPage";
+import { CheckoutPage } from "@hauska/cart/CheckoutPage";
+import { EnjoyPage } from "@hauska/cart/EnjoyPage";
 
 function App() {
   return (
@@ -42,6 +44,8 @@ function App() {
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />
           <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="enjoy" element={<EnjoyPage />} />
 
           {/* Temporary dashboard preview for local development */}
           {import.meta.env.DEV && (

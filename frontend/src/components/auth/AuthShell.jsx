@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const Page = styled.div`
   display: flex;
@@ -93,6 +93,9 @@ const Copyright = styled.p`
 `;
 
 export function AuthShell({ title, children }) {
+  const { state } = useLocation();
+  const fromCheckout = state?.returnTo === "/checkout";
+
   return (
     <Page>
       <Main>
@@ -103,9 +106,9 @@ export function AuthShell({ title, children }) {
           </Inner>
         </Card>
 
-        <BackLink to="/">
+        <BackLink to={fromCheckout ? "/checkout" : "/"}>
           <span aria-hidden="true">&larr;</span>
-          Back to home
+          {fromCheckout ? "Back to checkout" : "Back to home"}
         </BackLink>
       </Main>
 
