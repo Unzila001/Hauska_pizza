@@ -205,6 +205,13 @@ export const CartPage = observer(function CartPage() {
   const isDelivery = state.cart.orderType === "delivery";
   const orderWarning = getCheckoutWarning();
 
+  // Delivery minimum values shown next to the delivery option
+  const remainingAmount = Math.max(
+    0,
+    settings.minimumOrder - state.cart.subtotal,
+  );
+  const meetsMinimumOrder = !isDelivery || remainingAmount === 0;
+
   // Automatically select an available order type
   useEffect(() => {
     if (isDelivery && !settings.deliveryAvailable && settings.pickupAvailable) {
