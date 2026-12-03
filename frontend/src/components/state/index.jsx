@@ -28,11 +28,9 @@ export class State {
     // Pass restaurant settings and menu data to the cart store
     this.cart = new Cart(this.restaurantSettings, this.menu);
 
-    // Store cart and restaurant settings in browser storage
-    this.persistent = [this.cart, this.restaurantSettings].map((store) => [
-      getStorageKey(store),
-      store,
-    ]);
+    // Store only the shopping cart in browser storage
+    // Restaurant settings are stored in the MariaDB database
+    this.persistent = [this.cart].map((store) => [getStorageKey(store), store]);
   }
   register() {
     const dispose = reaction(
@@ -86,6 +84,14 @@ export const state = new State();
 export async function hydrateState() {
   await state.menu.load();
   await state.hydrate();
+
+  // Load restaurant settings from the database
+  try {
+    await state.restaurantSettings.loadSettings();
+  } catch (error) {
+    console.error("Failed to load restaurant settings", error);
+  }
+
   await state.auth.restore();
   state.register();
   return state;

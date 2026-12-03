@@ -641,8 +641,8 @@ export const AdminDashboard = observer(function AdminDashboard({
     }));
   };
 
-  // Save restaurant settings to the shared MobX store
-  const handleSaveSettings = () => {
+  // Save restaurant settings to the database
+  const handleSaveSettings = async () => {
     // Convert form values into numbers and cents
     const preparationTime = Number(restaurantSettings.preparationTime);
     const deliveryFee = Math.round(
@@ -668,20 +668,23 @@ export const AdminDashboard = observer(function AdminDashboard({
       return;
     }
 
-    // Update the shared MobX store
-    state.restaurantSettings.updateSettings({
-      ...restaurantSettings,
-      preparationTime,
-      deliveryFee,
-      minimumOrder,
-    });
+    try {
+      // Save restaurant settings to the database
+      await state.restaurantSettings.saveSettings({
+        ...restaurantSettings,
+        preparationTime,
+        deliveryFee,
+        minimumOrder,
+      });
 
-    // Refresh the form with saved values
-    setRestaurantSettings(getRestaurantSettings());
+      // Refresh the form with saved database values
+      setRestaurantSettings(getRestaurantSettings());
 
-    alert("Settings saved for this session.");
+      alert("Restaurant settings saved successfully.");
+    } catch (error) {
+      alert(error.message || "Failed to save restaurant settings.");
+    }
   };
-
   // Cancel unsaved changes
   const handleCancelSettings = () => {
     setRestaurantSettings(getRestaurantSettings());

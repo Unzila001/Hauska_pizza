@@ -104,3 +104,16 @@ export async function uploadMenuImage(file) {
 
   return body?.image ?? null;
 }
+
+// Retrieve restaurant settings from the database
+export function fetchRestaurantSettings() {
+  return request("/settings");
+}
+
+// Save restaurant settings to the database
+export function updateRestaurantSettings(settings) {
+  return request("/admin/settings", {
+    method: "PATCH",
+    body: JSON.stringify(settings),
+  });
+}
