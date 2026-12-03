@@ -61,6 +61,21 @@ export class OrderModel {
     return rows.map((row) => this.#toOrder(row));
   }
 
+  async listByUser(userId) {
+    const rows = await this.#database.query(
+      `SELECT o.*,
+        (SELECT COALESCE(SUM(oi.quantity), 0)
+         FROM \`order_items\` oi
+         WHERE oi.orderId = o.id) AS itemCount
+       FROM \`orders\` o
+       WHERE o.userId = ?
+       ORDER BY o.createdAt DESC, o.id DESC`,
+      [userId],
+    );
+
+    return rows.map((row) => this.#toOrder(row));
+  }
+
   async findById(id) {
     const rows = await this.#database.query(
       `SELECT o.*,

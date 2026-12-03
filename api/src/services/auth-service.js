@@ -67,7 +67,7 @@ export class AuthService {
     }
 
     if (!user) {
-      throw new Error("The user could not be created.");
+      throw ApiError.internal("The user could not be created.");
     }
 
     return this.#session(user);
@@ -151,7 +151,7 @@ export class AuthService {
     );
 
     if (!updated) {
-      throw new Error("The password could not be updated.");
+      throw ApiError.internal("The password could not be updated.");
     }
 
     return { message: "Password updated." };

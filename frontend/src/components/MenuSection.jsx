@@ -8,7 +8,8 @@ import { useNavigate } from "react-router-dom";
 // useState stores the current scroll progress
 import { useEffect, useRef, useState } from "react";
 
-import { pizzas } from "@hauska/data/menu";
+import { observer } from "mobx-react-lite";
+import { state } from "@hauska/state";
 import { ChevronIcon } from "@hauska/icons";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
@@ -16,6 +17,12 @@ import { CategoryButton } from "@hauska/CategoryButton";
 const Section = styled.section`
   display: flex;
   flex-direction: column;
+`;
+
+const MenuStatus = styled.p`
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 `;
 
 const TopRow = styled.div`
@@ -405,9 +412,7 @@ const categories = [
   "Drinks",
 ];
 
-function PizzaCardSkeleton({ index }) {
-  const pizza = pizzas[index];
-
+function PizzaCard({ pizza }) {
   return (
     <Card>
       <Media>
@@ -438,7 +443,15 @@ function PizzaCardSkeleton({ index }) {
 }
 
 // Each pizza section receives its own heading, description and selected category
-function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
+function MenuGroup({
+  pizzas,
+  searchQuery,
+  title,
+  subtitle,
+  activeCategory,
+  start = 0,
+  limit,
+}) {
   // Store the slider's current progress (0 = beginning)
   const slideRef = useRef(null);
 
@@ -448,16 +461,18 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [canScroll, setCanScroll] = useState(false);
 
-  // Show all pizzas or only pizzas from selected category
+  // Show only pizzas matching the category and search query
+  const query = searchQuery.trim().toLowerCase();
   const filteredPizzas = pizzas
     .filter((pizza) => {
-      // All pizzas shows every pizza
-      if (activeCategory === "All pizzas") {
-        return true;
-      }
+      const matchesCategory =
+        activeCategory === "All pizzas" ||
+        pizza.category === activeCategory;
+      const matchesSearch =
+        !query ||
+        `${pizza.name} ${pizza.description}`.toLowerCase().includes(query);
 
-      // Or show only matching category pizza
-      return pizza.category === activeCategory;
+      return matchesCategory && matchesSearch;
     })
     .slice(start, limit === undefined ? undefined : start + limit);
 
@@ -603,6 +618,11 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
     isDragging.current = false;
   };
 
+  // Hide the second group when filtering leaves it empty
+  if (start > 0 && filteredPizzas.length === 0) {
+    return null;
+  }
+
   return (
     <Group>
       <GroupHeader>
@@ -637,16 +657,19 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
       {/* Update progress whenever the pizza slider moves */}
       <Grid ref={slideRef} onScroll={updateScrollProgress}>
         {/* No Product at the moment message */}
-        {filteredPizzas.length === 0 && (
-          <p>No items available in this category yet</p>
+        {filteredPizzas.length === 0 && start === 0 && (
+          <p>
+            {query
+              ? "No pizzas match your search"
+              : "No items available in this category yet"}
+          </p>
         )}
         {/* Display only pizzas from the selected category */}
         {filteredPizzas.map((pizza) => (
-          <PizzaCardSkeleton
+          <PizzaCard
             // Unique key for each pizza card
-            key={pizza.name}
-            // Find the correct pizza and its image
-            index={pizzas.indexOf(pizza)}
+            key={pizza.id}
+            pizza={pizza}
           />
         ))}
       </Grid>
@@ -673,9 +696,12 @@ function MenuGroup({ title, subtitle, activeCategory, start = 0, limit }) {
   );
 }
 
-export function MenuSection() {
+export const MenuSection = observer(function MenuSection() {
+  const { pizzas, status, error } = state.menu;
+
   // Remember which pizza category is selected
   const [activeCategory, setActiveCategory] = useState("All pizzas");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Allow navigate to another page
   const navigate = useNavigate();
@@ -692,6 +718,8 @@ export function MenuSection() {
               type="search"
               placeholder="Search the menu"
               aria-label="Search the menu"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
             />
           </Search>
         </TopRow>
@@ -728,9 +756,18 @@ export function MenuSection() {
           ))}
         </Filters>
 
+        {status === "loading" && <MenuStatus>Loading menu...</MenuStatus>}
+        {status === "error" && (
+          <MenuStatus role="alert">
+            {error ?? "Unable to load the menu."}
+          </MenuStatus>
+        )}
+
         <Groups>
           {/* First pizza section */}
           <MenuGroup
+            pizzas={pizzas}
+            searchQuery={searchQuery}
             title="The crowd favourites"
             subtitle="The ones you'll come back for again and again"
             activeCategory={activeCategory}
@@ -740,6 +777,8 @@ export function MenuSection() {
 
           {/* Second pizza section */}
           <MenuGroup
+            pizzas={pizzas}
+            searchQuery={searchQuery}
             title="A little less ordinary"
             subtitle="New Favourites for your next pizza night"
             activeCategory={activeCategory}
@@ -749,4 +788,4 @@ export function MenuSection() {
       </Container>
     </Section>
   );
-}
+});

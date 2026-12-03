@@ -6,6 +6,10 @@ import { ZodError } from "zod";
 import { ApiError } from "./src/errors/api-error.js";
 import { runMigrations } from "./src/database/migrator.js";
 import apiRouter from "./src/routes/index.js";
+import {
+  ensureUploadsDirectory,
+  uploadsDirectory,
+} from "./src/utils/uploads.js";
 
 const port = Number(process.env.PORT || 3000);
 const requiredVariables = [
@@ -50,6 +54,7 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json({ limit: "100kb" }));
+app.use("/uploads", express.static(uploadsDirectory, { maxAge: "1d" }));
 
 const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 app.use((req, res, next) => {
@@ -84,8 +89,15 @@ app.use((err, req, res, next) => {
   }
 
   if (err instanceof ApiError) {
+    if (err.status >= 500) {
+      console.error(err);
+    }
+
+    const message =
+      err.status === 500 ? "Internal server error." : err.message;
+
     return res.status(err.status).json({
-      message: err.message,
+      message,
       ...(err.errors ? { errors: err.errors } : {}),
     });
   }
@@ -100,6 +112,7 @@ app.use((err, req, res, next) => {
 
 try {
   await runMigrations();
+  await ensureUploadsDirectory();
 } catch (error) {
   console.error(`[startup] Database migration failed: ${error.message}`);
   process.exit(1);

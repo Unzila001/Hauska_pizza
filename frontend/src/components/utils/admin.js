@@ -47,3 +47,56 @@ export function updateOrderStatus(orderId, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+export function createMenuItem(item) {
+  return request("/admin/menu", {
+    method: "POST",
+    body: JSON.stringify(item),
+  });
+}
+
+export function updateMenuItem(id, item) {
+  return request(`/admin/menu/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(item),
+  });
+}
+
+export function deleteMenuItem(id) {
+  return request(`/admin/menu/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function uploadMenuImage(file) {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await fetch(`${API_URL}/admin/uploads/menu`, {
+    method: "POST",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+    body: formData,
+  });
+
+  const text = await response.text();
+  let body = null;
+
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      body?.message ??
+        body?.error ??
+        `Image upload failed (${response.status}).`,
+    );
+  }
+
+  return body?.image ?? null;
+}

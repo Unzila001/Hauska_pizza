@@ -93,6 +93,10 @@ export class Database {
       connection.release();
     }
   }
+
+  async close() {
+    await this.#pool.end();
+  }
 }
 
 export const database = new Database();

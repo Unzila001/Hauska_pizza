@@ -1,5 +1,4 @@
 import { action, computed, makeObservable, observable } from "mobx";
-import { getMenuItem } from "@hauska/data/menu";
 
 const CART_TTL = 8 * 60 * 60 * 1000;
 
@@ -9,9 +8,10 @@ export class Cart {
   orderType = "delivery";
   expiresAt = null;
 
-  constructor(restaurantSettings) {
-    // Access shared restaurant settings
+  constructor(restaurantSettings, menu) {
+    // Access shared restaurant settings and menu data
     this.restaurantSettings = restaurantSettings;
+    this.menu = menu;
 
     makeObservable(this, {
       items: observable,
@@ -45,7 +45,7 @@ export class Cart {
 
   get subtotal() {
     return this.items.reduce((total, item) => {
-      const menuItem = getMenuItem(item.menuItemId);
+      const menuItem = this.menu.getItem(item.menuItemId);
       return total + (menuItem?.priceCents ?? 0) * item.quantity;
     }, 0);
   }
@@ -64,7 +64,7 @@ export class Cart {
   addItem(menuItemId, options = {}) {
     this.#ensureActive();
 
-    const menuItem = getMenuItem(menuItemId);
+    const menuItem = this.menu.getItem(menuItemId);
     if (!menuItem) return;
 
     //TODO: Update the toppings according to the sql table later on
@@ -154,7 +154,7 @@ export class Cart {
     }
 
     const items = cart.items
-      .filter((item) => item && getMenuItem(item.menuItemId))
+      .filter((item) => item && this.menu.getItem(item.menuItemId))
       .map((item) => {
         const menuItemId = Number(item.menuItemId);
         const size = Number(item.size ?? 1);

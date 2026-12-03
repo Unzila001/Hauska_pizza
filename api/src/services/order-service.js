@@ -11,8 +11,7 @@ export class OrderService {
   }
 
   async create(payload, claims) {
-    const order = createOrderSchema.parse(payload);
-    let customer = order.customer ?? {};
+    const order = createOrderSchema.parse(payload);    let customer = order.customer ?? {};
     let userId = null;
 
     if (claims?.sub) {
@@ -42,5 +41,15 @@ export class OrderService {
     });
 
     return { orderId, message: "Order created" };
+  }
+
+  async listForUser(claims) {
+    const userId = claims?.sub;
+
+    if (!userId) {
+      throw ApiError.unauthorized();
+    }
+
+    return this.#orderModel.listByUser(userId);
   }
 }

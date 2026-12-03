@@ -1,10 +1,10 @@
 import { useState } from "react";
 import styled from "styled-components";
 
-import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { BackToTopButton } from "@hauska/BackToTopButton";
 import { CategoryButton } from "@hauska/CategoryButton";
+import { formatPrice } from "@hauska/utils/price";
 
 import { observer } from "mobx-react-lite";
 import { state } from "@hauska/state";
@@ -290,8 +290,10 @@ function DrinkCards({ items }) {
 }
 
 export const Menu = observer(function Menu() {
-  // Read shared restaurant settings from MobX
+  // Read shared restaurant settings and menu data from MobX
   const settings = state.restaurantSettings;
+  const pizzas = state.menu.pizzas;
+  const drinkItems = state.menu.drinks;
 
   // Determine which availability warning to display
   const orderWarning = !settings.isRestaurantOpen
@@ -356,6 +358,15 @@ export const Menu = observer(function Menu() {
           />
         </div>
       </MenuNavigation>
+
+      {state.menu.status === "loading" && (
+        <EmptyResults>Loading menu...</EmptyResults>
+      )}
+      {state.menu.status === "error" && (
+        <EmptyResults role="alert">
+          {state.menu.error ?? "Unable to load the menu."}
+        </EmptyResults>
+      )}
 
       <MenuContainer>
         <Heading>

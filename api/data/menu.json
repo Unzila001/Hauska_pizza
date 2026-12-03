@@ -1,0 +1,256 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Margherita",
+      "description": "Tomato, mozzarella, fresh basil, olive oil.",
+      "priceCents": 1290,
+      "tag": "Classic",
+      "category": "Vegetarian",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/margherita.webp"
+    },
+    {
+      "id": 2,
+      "name": "Pepperoni Party",
+      "description": "Tomato, mozzarella, crispy pepperoni.",
+      "priceCents": 1590,
+      "tag": "BestSeller",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/pepperoni.webp"
+    },
+    {
+      "id": 3,
+      "name": "Burrata Bliss",
+      "description": "Tomato, creamy burrata, cherry tomatoes, basil.",
+      "priceCents": 1790,
+      "tag": "Fan Favourite",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/burrata.webp"
+    },
+    {
+      "id": 4,
+      "name": "Truffle Shuffle",
+      "description": "Mushroom, parmesan, truffle oil.",
+      "priceCents": 1690,
+      "tag": "Vegetarian",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/truffle.webp"
+    },
+    {
+      "id": 5,
+      "name": "Meat Lover",
+      "description": "Pepperoni, ground beef, bacon, mozzarella.",
+      "priceCents": 1790,
+      "tag": "Meat Lover",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/meat-lover.webp"
+    },
+    {
+      "id": 6,
+      "name": "Chicken Supreme",
+      "description": "Chicken, peppers, red onion, mozzarella.",
+      "priceCents": 1690,
+      "tag": "Popular",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/chicken-supreme.webp"
+    },
+    {
+      "id": 7,
+      "name": "BBQ Chicken",
+      "description": "Chicken, BBQ sauce, red onion.",
+      "priceCents": 1650,
+      "tag": "Smoky",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/bbq-chicken.webp"
+    },
+    {
+      "id": 8,
+      "name": "Hawaiian",
+      "description": "Ham, pineapple, mozzarella.",
+      "priceCents": 1490,
+      "tag": "Classic",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/hawaiian.webp"
+    },
+    {
+      "id": 9,
+      "name": "Four Cheese Dream",
+      "description": "Mozzarella, gorgonzola, parmesan, goat cheese, honey.",
+      "priceCents": 1690,
+      "tag": "Cheese Lover",
+      "category": "Vegetarian",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/four-cheese-dream.webp"
+    },
+    {
+      "id": 10,
+      "name": "Spicy Inferno",
+      "description": "Tomato, mozzarella, spicy salami, jalapenos, chili flakes.",
+      "priceCents": 1750,
+      "tag": "Spicy",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/spicy-inferno.webp"
+    },
+    {
+      "id": 11,
+      "name": "Mediterranean Magic",
+      "description": "Tomato, feta, olives, sun-dried tomatoes, red onion, oregano.",
+      "priceCents": 1650,
+      "tag": "Mediterranean",
+      "category": "Vegetarian",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/mediterranean-magic.webp"
+    },
+    {
+      "id": 12,
+      "name": "Prosciutto Paradise",
+      "description": "Tomato, mozzarella, prosciutto, arugula, parmesan.",
+      "priceCents": 1890,
+      "tag": "Premium",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/prosciutto-paradise.webp"
+    },
+    {
+      "id": 13,
+      "name": "Veggie Garden",
+      "description": "Tomato, mozzarella, zucchini, bell peppers, mushrooms, spinach.",
+      "priceCents": 1590,
+      "tag": "Fresh",
+      "category": "Vegetarian",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/veggie-garden.webp"
+    },
+    {
+      "id": 14,
+      "name": "Buffalo Blaze",
+      "description": "Mozzarella, buffalo chicken, red onion, ranch sauce, spring onion.",
+      "priceCents": 1790,
+      "tag": "Hot",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/buffalo-blaze.webp"
+    },
+    {
+      "id": 16,
+      "name": "Nordic Salmon",
+      "description": "Cream cheese, smoked salmon, red onion, capers, fresh dill.",
+      "priceCents": 1990,
+      "tag": "Nordic",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/nordic-salmon.webp"
+    },
+    {
+      "id": 17,
+      "name": "Taco Fiesta",
+      "description": "Tomato, mozzarella, seasoned beef, jalapenos, corn, tortilla chips.",
+      "priceCents": 1750,
+      "tag": "Mexican Style",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/mexican.webp"
+    },
+    {
+      "id": 18,
+      "name": "Garlic Shrimp",
+      "description": "Garlic cream sauce, mozzarella, shrimp, cherry tomatoes, parsley.",
+      "priceCents": 1950,
+      "tag": "Seafood",
+      "category": "Something different",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/garlic-shrimp.webp"
+    },
+    {
+      "id": 19,
+      "name": "Sweet Heat",
+      "description": "Tomato, mozzarella, spicy salami, hot honey, chili, basil.",
+      "priceCents": 1790,
+      "tag": "Sweet & Spicy",
+      "category": "BestSellers",
+      "itemType": "Pizza",
+      "image": "/assets/pizza/sweet-heat.webp"
+    },
+    {
+      "id": 101,
+      "name": "Sprite",
+      "description": "0.33L",
+      "priceCents": 290,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/sprite.webp",
+      "canColor": "#1eae55",
+      "canAccent": "#e9f7ef"
+    },
+    {
+      "id": 102,
+      "name": "Pepsi Max",
+      "description": "Sugar free, 0.33L",
+      "priceCents": 290,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/pepsi-max.webp",
+      "canColor": "#0a4fa8",
+      "canAccent": "#d9273c"
+    },
+    {
+      "id": 103,
+      "name": "Fanta Orange",
+      "description": "0.33L",
+      "priceCents": 290,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/fanta-orange.webp",
+      "canColor": "#f07800",
+      "canAccent": "#ffd166"
+    },
+    {
+      "id": 104,
+      "name": "Coca-Cola",
+      "description": "0.33L",
+      "priceCents": 290,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/coca-cola.webp",
+      "canColor": "#c62828",
+      "canAccent": "#f4d7d7"
+    },
+    {
+      "id": 105,
+      "name": "Sparkling Water",
+      "description": "0.5L",
+      "priceCents": 250,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/sparkling-water.webp",
+      "canColor": "#4c9ac2",
+      "canAccent": "#d9eff8"
+    },
+    {
+      "id": 107,
+      "name": "Orange Juice",
+      "description": "0.25L",
+      "priceCents": 320,
+      "tag": "Drink",
+      "category": "Drinks",
+      "itemType": "Drink",
+      "image": "/assets/drinks/orange-juice.webp",
+      "canColor": "#e87922",
+      "canAccent": "#ffe0b5"
+    }
+  ]
+}

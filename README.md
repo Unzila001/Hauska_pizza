@@ -195,6 +195,12 @@ Migrations run on startup. They create the database, the `revision` table, and
 the application tables. Run them manually with `npm run migrate`. The database
 user needs `CREATE` privileges the first time.
 
+Seed the initial menu from `api/data/menu.json`:
+
+```shell
+npm run seed:menu
+```
+
 ### 2. Frontend
 
 ```shell
@@ -227,11 +233,21 @@ VITE_SITE_URL=http://localhost:5173
 - `GET /api/v1/auth/me`
 - `PATCH /api/v1/auth/me` — update profile
 - `PATCH /api/v1/auth/password` — change password
+- `GET /api/v1/menu`
+- `GET /api/v1/orders` — current customer's orders
 - `POST /api/v1/orders`
 - `GET /api/v1/admin/customers`
 - `GET /api/v1/admin/orders`
 - `PATCH /api/v1/admin/orders/:id/status`
+- `GET /api/v1/admin/menu`
+- `POST /api/v1/admin/menu`
+- `PATCH /api/v1/admin/menu/:id`
+- `DELETE /api/v1/admin/menu/:id`
+- `POST /api/v1/admin/uploads/menu` — upload a menu image (JPEG, PNG or WebP, max 5 MB)
 - `GET /api/v1/health`
+
+Menu images are stored in `api/uploads/menu` and served from `/uploads`.
+GIF and video uploads are rejected.
 
 ## User roles
 
@@ -249,8 +265,8 @@ Reload the page after changing a role.
 
 ## Database
 
-Migrations live in `api/migrations` and create `user`, `orders`, and
-`order_items`. They are tracked in the `revision` table and must be numbered
+Migrations live in `api/migrations` and create `user`, `menu_items`, `orders`,
+and `order_items`. They are tracked in the `revision` table and must be numbered
 sequentially.
 
 ```text
@@ -267,6 +283,7 @@ API:
 
 ```shell
 npm run migrate
+npm run seed:menu
 npm run dev
 npm start
 ```

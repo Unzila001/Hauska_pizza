@@ -17,12 +17,15 @@ import {
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import {
+  createMenuItem,
+  deleteMenuItem,
   fetchAdminCustomers,
   fetchAdminOrders,
+  updateMenuItem,
   updateOrderStatus,
+  uploadMenuImage,
 } from "@hauska/utils/admin";
-// Import existing pizzas, drinks and price formatter
-import { drinkItems, formatPrice, pizzas } from "@hauska/data/menu";
+import { formatPrice } from "@hauska/utils/price";
 
 // Styles the main admin sidebar container
 const AdminSidebar = styled.aside`
@@ -705,17 +708,10 @@ export const Admin = observer(function Admin() {
     );
   });
 
-  //   Store all existing pizzas and drinks in the admin menu
-  const [menuItems, setMenuItems] = useState([
-    ...pizzas.map((pizza) => ({
-      ...pizza,
-      itemType: "Pizza",
-    })),
-    ...drinkItems.map((drink) => ({
-      ...drink,
-      itemType: "Drink",
-    })),
-  ]);
+  // Live menu items from the shared menu store, newest first
+  const menuItems = [...state.menu.items].sort(
+    (left, right) => right.id - left.id,
+  );
 
   //   Calculate total menu items
   const totalMenuItems = menuItems.length;
@@ -740,9 +736,22 @@ export const Admin = observer(function Admin() {
   const [isAddItemOpen, setIsAddItemOpen] = useState(false);
   // Store the menu item currently being edited
   const [editingMenuItem, setEditingMenuItem] = useState(null);
+  const [savingMenuItem, setSavingMenuItem] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
 
   //   Reference to the Add Item popup
   const addItemDialogRef = useRef(null);
+  const imageInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!imageFile) return undefined;
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setImagePreview(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
 
   // Store the details of the new menu item
   const [newMenuItem, setNewMenuItem] = useState({
@@ -758,6 +767,15 @@ export const Admin = observer(function Admin() {
   const handleMenuItemChange = (event) => {
     const { name, value } = event.target;
 
+    if (name === "itemType") {
+      setNewMenuItem((previousItem) => ({
+        ...previousItem,
+        itemType: value,
+        category: value === "Drink" ? "Drinks" : "",
+      }));
+      return;
+    }
+
     setNewMenuItem((previousItem) => ({
       ...previousItem,
       [name]: value,
@@ -767,6 +785,8 @@ export const Admin = observer(function Admin() {
   // Open the popup with the selected menu item's details
   const handleEditMenuItem = (item) => {
     setEditingMenuItem(item);
+    setImageFile(null);
+    setImagePreview(item.image ?? null);
 
     setNewMenuItem({
       name: item.name,
@@ -786,6 +806,12 @@ export const Admin = observer(function Admin() {
   // Close the popup and reset all form fields
   const handleCloseMenuItem = () => {
     setEditingMenuItem(null);
+    setImageFile(null);
+    setImagePreview(null);
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
 
     setNewMenuItem({
       name: "",
@@ -799,8 +825,33 @@ export const Admin = observer(function Admin() {
     setIsAddItemOpen(false);
   };
 
+  // Validate and remember the selected image file
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0] ?? null;
+
+    if (!file) {
+      setImageFile(null);
+      setImagePreview(editingMenuItem?.image ?? null);
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Only JPEG, PNG and WebP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setImageFile(file);
+  };
+
   // Add a new item or update an existing item
-  const handleAddMenuItem = (event) => {
+  const handleAddMenuItem = async (event) => {
     event.preventDefault();
 
     // Convert the entered price into cents
@@ -818,41 +869,51 @@ export const Admin = observer(function Admin() {
       return;
     }
 
-    // Create or update the menu item
-    const item = {
-      ...editingMenuItem,
-      id: editingMenuItem ? editingMenuItem.id : Date.now(),
+    const payload = {
       name: newMenuItem.name.trim(),
-      itemType: newMenuItem.itemType,
-      category:
-        newMenuItem.itemType === "Drink" ? "Drinks" : newMenuItem.category,
-      price: formatPrice(priceCents),
-      priceCents: priceCents,
       description: newMenuItem.description.trim(),
-      tag: newMenuItem.itemType === "Drink" ? "Drink" : newMenuItem.tag.trim(),
+      priceCents,
+      tag:
+        newMenuItem.itemType === "Drink"
+          ? "Drink"
+          : newMenuItem.tag.trim() || null,
+      category:
+        newMenuItem.itemType === "Drink"
+          ? "Drinks"
+          : newMenuItem.category,
+      itemType: newMenuItem.itemType,
       image: editingMenuItem?.image ?? null,
+      canColor: editingMenuItem?.canColor ?? null,
+      canAccent: editingMenuItem?.canAccent ?? null,
     };
 
-    // Update an existing item or add a new item
-    if (editingMenuItem) {
-      setMenuItems((previousItems) =>
-        previousItems.map((menuItem) =>
-          menuItem.id === editingMenuItem.id &&
-          menuItem.itemType === editingMenuItem.itemType
-            ? item
-            : menuItem,
-        ),
-      );
-    } else {
-      setMenuItems((previousItems) => [...previousItems, item]);
-    }
+    setSavingMenuItem(true);
 
-    // Reset the form and close the popup
-    handleCloseMenuItem();
+    try {
+      if (imageFile) {
+        payload.image = await uploadMenuImage(imageFile);
+      }
+
+      const response = editingMenuItem
+        ? await updateMenuItem(editingMenuItem.id, payload)
+        : await createMenuItem(payload);
+
+      if (response?.item) {
+        state.menu.upsertItem(response.item);
+      }
+
+      handleCloseMenuItem();
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Unable to save menu item.",
+      );
+    } finally {
+      setSavingMenuItem(false);
+    }
   };
 
   // Delete the selected menu item
-  const handleDeleteMenuItem = (item) => {
+  const handleDeleteMenuItem = async (item) => {
     // Ask for confirmation before deleting
     const confirmed = window.confirm(
       `Are you sure you want to delete ${item.name}?`,
@@ -861,13 +922,14 @@ export const Admin = observer(function Admin() {
     // Stop if the administrator cancels
     if (!confirmed) return;
 
-    // Remove only the selected menu item
-    setMenuItems((previousItems) =>
-      previousItems.filter(
-        (menuItem) =>
-          !(menuItem.id === item.id && menuItem.itemType === item.itemType),
-      ),
-    );
+    try {
+      await deleteMenuItem(item.id);
+      state.menu.removeItem(item.id);
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Unable to delete menu item.",
+      );
+    }
   };
 
   // Open or close the customer details popup
@@ -1161,13 +1223,13 @@ export const Admin = observer(function Admin() {
                   <h2>{pendingCount}</h2>
                 </StatsCard>
 
-                {/* Total Customers card */}
+                {/* Total Users card */}
                 <StatsCard>
                   <StatsIcon>
                     <CustomersIcon size={24} />
                   </StatsIcon>
 
-                  <p>Total Customers</p>
+                  <p>Total Users</p>
                   <h2>{registeredCustomerCount}</h2>
                 </StatsCard>
               </StatsGrid>
@@ -1641,7 +1703,7 @@ export const Admin = observer(function Admin() {
               {/* Add menu item popup */}
               <OrderDetailsDialog
                 ref={addItemDialogRef}
-                onClose={() => setIsAddItemOpen(false)}
+                onClose={handleCloseMenuItem}
                 aria-labelledby="add-item-title"
               >
                 {/* Popup header */}
@@ -1653,7 +1715,7 @@ export const Admin = observer(function Admin() {
                   <CloseDialogButton
                     type="button"
                     aria-label="Close add item popup"
-                    onClick={() => setIsAddItemOpen(false)}
+                    onClick={handleCloseMenuItem}
                   >
                     ×
                   </CloseDialogButton>
@@ -1686,7 +1748,6 @@ export const Admin = observer(function Admin() {
                       name="itemType"
                       value={newMenuItem.itemType}
                       onChange={handleMenuItemChange}
-                      disabled={editingMenuItem !== null}
                       style={{ width: "100%", marginTop: "8px" }}
                     >
                       <option value="Pizza">Pizza</option>
@@ -1782,17 +1843,56 @@ export const Admin = observer(function Admin() {
                     </div>
                   )}
 
+                  {/* Image upload */}
+                  <div style={{ marginTop: "16px" }}>
+                    <label htmlFor="menu-item-image">
+                      Image (JPEG, PNG or WebP, max 5 MB)
+                    </label>
+
+                    <input
+                      ref={imageInputRef}
+                      id="menu-item-image"
+                      name="image"
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                      disabled={savingMenuItem}
+                      style={{ display: "block", width: "100%", marginTop: "8px" }}
+                    />
+
+                    {imagePreview && (
+                      <img
+                        src={imagePreview}
+                        alt="Menu item preview"
+                        style={{
+                          width: "100%",
+                          maxWidth: "220px",
+                          marginTop: "12px",
+                          borderRadius: "10px",
+                          objectFit: "cover",
+                        }}
+                      />
+                    )}
+                  </div>
+
                   {/* Add menu item action buttons */}
                   <OrderDialogActions>
                     <CancelOrderButton
                       type="button"
-                      onClick={() => setIsAddItemOpen(false)}
+                      onClick={handleCloseMenuItem}
                     >
                       Cancel
                     </CancelOrderButton>
 
-                    <UpdateStatusButton type="submit">
-                      {editingMenuItem ? "Save Changes" : "Add Item"}
+                    <UpdateStatusButton
+                      type="submit"
+                      disabled={savingMenuItem}
+                    >
+                      {savingMenuItem
+                        ? "Saving..."
+                        : editingMenuItem
+                          ? "Save Changes"
+                          : "Add Item"}
                     </UpdateStatusButton>
                   </OrderDialogActions>
                 </form>
@@ -1813,7 +1913,7 @@ export const Admin = observer(function Admin() {
                   <StatsIcon>
                     <CustomersIcon size={24} />
                   </StatsIcon>
-                  <p>Total Customers</p>
+                  <p>Total Users</p>
                   <h2>{registeredCustomerCount}</h2>
                 </StatsCard>
 

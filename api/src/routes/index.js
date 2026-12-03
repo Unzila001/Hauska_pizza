@@ -1,6 +1,7 @@
 import express from "express";
 import adminRouter from "./admin-router.js";
 import authRouter from "./auth-router.js";
+import menuRouter from "./menu-router.js";
 import orderRouter from "./order-router.js";
 
 const apiRouter = express.Router();
@@ -14,6 +15,7 @@ apiRouter.get("/health", (req, res) => {
 });
 
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/menu", menuRouter);
 apiRouter.use("/orders", orderRouter);
 apiRouter.use("/admin", adminRouter);
 

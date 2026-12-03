@@ -66,3 +66,30 @@ export async function createOrder() {
 
   return body;
 }
+
+export async function fetchMyOrders() {
+  const response = await fetch(`${API_URL}/orders`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const text = await response.text();
+  let body = null;
+
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      body?.message ??
+        body?.error ??
+        `Order request failed (${response.status}).`,
+    );
+  }
+
+  return Array.isArray(body?.orders) ? body.orders : [];
+}

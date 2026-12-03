@@ -13,4 +13,10 @@ export class OrderController {
 
     return res.status(201).json(order);
   };
+
+  listMine = async (req, res) => {
+    const orders = await this.#orderService.listForUser(res.locals.user);
+
+    return res.json({ orders });
+  };
 }

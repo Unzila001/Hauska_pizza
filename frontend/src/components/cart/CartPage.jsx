@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
-import { drinkItems, formatPrice, getMenuItem } from "@hauska/data/menu";
+import { formatPrice } from "@hauska/utils/price";
 import { createOrder } from "@hauska/utils/orders";
 import {
   BagIcon,
@@ -208,8 +208,12 @@ export const CartPage = observer(function CartPage() {
   const [checkoutStatus, setCheckoutStatus] = useState("idle");
   const [checkoutMessage, setCheckoutMessage] = useState("");
 
+  const drinkItems = state.menu.drinks;
   const lines = state.cart.items
-    .map((line) => ({ line, menuItem: getMenuItem(line.menuItemId) }))
+    .map((line) => ({
+      line,
+      menuItem: state.menu.getItem(line.menuItemId),
+    }))
     .filter((entry) => entry.menuItem);
   const itemCount = state.cart.itemCount;
   const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;

@@ -140,7 +140,7 @@ export class UserModel {
     );
 
     if (!result.affectedRows) {
-      throw new Error("The user could not be created.");
+      throw ApiError.internal("The user could not be created.");
     }
 
     return this.findById(result.insertId);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
@@ -9,9 +9,12 @@ import {
   LockIcon,
   LogoutIcon,
   OverviewIcon,
+  ClockIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
+import { fetchMyOrders } from "@hauska/utils/orders";
+import { formatPrice } from "@hauska/utils/price";
 
 // DM Sans only to customer dashboard
 const ProfileContainer = styled(Container)`
@@ -174,6 +177,121 @@ const EmptyState = styled.div`
   gap: 16px;
 `;
 
+const OrdersList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+`;
+
+const OrderCard = styled.article`
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+`;
+
+const OrderHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+`;
+
+const OrderMeta = styled.div`
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+`;
+
+const OrderFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+`;
+
+const OrderStatus = styled.span`
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--blush);
+  color: var(--accent);
+
+  &[data-status="preparing"] {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  &[data-status="completed"] {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  &[data-status="cancelled"] {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+`;
+
+const OrdersMessage = styled.p`
+  margin-top: 24px;
+  color: ${({ $error }) => ($error ? "#b42318" : "var(--muted)")};
+  font-size: 14px;
+`;
+
+const orderStatusLabels = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready for Pickup",
+  delivery: "Out for Delivery",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+function OrderCards({ orders }) {
+  return (
+    <OrdersList>
+      {orders.map((order) => (
+        <OrderCard key={order.id}>
+          <OrderHeader>
+            <strong>Order #{order.id}</strong>
+            <OrderStatus data-status={order.status}>
+              {orderStatusLabels[order.status] ?? order.status}
+            </OrderStatus>
+          </OrderHeader>
+
+          <OrderMeta>
+            <span>{new Date(order.createdAt).toLocaleString()}</span>
+            <span>
+              {order.itemCount} {order.itemCount === 1 ? "item" : "items"}
+            </span>
+            <span>
+              {order.orderType === "pickup" ? "Pickup" : "Delivery"}
+            </span>
+          </OrderMeta>
+
+          <OrderFooter>
+            <span>Total</span>
+            <strong>{formatPrice(Math.round(order.amount * 100))}</strong>
+          </OrderFooter>
+        </OrderCard>
+      ))}
+    </OrdersList>
+  );
+}
+
 export const Profile = observer(function Profile() {
   // Track which dashboard section is selected
   const [activeSection, setActiveSection] = useState("profile");
@@ -188,6 +306,9 @@ export const Profile = observer(function Profile() {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState(null);
   const [passwordError, setPasswordError] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState(null);
 
   function updateField(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -266,6 +387,48 @@ export const Profile = observer(function Profile() {
     }
   };
 
+  // Load the customer's orders when an order tab is opened
+  const ordersVisible =
+    activeSection === "orders" || activeSection === "history";
+
+  useEffect(() => {
+    if (!ordersVisible) return undefined;
+
+    let active = true;
+    setOrdersLoading(true);
+    setOrdersError(null);
+
+    fetchMyOrders()
+      .then((items) => {
+        if (active) setOrders(items);
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        setOrdersError(
+          error instanceof TypeError
+            ? "Unable to reach the server. Please try again."
+            : error instanceof Error
+              ? error.message
+              : "Unable to load orders.",
+        );
+      })
+      .finally(() => {
+        if (active) setOrdersLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [ordersVisible]);
+
+  const activeOrders = orders.filter(
+    (order) => !["completed", "cancelled"].includes(order.status),
+  );
+  const historyOrders = orders.filter((order) =>
+    ["completed", "cancelled"].includes(order.status),
+  );
+
   return (
     <ProfileContainer>
       <h1>My Hauska</h1>
@@ -294,6 +457,15 @@ export const Profile = observer(function Profile() {
           >
             <BagIcon size={20} />
             My Orders
+          </NavButton>
+
+          <NavButton
+            type="button"
+            $active={activeSection === "history"}
+            onClick={() => setActiveSection("history")}
+          >
+            <ClockIcon size={20} />
+            Order History
           </NavButton>
 
           <NavButton
@@ -467,24 +639,79 @@ export const Profile = observer(function Profile() {
             </>
           )}
 
-          {/* Display customer orders */}
+          {/* Display active customer orders */}
           {activeSection === "orders" && (
             <>
               <h2>My Orders</h2>
               <ContentSubtitle>
-                View and track your pizza orders.
+                View and track your active pizza orders.
               </ContentSubtitle>
 
-              {/* Display when the customer has no orders */}
-              <EmptyState>
-                <BagIcon size={48} />
+              {ordersLoading && (
+                <OrdersMessage>Loading orders...</OrdersMessage>
+              )}
 
-                <h3>No order yet</h3>
+              {ordersError && (
+                <OrdersMessage $error role="alert">
+                  {ordersError}
+                </OrdersMessage>
+              )}
 
-                <ContentSubtitle>
-                  You haven't placed any order yet.
-                </ContentSubtitle>
-              </EmptyState>
+              {!ordersLoading && !ordersError && activeOrders.length > 0 && (
+                <OrderCards orders={activeOrders} />
+              )}
+
+              {!ordersLoading && !ordersError && activeOrders.length === 0 && (
+                <EmptyState>
+                  <BagIcon size={48} />
+
+                  <h3>No active orders</h3>
+
+                  <ContentSubtitle>
+                    You don't have any orders in progress.
+                  </ContentSubtitle>
+                </EmptyState>
+              )}
+            </>
+          )}
+
+          {/* Display completed and cancelled orders */}
+          {activeSection === "history" && (
+            <>
+              <h2>Order History</h2>
+              <ContentSubtitle>
+                Review your completed and cancelled orders.
+              </ContentSubtitle>
+
+              {ordersLoading && (
+                <OrdersMessage>Loading orders...</OrdersMessage>
+              )}
+
+              {ordersError && (
+                <OrdersMessage $error role="alert">
+                  {ordersError}
+                </OrdersMessage>
+              )}
+
+              {!ordersLoading &&
+                !ordersError &&
+                historyOrders.length > 0 && (
+                  <OrderCards orders={historyOrders} />
+                )}
+
+              {!ordersLoading &&
+                !ordersError &&
+                historyOrders.length === 0 && (
+                  <EmptyState>
+                    <ClockIcon size={48} />
+
+                    <h3>No order history yet</h3>
+
+                    <ContentSubtitle>
+                      Completed and cancelled orders will appear here.
+                    </ContentSubtitle>
+                  </EmptyState>
+                )}
             </>
           )}
 

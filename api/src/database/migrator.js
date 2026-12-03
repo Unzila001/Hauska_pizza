@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { ApiError } from "../errors/api-error.js";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,15 +29,15 @@ function connectionConfig(includeDatabase = true) {
 
 function validateConfig() {
   if (!process.env.DB_HOST || !process.env.DB_USER) {
-    throw new Error("DB_HOST and DB_USER are required in api/.env.");
+    throw ApiError.unavailable("DB_HOST and DB_USER are required in api/.env.");
   }
 
   if (!databaseName) {
-    throw new Error("DB_NAME is required in api/.env.");
+    throw ApiError.unavailable("DB_NAME is required in api/.env.");
   }
 
   if (!/^[A-Za-z0-9_]+$/.test(databaseName)) {
-    throw new Error(
+    throw ApiError.unavailable(
       "DB_NAME may only contain letters, numbers and underscores.",
     );
   }
@@ -74,7 +75,7 @@ function revisionFromFile(file) {
   const match = /^(\d+)[-_]/.exec(file);
 
   if (!match) {
-    throw new Error(
+    throw ApiError.internal(
       `Migration "${file}" must start with a sequential number, for example 001-...sql.`,
     );
   }
@@ -94,7 +95,7 @@ async function migrationFiles() {
 
   for (let index = 1; index < files.length; index += 1) {
     if (files[index - 1].revision === files[index].revision) {
-      throw new Error(
+      throw ApiError.internal(
         `Duplicate migration revision ${files[index].revision}: ${files[index - 1].name} and ${files[index].name}`,
       );
     }
@@ -164,7 +165,7 @@ async function applyMigrations(connection, currentRevision) {
 
   for (const migration of pending) {
     if (migration.revision !== revision + 1) {
-      throw new Error(
+      throw ApiError.internal(
         `Missing migration ${revision + 1} before ${migration.name}.`,
       );
     }
@@ -175,7 +176,7 @@ async function applyMigrations(connection, currentRevision) {
     );
 
     if (!sql.trim()) {
-      throw new Error(`Migration ${migration.name} is empty.`);
+      throw ApiError.internal(`Migration ${migration.name} is empty.`);
     }
 
     await connection.query(sql);
