@@ -13,6 +13,13 @@ same profile dashboard.
 - **Frontend:** React, Vite, MobX, styled-components, React Router
 - **Backend:** Node.js, Express, MariaDB, JWT, Zod
 
+## Project structure
+
+```text
+api/        Express API, MariaDB migrations and menu seed data
+frontend/   React single-page application
+```
+
 ## Requirements
 
 - Node.js and npm
@@ -97,6 +104,7 @@ Frontend: `http://localhost:5173`
 - Order details, order status updates, customer list, and sales overview
 - Menu CRUD with image uploads and custom categories
 - Restaurant settings shared through MobX
+- Automated frontend and API tests
 
 ## Auth
 
@@ -171,6 +179,14 @@ migrations must use sequential numbers, for example `005-add-example.sql`.
 
 The API uses Node's built-in test runner. The frontend uses Vitest with jsdom
 and Testing Library.
+
+Automated tests cover:
+
+- Menu category helpers and price formatting
+- Login and registration validation
+- The `CategoryButton` React component
+- API error helpers and admin access checks
+- Order and menu validation schemas, including rejected statuses
 
 ```shell
 # API
