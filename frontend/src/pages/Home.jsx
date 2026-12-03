@@ -1,11 +1,9 @@
 import styled from "styled-components";
 import { Hero } from "@hauska/Hero";
 import { MenuSection } from "@hauska/MenuSection";
-import { PromoBanner } from "@hauska/PromoBanner";
 import { Location } from "@hauska/Location";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { About } from "@hauska/About";
 
 const Main = styled.main`
   display: flex;
@@ -36,8 +34,6 @@ export function Home() {
     <Main aria-busy="true">
       <Hero />
       <MenuSection />
-      <About />
-      <PromoBanner />
       <Location />
     </Main>
   );

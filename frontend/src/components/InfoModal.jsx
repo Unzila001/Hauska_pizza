@@ -73,13 +73,11 @@ export function InfoModal({ title, children, onClose }) {
       <Heading>
         <h2>{title}</h2>
         <CloseButton onClick={onClose} aria-label="Close popup">
-          ✕
+          Close
         </CloseButton>
       </Heading>
 
       <Content>{children}</Content>
-
-      <CloseButton onClick={onClose}>Close</CloseButton>
     </Modal>
   );
 }

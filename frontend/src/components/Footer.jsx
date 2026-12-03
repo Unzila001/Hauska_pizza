@@ -273,7 +273,6 @@ export const Footer = observer(function Footer() {
         <Column>
           <ColumnTitle>Explore</ColumnTitle>
           <FooterLink to="/menu">Our menu</FooterLink>
-          <FooterLink to="/#about">About Hauska</FooterLink>
         </Column>
 
         <Column>
@@ -386,19 +385,6 @@ export const Footer = observer(function Footer() {
           title="Allergens & Dietary Information"
           onClose={() => setActiveModal(null)}
         >
-          <p>Your wellbeing matters to us at Hauska Pizza.</p>
-
-          <h3>Common Allergens</h3>
-          <p>🌾 Wheat and gluten</p>
-          <p>🥛 Milk and dairy</p>
-          <p>🥚 Eggs</p>
-          <p>🥜 Nuts</p>
-
-          <h3>Dietary Preferences</h3>
-          <p>🌱 Vegetarian</p>
-          <p>🍃 Vegan</p>
-
-          <h3>Important Information</h3>
           <p>
             Please inform our staff about any food allergies or dietary
             requirements before ordering. Cross-contamination may be possible.
