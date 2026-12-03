@@ -1,9 +1,13 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
+import styled from "styled-components";
+import { BackLink } from "@hauska/BackLink";
 import { Container } from "@hauska/Skeleton";
 import { state } from "@hauska/state";
 import { formatPrice } from "@hauska/utils/price";
-import { createOrder } from "@hauska/utils/orders";
+import { getCheckoutWarning } from "@hauska/utils/orders";
+import { CheckoutSteps } from "./CheckoutSteps";
 import {
   BagIcon,
   ClockIcon,
@@ -17,7 +21,6 @@ import {
 import {
   AddDrink,
   Allergies,
-  BackLink,
   CheckoutButton,
   CheckoutNote,
   CountPill,
@@ -72,11 +75,6 @@ import {
   SectionHeadingRow,
   SectionTitle,
   Secure,
-  Step,
-  StepDot,
-  StepLabel,
-  StepLine,
-  Steps,
   Subtitle,
   Summary,
   SummaryRow,
@@ -90,6 +88,10 @@ import {
   Vat,
 } from "./cartStyles";
 
+const MenuBackLink = styled(BackLink)`
+  margin-bottom: 22px;
+`;
+
 function ItemOptionsText(line) {
   const size = line.size === 1 ? "Regular" : `Size ${line.size}`;
   const extras = line.toppingIds?.length
@@ -97,24 +99,6 @@ function ItemOptionsText(line) {
     : "No changes";
 
   return `${size} · Classic dough · ${extras}`;
-}
-
-function CartSteps() {
-  const steps = ["Cart", "Checkout", "Enjoy"];
-
-  return (
-    <Steps aria-label="Checkout progress">
-      {steps.map((step, index) => (
-        <span key={step} style={{ display: "contents" }}>
-          <Step>
-            <StepDot $active={index === 0}>{index + 1}</StepDot>
-            <StepLabel $active={index === 0}>{step}</StepLabel>
-          </Step>
-          {index < steps.length - 1 && <StepLine aria-hidden="true" />}
-        </span>
-      ))}
-    </Steps>
-  );
 }
 
 function CartLine({ line, menuItem, canOrder }) {
@@ -200,6 +184,7 @@ function DrinkVisual({ drink }) {
 }
 
 export const CartPage = observer(function CartPage() {
+  const navigate = useNavigate();
   // Access shared restaurant settings
   const settings = state.restaurantSettings;
   // Check whether customers can add items
@@ -207,9 +192,6 @@ export const CartPage = observer(function CartPage() {
     settings.isRestaurantOpen &&
     settings.acceptOnlineOrders &&
     (settings.pickupAvailable || settings.deliveryAvailable);
-
-  const [checkoutStatus, setCheckoutStatus] = useState("idle");
-  const [checkoutMessage, setCheckoutMessage] = useState("");
 
   const drinkItems = state.menu.drinks;
   const lines = state.cart.items
@@ -221,23 +203,7 @@ export const CartPage = observer(function CartPage() {
   const itemCount = state.cart.itemCount;
   const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
   const isDelivery = state.cart.orderType === "delivery";
-  // Check if the delivery orders meets the minimum amount
-  const meetsMinimumOrder =
-    !isDelivery || state.cart.subtotal >= settings.minimumOrder;
-
-  // Calculate how much more the customers need to add
-  const remainingAmount = Math.max(
-    0,
-    settings.minimumOrder - state.cart.subtotal,
-  );
-
-  // Check whether the selected order type is available
-  const isOrderTypeAvailable = isDelivery
-    ? settings.deliveryAvailable
-    : settings.pickupAvailable;
-
-  // Check whether the customer can proceed to checkout
-  const canCheckout = canOrder && isOrderTypeAvailable && meetsMinimumOrder;
+  const orderWarning = getCheckoutWarning();
 
   // Automatically select an available order type
   useEffect(() => {
@@ -252,78 +218,18 @@ export const CartPage = observer(function CartPage() {
     }
   }, [isDelivery, settings.deliveryAvailable, settings.pickupAvailable]);
 
-  // Explain why checkout is unavailable
-  const orderWarning = !settings.isRestaurantOpen
-    ? "The restaurant is currently closed."
-    : !settings.acceptOnlineOrders
-      ? "Online orders are temporarily paused."
-      : !isOrderTypeAvailable
-        ? "The selected order method is currently unavailable."
-        : "";
-
-  async function handleCheckout() {
-    // Prevent checkout when ordering is unavailable
-    if (checkoutStatus === "loading" || !canCheckout) return;
-
-    setCheckoutStatus("loading");
-    setCheckoutMessage("");
-
-    try {
-      const order = await createOrder();
-      state.cart.clear();
-      setCheckoutStatus("success");
-      setCheckoutMessage(
-        order?.message ??
-          (order?.orderId
-            ? `Order #${order.orderId} has been placed`
-            : "Your order has been placed"),
-      );
-    } catch (submitError) {
-      setCheckoutStatus("error");
-      setCheckoutMessage(
-        submitError instanceof TypeError
-          ? "Unable to reach the server. Please try again."
-          : submitError.message || "Unable to place order.",
-      );
-    }
-  }
-
   const pageHeader = (
     <PageHeader>
       <div>
-        <BackLink to="/menu">
-          <span aria-hidden="true">&larr;</span>
-          Back to the menu
-        </BackLink>
-        <Title>
-          {checkoutStatus === "success"
-            ? "Your order is in"
-            : "A little cart of happiness"}
-        </Title>
+        <MenuBackLink to="/menu">Back to the menu</MenuBackLink>
+        <Title>A little cart of happiness</Title>
         <Subtitle>
-          {checkoutStatus === "success"
-            ? "Thanks for choosing Hauska. We'll get the oven going"
-            : "Good choices. Great pizza. Let's make this pizza night happen"}
+          Good choices. Great pizza. Let&apos;s make this pizza night happen
         </Subtitle>
       </div>
-      {checkoutStatus !== "success" && <CartSteps />}
+      <CheckoutSteps current="Cart" />
     </PageHeader>
   );
-
-  if (checkoutStatus === "success") {
-    return (
-      <Main>
-        <Container>
-          {pageHeader}
-          <EmptyCard role="status">
-            <EmptyTitle>Order placed</EmptyTitle>
-            <EmptyText>{checkoutMessage}</EmptyText>
-            <EmptyLink to="/menu">Back to the menu</EmptyLink>
-          </EmptyCard>
-        </Container>
-      </Main>
-    );
-  }
 
   if (lines.length === 0) {
     return (
@@ -521,20 +427,11 @@ export const CartPage = observer(function CartPage() {
 
             <CheckoutButton
               type="button"
-              onClick={handleCheckout}
-              disabled={checkoutStatus === "loading" || !canCheckout}
+              onClick={() => navigate("/checkout")}
+              disabled={Boolean(orderWarning)}
             >
-              {checkoutStatus === "loading" ? (
-                "Sending order..."
-              ) : (
-                <>
-                  Continue to checkout <span aria-hidden="true">&rarr;</span>
-                </>
-              )}
+              Continue to checkout <span aria-hidden="true">&rarr;</span>
             </CheckoutButton>
-            {checkoutStatus === "error" && (
-              <CheckoutNote role="alert">{checkoutMessage}</CheckoutNote>
-            )}
 
             <Secure>
               <LockIcon />

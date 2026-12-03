@@ -53,7 +53,9 @@ export const Steps = styled.div`
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding-top: 8px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
   color: var(--muted);
   font-size: 12px;
 `;

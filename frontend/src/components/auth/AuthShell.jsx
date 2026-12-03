@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { BackLink } from "@hauska/BackLink";
 
 const Page = styled.div`
   display: flex;
@@ -60,26 +61,6 @@ const Title = styled.h1`
   }
 `;
 
-const BackLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
-  transition: color 160ms ease;
-
-  &:hover {
-    color: var(--ink);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    border-radius: 2px;
-  }
-`;
-
 const Footer = styled.footer`
   padding: 0 20px 28px;
 `;
@@ -93,6 +74,9 @@ const Copyright = styled.p`
 `;
 
 export function AuthShell({ title, children }) {
+  const { state } = useLocation();
+  const fromCheckout = state?.returnTo === "/checkout";
+
   return (
     <Page>
       <Main>
@@ -103,9 +87,8 @@ export function AuthShell({ title, children }) {
           </Inner>
         </Card>
 
-        <BackLink to="/">
-          <span aria-hidden="true">&larr;</span>
-          Back to home
+        <BackLink to={fromCheckout ? "/checkout" : "/"}>
+          {fromCheckout ? "Back to checkout" : "Back to home"}
         </BackLink>
       </Main>
 

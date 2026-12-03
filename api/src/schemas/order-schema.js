@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { registerSchema } from "./auth-schema.js";
 
 const optionalText = (max) =>
   z.string().trim().max(max).optional().nullable();
@@ -26,6 +27,20 @@ const customerSchema = z
   .optional()
   .nullable();
 
+const contactDetailsSchema = registerSchema.pick({
+  firstName: true,
+  lastName: true,
+  email: true,
+  phoneNumber: true,
+});
+
+export const orderCustomerSchemas = {
+  pickup: contactDetailsSchema,
+  delivery: contactDetailsSchema.extend(
+    registerSchema.pick({ address: true, city: true, postalCode: true }).shape,
+  ),
+};
+
 const orderItemSchema = z.object({
   menuItemId: z.number().int().positive(),
   quantity: z.number().int().min(1).max(99),
@@ -35,6 +50,8 @@ const orderItemSchema = z.object({
 
 export const createOrderSchema = z.object({
   customer: customerSchema,
+  requestId: z.string().regex(/^[0-9a-f]{32}$/).optional(),
+  requireAccount: z.boolean().default(false),
   items: z.array(orderItemSchema).min(1).max(100),
   comment: z.string().trim().max(500).optional().default(""),
   orderType: z.enum(["delivery", "pickup"]),

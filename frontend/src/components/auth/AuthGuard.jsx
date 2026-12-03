@@ -1,11 +1,15 @@
 import { observer } from "mobx-react-lite";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { state } from "@hauska/state";
 
 // If user doesn't have an account
 export const GuestOnly = observer(function GuestOnly() {
+  const { state: navigationState } = useLocation();
+
   if (state.auth.isAuthenticated) {
-    return <Navigate to="/profile" replace />;
+    const destination =
+      navigationState?.returnTo === "/checkout" ? "/checkout" : "/profile";
+    return <Navigate to={destination} replace />;
   }
 
   return <Outlet />;

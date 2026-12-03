@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AuthShell } from "./AuthShell";
 import { AuthField } from "./AuthField";
 import {
@@ -45,6 +46,7 @@ const fieldIds = {
 };
 
 export function Register() {
+  const { state: navigationState } = useLocation();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
@@ -240,7 +242,10 @@ export function Register() {
         </SubmitButton>
 
         <AltAction>
-          Already have an account? <AltLink to="/login">Log in</AltLink>
+          Already have an account?{" "}
+          <AltLink to="/login" state={navigationState}>
+            Log in
+          </AltLink>
         </AltAction>
       </Form>
     </AuthShell>
