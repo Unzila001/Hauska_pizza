@@ -191,15 +191,12 @@ CORS_ORIGIN=http://localhost:5173
 
 API: `http://localhost:3000/api/v1`
 
-Migrations run on startup. They create the database, the `revision` table, and
-the application tables. Run them manually with `npm run migrate`. The database
-user needs `CREATE` privileges the first time.
+Migrations run on startup. They create the database, the `revision` table, the
+application tables, and seed the initial menu products. Run them manually with
+`npm run migrate`. The database user needs `CREATE` privileges the first time.
 
-Seed the initial menu from `api/data/menu.json`:
-
-```shell
-npm run seed:menu
-```
+The separate `npm run seed:menu` command is only needed to re-apply
+`api/data/menu.json` manually.
 
 ### 2. Frontend
 
