@@ -608,6 +608,46 @@ export const FeeNote = styled.p`
   line-height: 1.4;
 `;
 
+export const MinimumOrderNotice = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid
+    ${({ $met }) =>
+      $met ? "rgba(6, 118, 71, 0.22)" : "rgba(181, 31, 68, 0.24)"};
+  border-radius: 12px;
+  background: ${({ $met }) => ($met ? "#f2fbf5" : "#fff6f7")};
+`;
+
+export const MinimumOrderIcon = styled.span`
+  display: inline-flex;
+  flex: none;
+  padding-top: 1px;
+  color: ${({ $met }) => ($met ? "#067647" : "#b51f44")};
+`;
+
+export const MinimumOrderCopy = styled.div`
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+
+  strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+`;
+
 export const TotalRow = styled.div`
   display: flex;
   align-items: baseline;

@@ -5,18 +5,15 @@ import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { BackToTopButton } from "@hauska/BackToTopButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 import { formatPrice } from "@hauska/utils/price";
+import {
+  ALL_CATEGORY,
+  DRINKS_CATEGORY,
+  getMenuCategories,
+} from "@hauska/utils/menu";
 
 import { observer } from "mobx-react-lite";
 import { state } from "@hauska/state";
 import { useLocation } from "react-router-dom";
-
-const menuCategories = [
-  { label: "All items", value: "All pizzas" },
-  { label: "Best sellers", value: "BestSellers" },
-  { label: "Vegetarian", value: "Vegetarian" },
-  { label: "Something different", value: "Something different" },
-  { label: "Drinks", value: "Drinks" },
-];
 
 const Main = styled.main`
   padding: 40px 24px;
@@ -246,8 +243,10 @@ function PizzaCards({ items }) {
     <PizzaGrid>
       {items.map((pizza) => {
         return (
-          <PizzaCard key={pizza.name}>
-            <Tag>{pizza.tag}</Tag>
+          <PizzaCard key={pizza.id}>
+            {pizza.tag && pizza.tag !== pizza.category && (
+              <Tag>{pizza.tag}</Tag>
+            )}
             {pizza.image ? (
               <img src={pizza.image} alt={pizza.name} />
             ) : (
@@ -294,6 +293,7 @@ export const Menu = observer(function Menu() {
   const settings = state.restaurantSettings;
   const pizzas = state.menu.pizzas;
   const drinkItems = state.menu.drinks;
+  const menuCategories = getMenuCategories(pizzas);
 
   // Determine which availability warning to display
   const orderWarning = !settings.isRestaurantOpen
@@ -309,23 +309,29 @@ export const Menu = observer(function Menu() {
   const [searchTerm, setSearchTerm] = useState("");
 
   // Use the received category or show all items by default
-  const [activeCategory, setActiveCategory] = useState(
-    location.state?.category === "Drinks" ? "Drinks" : "All pizzas",
-  );
+  const requestedCategory = location.state?.category;
+  const initialCategory =
+    requestedCategory &&
+    (requestedCategory === DRINKS_CATEGORY ||
+      pizzas.some((pizza) => pizza.category === requestedCategory))
+      ? requestedCategory
+      : ALL_CATEGORY;
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+
   const searchQuery = searchTerm.trim().toLowerCase();
   const isSearching = Boolean(searchQuery);
   const matchesSearch = (item) =>
     `${item.name} ${item.description}`.toLowerCase().includes(searchQuery);
 
-  const isFiltering = isSearching || activeCategory !== "All pizzas";
+  const isFiltering = isSearching || activeCategory !== ALL_CATEGORY;
   const filteredPizzas = pizzas.filter((pizza) => {
     const matchesCategory =
-      activeCategory === "All pizzas" || pizza.category === activeCategory;
+      activeCategory === ALL_CATEGORY || pizza.category === activeCategory;
 
     return matchesSearch(pizza) && matchesCategory;
   });
   const filteredDrinks = drinkItems.filter(matchesSearch);
-  const showDrinkResults = activeCategory === "All pizzas" && isSearching;
+  const showDrinkResults = activeCategory === ALL_CATEGORY && isSearching;
 
   const crowdFavourites = filteredPizzas.slice(0, 4);
   const houseSpecials = filteredPizzas.slice(4);
@@ -380,7 +386,7 @@ export const Menu = observer(function Menu() {
           <p>Slow dough. Great toppings. Something for everyone</p>
         </Heading>
 
-        {activeCategory === "Drinks" ? (
+        {activeCategory === DRINKS_CATEGORY ? (
           <MenuSection>
             <SectionHeading>
               <span>01</span>

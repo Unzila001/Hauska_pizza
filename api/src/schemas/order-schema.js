@@ -5,7 +5,6 @@ const optionalText = (max) =>
 
 export const orderStatuses = [
   "pending",
-  "confirmed",
   "preparing",
   "ready",
   "delivery",

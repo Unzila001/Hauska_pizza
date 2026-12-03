@@ -13,6 +13,12 @@ import { state } from "@hauska/state";
 import { ChevronIcon } from "@hauska/icons";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { CategoryButton } from "@hauska/CategoryButton";
+import {
+  ALL_CATEGORY,
+  DRINKS_CATEGORY,
+  getCategoryLabel,
+  getPizzaCategories,
+} from "@hauska/utils/menu";
 
 const Section = styled.section`
   display: flex;
@@ -403,15 +409,6 @@ const ProgressValue = styled.span`
   }
 `;
 
-// Categories displayed above the pizza menu
-const categories = [
-  "All pizzas",
-  "BestSellers",
-  "Vegetarian",
-  "Something different",
-  "Drinks",
-];
-
 function PizzaCard({ pizza }) {
   return (
     <Card>
@@ -427,7 +424,9 @@ function PizzaCard({ pizza }) {
           </MissingImage>
         )}
 
-        <MediaTag>{pizza.tag}</MediaTag>
+        {pizza.tag && pizza.tag !== pizza.category && (
+          <MediaTag>{pizza.tag}</MediaTag>
+        )}
       </Media>
       <CardBody>
         <h3>{pizza.name}</h3>
@@ -466,8 +465,7 @@ function MenuGroup({
   const filteredPizzas = pizzas
     .filter((pizza) => {
       const matchesCategory =
-        activeCategory === "All pizzas" ||
-        pizza.category === activeCategory;
+        activeCategory === "All pizzas" || pizza.category === activeCategory;
       const matchesSearch =
         !query ||
         `${pizza.name} ${pizza.description}`.toLowerCase().includes(query);
@@ -699,8 +697,15 @@ function MenuGroup({
 export const MenuSection = observer(function MenuSection() {
   const { pizzas, status, error } = state.menu;
 
+  // Build the category filters from the current menu data
+  const categories = [
+    ALL_CATEGORY,
+    ...getPizzaCategories(pizzas),
+    DRINKS_CATEGORY,
+  ];
+
   // Remember which pizza category is selected
-  const [activeCategory, setActiveCategory] = useState("All pizzas");
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Allow navigate to another page
@@ -724,21 +729,20 @@ export const MenuSection = observer(function MenuSection() {
           </Search>
         </TopRow>
 
-        {/* Display the five menu category buttons */}
+        {/* Display a button for each menu category */}
         <Filters>
           {categories.map((category) => (
             <CategoryButton
               key={category}
               active={activeCategory === category}
               onClick={() => {
-                // Open the full menu page
-                // Open the full menu page
-                if (category === "All pizzas") {
+                if (category === ALL_CATEGORY) {
+                  // Open the full menu page
                   navigate("/menu");
-                } else if (category === "Drinks") {
+                } else if (category === DRINKS_CATEGORY) {
                   // Open the menu with the Drinks category selected
                   navigate("/menu", {
-                    state: { category: "Drinks" },
+                    state: { category: DRINKS_CATEGORY },
                   });
                 } else {
                   // Filter pizzas on the homepage
@@ -747,11 +751,9 @@ export const MenuSection = observer(function MenuSection() {
               }}
             >
               {/* Match category labels with the Menu page */}
-              {category === "All pizzas"
+              {category === ALL_CATEGORY
                 ? "All items"
-                : category === "BestSellers"
-                  ? "Best sellers"
-                  : category}
+                : getCategoryLabel(category)}
             </CategoryButton>
           ))}
         </Filters>

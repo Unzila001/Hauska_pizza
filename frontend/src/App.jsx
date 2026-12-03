@@ -2,10 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@hauska/Layout";
 import { Login } from "@hauska/auth/Login";
 import { Register } from "@hauska/auth/Register";
-import { GuestOnly, RequireAdmin, RequireAuth } from "@hauska/auth/AuthGuard";
+import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
 import { Profile } from "./pages/Profile";
-import { Admin } from "./pages/Admin";
 import { Menu } from "./pages/Menu";
 import { CartPage } from "@hauska/cart/CartPage";
 
@@ -27,17 +26,6 @@ function App() {
           </Route>
         </Route>
 
-        <Route element={<RequireAdmin />}>
-          <Route element={<Layout />}>
-            <Route path="admin" element={<Admin />} />
-
-            {/* Temporary admin preview for local development */}
-            {import.meta.env.DEV && (
-              <Route path="admin-preview" element={<Admin />} />
-            )}
-          </Route>
-        </Route>
-
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />
@@ -48,6 +36,9 @@ function App() {
             <Route path="profile-preview" element={<Profile />} />
           )}
         </Route>
+
+        {/* The admin dashboard now lives inside the profile page */}
+        <Route path="admin" element={<Navigate to="/profile" replace />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

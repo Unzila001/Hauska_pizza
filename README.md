@@ -235,6 +235,7 @@ VITE_SITE_URL=http://localhost:5173
 - `POST /api/v1/orders`
 - `GET /api/v1/admin/customers`
 - `GET /api/v1/admin/orders`
+- `GET /api/v1/admin/orders/:id` — order details with items
 - `PATCH /api/v1/admin/orders/:id/status`
 - `GET /api/v1/admin/menu`
 - `POST /api/v1/admin/menu`
@@ -249,6 +250,10 @@ GIF and video uploads are rejected.
 ## User roles
 
 `userType` controls access: `1` = customer, `2` = admin.
+
+Admin accounts see an **Admin Dashboard** group in the profile sidebar. The
+admin sections render in the same dashboard as the customer sections; there is
+no separate admin page.
 
 ```sql
 -- Make a user admin

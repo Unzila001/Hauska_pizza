@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
-import { Link } from "react-router-dom";
 import { Container } from "@hauska/Skeleton";
 import {
   UserIcon,
@@ -10,11 +9,16 @@ import {
   LogoutIcon,
   OverviewIcon,
   ClockIcon,
+  PizzaIcon,
+  CustomersIcon,
+  SalesIcon,
+  SettingsIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
 import { fetchMyOrders } from "@hauska/utils/orders";
 import { formatPrice } from "@hauska/utils/price";
+import { AdminDashboard } from "./AdminDashboard";
 
 // DM Sans only to customer dashboard
 const ProfileContainer = styled(Container)`
@@ -87,6 +91,26 @@ const NavButton = styled.button`
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
+`;
+
+const SidebarDivider = styled.hr`
+  width: 100%;
+  margin: 14px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+`;
+
+const SidebarHeading = styled.h2`
+  && {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  margin: 0 0 4px;
+  padding: 0 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 `;
 
 // Styles the content section subtitle
@@ -177,6 +201,39 @@ const EmptyState = styled.div`
   gap: 16px;
 `;
 
+const OrdersHeaderRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h2 {
+    margin: 0;
+  }
+`;
+
+const HistoryButton = styled.button`
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+`;
+
 const OrdersList = styled.div`
   display: flex;
   flex-direction: column;
@@ -252,13 +309,14 @@ const OrdersMessage = styled.p`
 
 const orderStatusLabels = {
   pending: "Pending",
-  confirmed: "Confirmed",
   preparing: "Preparing",
   ready: "Ready for Pickup",
   delivery: "Out for Delivery",
   completed: "Completed",
   cancelled: "Cancelled",
 };
+
+const COMPLETED_VISIBLE_MS = 60 * 60 * 1000;
 
 function OrderCards({ orders }) {
   return (
@@ -277,9 +335,7 @@ function OrderCards({ orders }) {
             <span>
               {order.itemCount} {order.itemCount === 1 ? "item" : "items"}
             </span>
-            <span>
-              {order.orderType === "pickup" ? "Pickup" : "Delivery"}
-            </span>
+            <span>{order.orderType === "pickup" ? "Pickup" : "Delivery"}</span>
           </OrderMeta>
 
           <OrderFooter>
@@ -309,6 +365,8 @@ export const Profile = observer(function Profile() {
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState(null);
+  const [ordersView, setOrdersView] = useState("current");
+  const [now, setNow] = useState(() => Date.now());
 
   function updateField(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -387,9 +445,8 @@ export const Profile = observer(function Profile() {
     }
   };
 
-  // Load the customer's orders when an order tab is opened
-  const ordersVisible =
-    activeSection === "orders" || activeSection === "history";
+  // Load the customer's orders when the orders section is opened
+  const ordersVisible = activeSection === "orders";
 
   useEffect(() => {
     if (!ordersVisible) return undefined;
@@ -397,6 +454,7 @@ export const Profile = observer(function Profile() {
     let active = true;
     setOrdersLoading(true);
     setOrdersError(null);
+    setNow(Date.now());
 
     fetchMyOrders()
       .then((items) => {
@@ -422,23 +480,42 @@ export const Profile = observer(function Profile() {
     };
   }, [ordersVisible]);
 
-  const activeOrders = orders.filter(
-    (order) => !["completed", "cancelled"].includes(order.status),
-  );
-  const historyOrders = orders.filter((order) =>
-    ["completed", "cancelled"].includes(order.status),
+  // Keep the one-hour completed-order window up to date
+  useEffect(() => {
+    if (!ordersVisible) return undefined;
+
+    const interval = window.setInterval(() => setNow(Date.now()), 60_000);
+
+    return () => window.clearInterval(interval);
+  }, [ordersVisible]);
+
+  const isRecentCompletion = (order) => {
+    if (order.status !== "completed") return false;
+
+    const completedAt = new Date(order.updatedAt ?? order.createdAt).getTime();
+
+    return now - completedAt < COMPLETED_VISIBLE_MS;
+  };
+
+  const activeOrders = orders.filter((order) => {
+    if (order.status === "cancelled") return false;
+    if (order.status === "completed") return isRecentCompletion(order);
+
+    return true;
+  });
+
+  const historyOrders = orders.filter(
+    (order) =>
+      order.status === "cancelled" ||
+      (order.status === "completed" && !isRecentCompletion(order)),
   );
 
   return (
     <ProfileContainer>
-      <h1>My Hauska</h1>
-      <ContentSubtitle>
-        Manage your profile, orders and favourites.
-      </ContentSubtitle>
       <DashboardLayout>
         {/* Left sidebar */}
         <Sidebar>
-          <h2>Dashboard</h2>
+          <SidebarHeading>Dashboard</SidebarHeading>
 
           {/* Customer dashboard navigation */}
           <NavButton
@@ -453,19 +530,13 @@ export const Profile = observer(function Profile() {
           <NavButton
             type="button"
             $active={activeSection === "orders"}
-            onClick={() => setActiveSection("orders")}
+            onClick={() => {
+              setOrdersView("current");
+              setActiveSection("orders");
+            }}
           >
             <BagIcon size={20} />
             My Orders
-          </NavButton>
-
-          <NavButton
-            type="button"
-            $active={activeSection === "history"}
-            onClick={() => setActiveSection("history")}
-          >
-            <ClockIcon size={20} />
-            Order History
           </NavButton>
 
           <NavButton
@@ -486,13 +557,69 @@ export const Profile = observer(function Profile() {
             Change Password
           </NavButton>
 
-          {/* Admin-only dashboard link */}
+          {/* Admin-only dashboard navigation */}
           {state.auth.isAdmin && (
-            <NavButton as={Link} to="/admin">
-              <OverviewIcon size={20} />
-              Admin Dashboard
-            </NavButton>
+            <>
+              <SidebarDivider />
+              <SidebarHeading>Admin Dashboard</SidebarHeading>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-overview"}
+                onClick={() => setActiveSection("admin-overview")}
+              >
+                <OverviewIcon size={20} />
+                Overview
+              </NavButton>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-orders"}
+                onClick={() => setActiveSection("admin-orders")}
+              >
+                <BagIcon size={20} />
+                Manage Orders
+              </NavButton>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-menu"}
+                onClick={() => setActiveSection("admin-menu")}
+              >
+                <PizzaIcon size={20} />
+                Manage Menu
+              </NavButton>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-customers"}
+                onClick={() => setActiveSection("admin-customers")}
+              >
+                <CustomersIcon size={20} />
+                Manage Customers
+              </NavButton>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-sales"}
+                onClick={() => setActiveSection("admin-sales")}
+              >
+                <SalesIcon size={20} />
+                Sales Reports
+              </NavButton>
+
+              <NavButton
+                type="button"
+                $active={activeSection === "admin-settings"}
+                onClick={() => setActiveSection("admin-settings")}
+              >
+                <SettingsIcon size={20} />
+                Settings
+              </NavButton>
+            </>
           )}
+
+          <SidebarDivider />
 
           <NavButton type="button" onClick={() => state.auth.logout()}>
             <LogoutIcon size={20} />
@@ -502,6 +629,14 @@ export const Profile = observer(function Profile() {
 
         {/* Right content area */}
         <div>
+          {/* Admin sections are rendered inside the profile dashboard */}
+          {state.auth.isAdmin && activeSection.startsWith("admin-") && (
+            <AdminDashboard
+              activeSection={activeSection}
+              onNavigate={setActiveSection}
+            />
+          )}
+
           {/* Display personal Information */}
           {activeSection === "profile" && (
             <>
@@ -639,48 +774,30 @@ export const Profile = observer(function Profile() {
             </>
           )}
 
-          {/* Display active customer orders */}
+          {/* Display current orders and order history */}
           {activeSection === "orders" && (
             <>
-              <h2>My Orders</h2>
+              <OrdersHeaderRow>
+                <h2>
+                  {ordersView === "history" ? "Order History" : "My Orders"}
+                </h2>
+
+                <HistoryButton
+                  type="button"
+                  onClick={() =>
+                    setOrdersView((view) =>
+                      view === "history" ? "current" : "history",
+                    )
+                  }
+                >
+                  {ordersView === "history" ? "Back to orders" : "History"}
+                </HistoryButton>
+              </OrdersHeaderRow>
+
               <ContentSubtitle>
-                View and track your active pizza orders.
-              </ContentSubtitle>
-
-              {ordersLoading && (
-                <OrdersMessage>Loading orders...</OrdersMessage>
-              )}
-
-              {ordersError && (
-                <OrdersMessage $error role="alert">
-                  {ordersError}
-                </OrdersMessage>
-              )}
-
-              {!ordersLoading && !ordersError && activeOrders.length > 0 && (
-                <OrderCards orders={activeOrders} />
-              )}
-
-              {!ordersLoading && !ordersError && activeOrders.length === 0 && (
-                <EmptyState>
-                  <BagIcon size={48} />
-
-                  <h3>No active orders</h3>
-
-                  <ContentSubtitle>
-                    You don't have any orders in progress.
-                  </ContentSubtitle>
-                </EmptyState>
-              )}
-            </>
-          )}
-
-          {/* Display completed and cancelled orders */}
-          {activeSection === "history" && (
-            <>
-              <h2>Order History</h2>
-              <ContentSubtitle>
-                Review your completed and cancelled orders.
+                {ordersView === "history"
+                  ? "Cancelled orders and completed orders older than one hour."
+                  : "Track current orders. Completed orders stay here for one hour."}
               </ContentSubtitle>
 
               {ordersLoading && (
@@ -695,12 +812,34 @@ export const Profile = observer(function Profile() {
 
               {!ordersLoading &&
                 !ordersError &&
+                ordersView === "current" &&
+                activeOrders.length > 0 && <OrderCards orders={activeOrders} />}
+
+              {!ordersLoading &&
+                !ordersError &&
+                ordersView === "current" &&
+                activeOrders.length === 0 && (
+                  <EmptyState>
+                    <BagIcon size={48} />
+
+                    <h3>No active orders</h3>
+
+                    <ContentSubtitle>
+                      You don't have any orders in progress.
+                    </ContentSubtitle>
+                  </EmptyState>
+                )}
+
+              {!ordersLoading &&
+                !ordersError &&
+                ordersView === "history" &&
                 historyOrders.length > 0 && (
                   <OrderCards orders={historyOrders} />
                 )}
 
               {!ordersLoading &&
                 !ordersError &&
+                ordersView === "history" &&
                 historyOrders.length === 0 && (
                   <EmptyState>
                     <ClockIcon size={48} />
@@ -708,7 +847,7 @@ export const Profile = observer(function Profile() {
                     <h3>No order history yet</h3>
 
                     <ContentSubtitle>
-                      Completed and cancelled orders will appear here.
+                      Cancelled and expired completed orders will appear here.
                     </ContentSubtitle>
                   </EmptyState>
                 )}

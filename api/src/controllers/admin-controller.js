@@ -22,6 +22,13 @@ export class AdminController {
     return res.json({ orders });
   };
 
+  getOrder = async (req, res) => {
+    const id = orderIdSchema.parse(req.params.id);
+    const order = await this.#adminService.getOrder(id);
+
+    return res.json({ order });
+  };
+
   updateOrderStatus = async (req, res) => {
     const id = orderIdSchema.parse(req.params.id);
     const { status } = updateOrderStatusSchema.parse(req.body ?? {});

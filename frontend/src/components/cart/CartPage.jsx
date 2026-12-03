@@ -50,6 +50,9 @@ import {
   Items,
   Left,
   Main,
+  MinimumOrderCopy,
+  MinimumOrderIcon,
+  MinimumOrderNotice,
   NoteBlock,
   NoteInput,
   NoteTitle,
@@ -431,6 +434,26 @@ export const CartPage = observer(function CartPage() {
               </TypeButton>
             </TypeToggle>
 
+            {/* Show the delivery minimum next to the delivery option */}
+            {isDelivery && (
+              <MinimumOrderNotice $met={meetsMinimumOrder}>
+                <MinimumOrderIcon $met={meetsMinimumOrder}>
+                  <InfoIcon size={20} />
+                </MinimumOrderIcon>
+
+                <MinimumOrderCopy>
+                  <strong>
+                    Minimum delivery order: {formatPrice(settings.minimumOrder)}
+                  </strong>
+                  <span>
+                    {meetsMinimumOrder
+                      ? "Minimum reached. You can continue with delivery."
+                      : `Add ${formatPrice(remainingAmount)} more to continue with delivery.`}
+                  </span>
+                </MinimumOrderCopy>
+              </MinimumOrderNotice>
+            )}
+
             <PlanInfo>
               <PlanRow>
                 <PlanIcon>
@@ -494,14 +517,6 @@ export const CartPage = observer(function CartPage() {
             {/* Display restaurant availability warning */}
             {orderWarning && (
               <CheckoutNote role="alert">{orderWarning}</CheckoutNote>
-            )}
-
-            {/* Display warning when delivery minimum is not reached */}
-            {!meetsMinimumOrder && (
-              <CheckoutNote role="alert">
-                Minimum delivery order is {formatPrice(settings.minimumOrder)}.
-                Add {formatPrice(remainingAmount)} more to continue-
-              </CheckoutNote>
             )}
 
             <CheckoutButton

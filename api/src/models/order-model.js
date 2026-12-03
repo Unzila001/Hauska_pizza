@@ -91,9 +91,48 @@ export class OrderModel {
     return rows[0] ? this.#toOrder(rows[0]) : null;
   }
 
+  async findByIdWithItems(id) {
+    const order = await this.findById(id);
+
+    if (!order) return null;
+
+    const rows = await this.#database.query(
+      `SELECT
+        oi.\`id\`, oi.\`menuItemId\`, oi.\`quantity\`, oi.\`size\`,
+        oi.\`toppingIds\`, mi.\`name\`, mi.\`description\`, mi.\`image\`,
+        mi.\`priceCents\`
+       FROM \`order_items\` oi
+       LEFT JOIN \`menu_items\` mi ON mi.\`id\` = oi.\`menuItemId\`
+       WHERE oi.\`orderId\` = ?
+       ORDER BY oi.\`id\``,
+      [id],
+    );
+
+    return {
+      ...order,
+      items: rows.map((row) => {
+        const priceCents = Number(row.priceCents ?? 0);
+        const quantity = Number(row.quantity);
+
+        return {
+          id: row.id,
+          menuItemId: row.menuItemId,
+          name: row.name ?? `Menu item #${row.menuItemId}`,
+          description: row.description ?? "",
+          image: row.image ?? null,
+          quantity,
+          size: row.size === null ? null : Number(row.size),
+          toppingIds: this.#parseToppingIds(row.toppingIds),
+          priceCents,
+          lineTotal: priceCents * quantity,
+        };
+      }),
+    };
+  }
+
   async updateStatus(id, status) {
     await this.#database.query(
-      "UPDATE `orders` SET `status` = ? WHERE `id` = ?",
+      "UPDATE `orders` SET `status` = ?, `updatedAt` = CURRENT_TIMESTAMP WHERE `id` = ?",
       [status, id],
     );
 
@@ -118,6 +157,22 @@ export class OrderModel {
       amount: Number(row.totalPrice),
       itemCount: Number(row.itemCount ?? 0),
       createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
     };
+  }
+
+  #parseToppingIds(value) {
+    if (Array.isArray(value)) return value.map(Number);
+
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed.map(Number) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
   }
 }

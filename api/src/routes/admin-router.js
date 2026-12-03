@@ -24,6 +24,7 @@ const uploadController = new UploadController();
 adminRouter.use(authenticate, requireAdmin(userModel));
 adminRouter.get("/customers", adminController.listCustomers);
 adminRouter.get("/orders", adminController.listOrders);
+adminRouter.get("/orders/:id", adminController.getOrder);
 adminRouter.patch("/orders/:id/status", adminController.updateOrderStatus);
 adminRouter.get("/menu", menuController.getMenu);
 adminRouter.post("/menu", menuController.createItem);

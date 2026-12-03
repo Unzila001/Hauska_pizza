@@ -37,6 +37,10 @@ export function fetchAdminOrders() {
   return request("/admin/orders");
 }
 
+export function fetchAdminOrder(orderId) {
+  return request(`/admin/orders/${orderId}`);
+}
+
 export function fetchAdminCustomers() {
   return request("/admin/customers");
 }
