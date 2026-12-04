@@ -116,17 +116,22 @@ const Filters = styled.div`
   gap: 10px;
   margin-top: 26px;
 
+  /* Mobile layout */
   @media (max-width: 760px) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
+    /* Allow category buttons to move onto the next row */
+    flex-wrap: wrap;
 
-    &::-webkit-scrollbar {
-      display: none;
+    /* Reduce spacing between buttons on smaller screens */
+    gap: 8px;
+
+    /* Reduce spacing above the category buttons */
+    margin-top: 20px;
+
+    /* Reduce View menu link padding on mobile */
+    & > a {
+      padding: 8px 4px;
+      font-size: 13px;
+      white-space: nowrap;
     }
   }
 `;
@@ -743,7 +748,9 @@ export const MenuSection = observer(function MenuSection() {
               items={filteredDrinks}
               title="Drinks"
               emptyMessage={
-                query ? "No drinks match your search" : "No drinks available yet"
+                query
+                  ? "No drinks match your search"
+                  : "No drinks available yet"
               }
             />
           )}
