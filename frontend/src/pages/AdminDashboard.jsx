@@ -766,11 +766,14 @@ export const AdminDashboard = observer(function AdminDashboard({
       alert(error.message || "Failed to save restaurant settings.");
     }
   };
-  // Cancel unsaved changes
+  // Cancel unsaved changes and return to Overview
   const handleCancelSettings = () => {
     setRestaurantSettings(getRestaurantSettings());
-  };
+    onNavigate("admin-overview");
 
+    // Scroll to the top of the page
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   // Store live customer orders
   const [orders, setOrders] = useState([]);
   const [adminError, setAdminError] = useState(null);
