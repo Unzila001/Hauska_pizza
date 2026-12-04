@@ -13,6 +13,8 @@ import {
   CustomersIcon,
   SalesIcon,
   SettingsIcon,
+  MenuIcon,
+  CloseIcon,
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
@@ -33,10 +35,61 @@ const ProfileContainer = styled(Container)`
 // Create the main two-column dashboard layout
 const DashboardLayout = styled.div`
   display: grid;
-  grid-template-columns: 260px 1fr;
+
+  /* Desktop: sidebar and main content */
+  grid-template-columns: 260px minmax(0, 1fr);
+
   gap: 30px;
   margin-top: 30px;
   margin-bottom: 50px;
+
+  /* Tablet and mobile layout */
+  @media (max-width: 768px) {
+    /* Display sidebar above the main content */
+    grid-template-columns: minmax(0, 1fr);
+
+    /* Reduce spacing on smaller screens */
+    gap: 20px;
+    margin-top: 20px;
+    margin-bottom: 30px;
+  }
+`;
+
+// Mobile dashboard hamburger menu button
+const MobileMenuButton = styled.button`
+  /* Hide the button on desktop */
+  display: none;
+
+  /* Display only on tablets and mobile devices */
+  @media (max-width: 768px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* Prevent the grid from stretching the button */
+    justify-self: start;
+
+    /* Keep the icon centered inside the button */
+    svg {
+      display: block;
+      margin: auto;
+      flex-shrink: 0;
+    }
+
+    /* Button size */
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    box-sizing: border-box;
+
+    /* Match Hauska Pizza theme */
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+
+    cursor: pointer;
+  }
 `;
 
 // Creates the white sidebar card
@@ -50,6 +103,88 @@ const Sidebar = styled.aside`
   flex-direction: column;
   gap: 6px;
   align-self: start;
+
+  /* Mobile slide-out sidebar */
+  @media (max-width: 768px) {
+    /* Position the sidebar over the page */
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    /* Extend the sidebar to the full screen height */
+    height: 100dvh;
+
+    /* Set the sidebar width */
+    width: min(300px, 85vw);
+    box-sizing: border-box;
+    border-radius: 0;
+
+    /* Keep the sidebar above the page content */
+    z-index: 1001;
+
+    /* Allow scrolling for longer admin menus */
+    overflow-y: auto;
+
+    /* Show or hide based on React state */
+    transform: ${({ $open }) =>
+      $open ? "translateX(0)" : "translateX(-100%)"};
+
+    visibility: ${({ $open }) => ($open ? "visible" : "hidden")};
+
+    /* Smooth sliding animation */
+    transition:
+      transform 0.3s ease,
+      visibility 0.3s;
+  }
+`;
+
+// Dark background behind the opened mobile sidebar
+const SidebarOverlay = styled.div`
+  /* Hide on desktop */
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+
+    /* Cover the entire screen */
+    position: fixed;
+    inset: 0;
+
+    /* Darken the background */
+    background: rgba(0, 0, 0, 0.4);
+
+    /* Position behind the sidebar */
+    z-index: 1000;
+  }
+`;
+
+// Close button inside the mobile sidebar
+const SidebarCloseButton = styled.button`
+  /* Hide on desktop */
+  display: none;
+
+  @media (max-width: 768px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* Position in the upper-right corner */
+    align-self: flex-end;
+
+    /* Button size */
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    /* Match the website theme */
+    background: var(--blush);
+    color: var(--accent);
+    border: none;
+    border-radius: 8px;
+
+    cursor: pointer;
+  }
 `;
 
 // Styles the sidebar navigation buttons
@@ -121,7 +256,7 @@ const ContentSubtitle = styled.p`
   font-size: 15px;
 `;
 
-// COntainer for personal information
+// Container for personal information and password forms
 const ProfileForm = styled.form`
   background: var(--surface);
   border: 1px solid var(--line);
@@ -132,7 +267,38 @@ const ProfileForm = styled.form`
   /* Arrange form fields vertically */
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
+
+  /* Style form labels */
+  label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Style all input fields */
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  /* Highlight the selected input */
+  input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Reduce padding on mobile devices */
+  @media (max-width: 768px) {
+    padding: 16px;
+  }
 `;
 
 // Style the form submission button
@@ -351,6 +517,8 @@ function OrderCards({ orders }) {
 export const Profile = observer(function Profile() {
   // Track which dashboard section is selected
   const [activeSection, setActiveSection] = useState("profile");
+  // Control the visibility of the mobile dashboard menu
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Editable copy of the current account details
   const [profile, setProfile] = useState(() =>
@@ -367,6 +535,12 @@ export const Profile = observer(function Profile() {
   const [ordersError, setOrdersError] = useState(null);
   const [ordersView, setOrdersView] = useState("current");
   const [now, setNow] = useState(() => Date.now());
+
+  // Change the dashboard section and close the mobile sidebar
+  function handleSectionChange(section) {
+    setActiveSection(section);
+    setIsSidebarOpen(false);
+  }
 
   function updateField(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -514,14 +688,41 @@ export const Profile = observer(function Profile() {
     <ProfileContainer>
       <DashboardLayout>
         {/* Left sidebar */}
-        <Sidebar>
+        {/* Mobile dashboard menu toggle */}
+        <MobileMenuButton
+          type="button"
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          aria-label={
+            isSidebarOpen ? "Close dashboard menu" : "Open dashboard menu"
+          }
+          aria-expanded={isSidebarOpen}
+          aria-controls="dashboard-sidebar"
+        >
+          {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+        </MobileMenuButton>
+
+        {/* Display overlay when the mobile sidebar is open */}
+        {isSidebarOpen && (
+          <SidebarOverlay onClick={() => setIsSidebarOpen(false)} />
+        )}
+
+        <Sidebar id="dashboard-sidebar" $open={isSidebarOpen}>
+          {/* Close the mobile sidebar */}
+          <SidebarCloseButton
+            type="button"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close dashboard menu"
+          >
+            <CloseIcon size={20} />
+          </SidebarCloseButton>
+
           <SidebarHeading>Dashboard</SidebarHeading>
 
           {/* Customer dashboard navigation */}
           <NavButton
             type="button"
             $active={activeSection === "profile"}
-            onClick={() => setActiveSection("profile")}
+            onClick={() => handleSectionChange("profile")}
           >
             <UserIcon size={20} />
             My Profile
@@ -532,7 +733,7 @@ export const Profile = observer(function Profile() {
             $active={activeSection === "orders"}
             onClick={() => {
               setOrdersView("current");
-              setActiveSection("orders");
+              handleSectionChange("orders");
             }}
           >
             <BagIcon size={20} />
@@ -542,7 +743,7 @@ export const Profile = observer(function Profile() {
           <NavButton
             type="button"
             $active={activeSection === "favourites"}
-            onClick={() => setActiveSection("favourites")}
+            onClick={() => handleSectionChange("favourites")}
           >
             <HeartIcon size={20} />
             Favourites
@@ -551,7 +752,7 @@ export const Profile = observer(function Profile() {
           <NavButton
             type="button"
             $active={activeSection === "password"}
-            onClick={() => setActiveSection("password")}
+            onClick={() => handleSectionChange("password")}
           >
             <LockIcon size={20} />
             Change Password
@@ -566,7 +767,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-overview"}
-                onClick={() => setActiveSection("admin-overview")}
+                onClick={() => handleSectionChange("admin-overview")}
               >
                 <OverviewIcon size={20} />
                 Overview
@@ -575,7 +776,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-orders"}
-                onClick={() => setActiveSection("admin-orders")}
+                onClick={() => handleSectionChange("admin-orders")}
               >
                 <BagIcon size={20} />
                 Manage Orders
@@ -584,7 +785,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-menu"}
-                onClick={() => setActiveSection("admin-menu")}
+                onClick={() => handleSectionChange("admin-menu")}
               >
                 <PizzaIcon size={20} />
                 Manage Menu
@@ -593,7 +794,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-customers"}
-                onClick={() => setActiveSection("admin-customers")}
+                onClick={() => handleSectionChange("admin-customers")}
               >
                 <CustomersIcon size={20} />
                 Manage Customers
@@ -602,7 +803,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-sales"}
-                onClick={() => setActiveSection("admin-sales")}
+                onClick={() => handleSectionChange("admin-sales")}
               >
                 <SalesIcon size={20} />
                 Sales Reports
@@ -611,7 +812,7 @@ export const Profile = observer(function Profile() {
               <NavButton
                 type="button"
                 $active={activeSection === "admin-settings"}
-                onClick={() => setActiveSection("admin-settings")}
+                onClick={() => handleSectionChange("admin-settings")}
               >
                 <SettingsIcon size={20} />
                 Settings
