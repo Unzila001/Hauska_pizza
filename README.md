@@ -14,21 +14,39 @@ manage menu items, customer orders, customer information, sales reports, and res
 The main goal of Hauska Pizza is to simplify the online food ordering experience for customers
 while providing restaurant administrators with centralized management platform.
 
+The application supports both desktop and mobile devices and is delpoyed on Microsoft Azure.
+
 ## Target Audience
 
 Hauska Pizza is designed for two main groups of users:
+Customers and restaurant administrators.
 
 ### Customers
 
-- People who want to order pizzas and drinks online.
+#### Guest Customers
+
+- People who want to browse pizzas and drinks without creating an account.
+- Customers who want to search and filter menu products.
 - Customers who prefer home delivery or restaurant pickup.
-- Registered users who want to manage their personal information and track their orders.
+- Customers who want to place order without registering.
+
+#### Registered Customers
+
+- Customers who want to create and manage a personal account.
+- Customers who want to save and update their personal information.
+- Customers who prefer faster checkout using their saved information.
+- Customers who want to track active orders abd view their order history.
+- Customers who want to order using desktop or mobile devices.
 
 ### Restaurant Administrators
 
 - Administrators responsible for daily restaurant operations.
-- Administrators responsible for managing customer orders and menu items.
-- Administrators who monitor sales, customer information and restaurant settings.
+- Administrators responsible for managing customer orders and order statuses.
+- Administrators responsible for managing menu items, prices and availability.
+- Administrators who monitor sales reports and order statistics.
+- Administrators who need access to registered customer information.
+- Administrators responsible for restaurant opening hours, contact information,
+  delivery charges, minimum order amounts and operational settings.
 
 ## Project Benefits
 
@@ -39,51 +57,188 @@ and simplify restaurant management through a single web application.
 
 - Easy access to the restaurant menu.
 - Clear product descriptions, images and prices.
-- Convenient online ordering.
+- Convenient online ordering with or without account.
+- Automatic calculation of order totals and delivery charges.
+- Clear information about minimum order amounts and estimated
+  preparation times.
 - Flexible delivery and pickup options.
 - Easy management of personal information.
 - Access to active orders and order history.
+- Responsive design for desktop, tablets and mobile devices.
 
 ### Benefits for Administrators
 
 - Centralized restaurant management through a single dashboard.
-- Easy management of pizzas, drinks and prices.
+- Easy management of pizzas, drinks, prices and product images.
 - Efficient monitoring and management of customer orders.
-- Access to customer information and sales statistics.
+- Access to registered customer information and sales statistics.
 - Control over restaurant opening hours and operational settings.
 - Flexible management of delivery and pickup services.
+- Control over delivery charges, minimum order amounts and estimated
+  preparation times.
+- Ability to enable or disable online ordering.
+- Persistent storage of restaurant information, menu items, customer
+  accounts and orders in the MariaDB database.
+- Automatic reflection of saved restaurant settings in the customer-facing application.
+- Access to administrative functions from desktop and mobile devices.
 
 ## Tech Stack
 
-- **Frontend:** React, Vite, MobX, styled-components, React Router
-- **Backend:** Node.js, Express
-- **Database** MariaDB
-- **Authentication** JWT, bcrypt
-- **Data Validation** Zod
-- **Maps:** Leaflet, OpenStreetMap
-- **Testing:** Node.js Test Runner, Vitest, Testing Library, jsdom
-- **Version Control:** Git, GitHub
+### Frontend
+
+- React - Component-based user interface development.
+- Vite - Frontend development server and production build tool.
+- MobX - Application state management.
+- styled-components - Component styling and responsive design.
+- React Router - Client-side navigation and routing.
+- Leaflet and OpenStreetMap - Interactive restaurant location map.
+
+### Backend
+
+- Node.js - JavaScript runtime environment
+- Express - REST API development and server-side routing.
+- Zod - Server-side data validation.
+- Multer - Product image upload handling.
+
+### Database
+
+- MariaDB - Relational database management system.
+- MariaDB Connector/Node.js - Database connectivity.
+- SQL - Database queries, migrations and data management.
+
+### Authentication and Security
+
+- JSON Web Tokens (JWT) - User authentication.
+- HTTP-only cookies - Authentication session management
+- bcryptjs - Password hashing
+- Role-based access control - Customer and administrator permissions.
+- CORS - Cross-origin resource sharing configuration.
+
+### Testing and Code Quality
+
+- Node.js Test Runner - Backend automated testing
+- Vitest - Frontend automated testing
+- React Testing Library - React component testing
+- jsdom - Browser environment simulation for frontend tests.
+- ESLint - JavaScript code quality and consistency checks.
+
+### Deployment and Hosting
+
+- Microsoft Azure - Cloud virtual machine hosting.
+- Ubuntu Linux - Production server operating system.
+- Apache HTTP Server - Frontend hosting and API reverse proxy.
+- systemd - Backend service management and automatic restart.
+- Let's Encrypt - SSL/TLS certificate for secure HTTPS connections.
+
+### Version Control and Development Tools
+
+- Git - Source code version control
+- GitHub - Repository hosting and team collaboration.
 
 ## Project structure
 
+The project is organized as a monorepo containing seperate frontend
+and backend applications.
+
 ```text
-api/        Express API, MariaDB migrations and menu seed data
-frontend/   React single-page application
+Hauska_pizza/
+├── api/          Express REST API and database integration
+├── frontend/     React single-page application
+└── README.md     Project documentation
 ```
+
+### Backend (API)
+
+- REST API routes and controllers.
+- Business logic and service functions.
+- Database models and queries.
+- Authentication and authorization middleware.
+- Server-side validation schemas.
+- Database migrations and initial menu data.
+- Product image uploads.
+- Automated backend tests.
+
+### Frontend (frontend)
+
+- Reusable React components.
+- Application pages and navigation.
+- Customer Profile and Admin Dashboard.
+- MobX state management.
+- API communication utilities.
+- Responsive styling and layouts.
+- Static assets and product images.
+- Automated frontend tests.
 
 ## Requirements
 
-- Node.js and npm
-- MariaDB or MySQL
+The following software is required to install and run the application
+locally:
 
-## Setup
+- Node.js (LTS version compatible with the project dependencies).
+- npm - (Node Package Manager).
+- MariaDB database server.
+- Git for cloning the project repository.
+- A modern web browser, such as FireFox, Chrome or Edge.
 
-### 1. API
+### Recommended Development Tools
+
+- Visual Studio Code - Source code editing.
+- HeidiSQL - Database management and inspection.
+- Postman - REST API testing.
+
+### Additional Requirements
+
+- Access to the GitHub project repository.
+- A running MariaDB server with valid database credentials.
+- Environment configuration files for the backend and frontend.
+- An internet connection for loading the interactive restaurant map.
+
+## Installation and Setup
+
+Follow the instuction below to install and run Hauska Pizza in a
+local development environment.
+
+### 1. Clone the Repository
+
+```shell
+git clone https://github.com/Unzila001/Hauska_pizza.
+cd Hauska_pizza
+```
+
+Access to the GitHiub repository is required as repo is private.
+
+### 2. Database Preparation
+
+- Install and start the MariaDB database server.
+- Ensure that the database server is running.
+- Prepare valid database user credentials.
+- Ensure that the database user has the necessary permissions
+  to create and manage the application database and tables.
+
+The application uses database migrations to create the required
+database structure and populate the initial menu data.
+
+### 3. Backend Setup
+
+Open a terminal in the project root directory.
 
 ```shell
 cd api
 npm install
+```
+
+Create the backend environment configuration file.
+
+For Linux and macOS:
+
+```shell
 cp .env.example .env
+```
+
+For Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
 Configure `api/.env`:
@@ -102,52 +257,98 @@ COOKIE_SAME_SITE=lax
 CORS_ORIGIN=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-Start the API:
+Do not commit the `.env` file or expose database passwords
+and authentication secrets.
 
-```shell
-npm run dev
-```
+### 4. Database Migrations
 
-API: `http://localhost:3000/api/v1`
+Database migrations run automatically when the backend starts.
 
-Migrations run automatically on startup. They create the database, tables, and
-initial menu products. The database user needs `CREATE` privileges the first
-time.
+They create the required database structure, tables,
+initial menu products and default restaurant settings.
 
-Run them manually with:
+Migrations can also be executed manually from the `api` directory:
 
 ```shell
 npm run migrate
 ```
 
-`npm run seed:menu` re-applies `api/data/menu.json` if needed.
+To reapply the initial menu data when needed:
 
-### 2. Frontend
+```shell
+npm run seed:menu
+```
+
+Note that reseeding menu data may overwrite changes made to
+existing seeded menu products.
+
+### 5. Start the Backend
+
+From the `api` directory, run:
+
+```shell
+npm run dev
+```
+
+The backend API is available at:
+
+API: `http://localhost:3000/api/v1`
+
+To verify that the API is running, open:
+
+HEALTH: `http://localhost:3000/api/v1/health`
+
+The health endpount should return a successful response.
+
+Keep the backend termonal running.
+
+### 6. Frontend Setup
+
+Open a second terminal in the project root directory.
 
 ```shell
 cd frontend
 npm install
 ```
 
-Configure `frontend/.env.development`:
+Create or configure `frontend/.env.development`:
 
 ```env
 VITE_API_URL=http://localhost:3000/api/v1
 VITE_SITE_URL=http://localhost:5173
 ```
 
-Start the frontend:
+`VITE_API_URL` defines the backend API address.
+
+`VITE_SITE_URL` is used for link previews and the canonical URL.
+
+### 7. Start the Frontend
+
+From the `frontend` directory, run:
 
 ```shell
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+Open the application in a web browser:
 
-Open a seperate terminal in the project root directory.
-Keep the backend server running while starting the frontend.
+`http://localhost:5173`
 
-`VITE_SITE_URL` is used for link previews and the canonical URL.
+Both the frontend and backend development servers must remain
+running while using the application.
+
+### 8. Verify the Installation
+
+After starting both applications, verify that:
+
+- The homepage loads successfully.
+- Menu products are displayed.
+- Restaurant information and opening hours are displayed.
+- Products can be added to the shopping cart.
+- Customer registration and login are available.
+- The backend API responds successfully.
+
+The application is now ready for local development and testing.
 
 ## Features
 
@@ -162,7 +363,7 @@ add products to their shopping cart and access restaurant information.
 - Clickable logo that navigates users back to the homepage.
 - Access to the login and customer profile.
 - Shopping cart button with an item count indicator.
-- Responsive navigation.
+- Responsive navigation for desktop and mobile devices.
 
 #### Hero Section
 
@@ -174,15 +375,23 @@ add products to their shopping cart and access restaurant information.
 
 #### Menu Preview
 
-- Display of pizzas and drinks.
+- Dynamic display of pizzas and drinks retrieved from the backend API.
 - Product images, names, descriptions and prices.
 - Product labels and categories.
 - Menu search functionality.
 - Category filtering.
+  - All items.
+  - Best sellers.
+  - Vegetarian.
+  - Something different.
+  - Drinks
+- View menu link for accessing the complete menu.
+- Crowd favourites section.
 - Navigation to the complete menu.
 - Crowd favourites section.
 - Horizontally scrollable pizza selection.
 - Add-to-cart functionality.
+- Automatic update of the shopping cart item count.
 
 #### Restaurant Opening Hours and Location
 
@@ -191,6 +400,8 @@ add products to their shopping cart and access restaurant information.
 - Interactive map implemented using Leaflet and OpenStreetMap.
 - Restaurant location marker.
 - Interactive map zoom control.
+- Dynamic restaurant information retriebed from the backend.
+- Restaurant information updated through the Admin Dashboard.
 
 #### Footer
 
@@ -208,19 +419,39 @@ add products to their shopping cart and access restaurant information.
 - Project group member credits.
 - Leaflet attribution link.
 
+Restaurant contact informartion is retrieved from the database through the backend API
+and reflected saved changes made by administrators in Restaurant settings.
+
 #### Back to Top
 
-- Back-to-top button that allows users to quickly return to the top of the page.
+- Allows users to quickly return to the top of the page.
+- Improve navigation on longer pages.
+
+#### Responsive Design
+
+The homepage adapts to different screen sizes, including desktop,
+tablet and mobile devices.
+
+- Responsive header and navigation.
+- Adaptive hero section and product layouts.
+- Responsive restaurant information and map.
+- Category buttons wrap onto additional rows on smaller screens.
+- All category filters remain accessible on mobile devices.
+- The View menu link remains visible and accessible.
+- Responsive footer layout.
+- Touch-friendly navigation and interactive elements.
 
 ### Menu
 
 The Menu page allows customers to browse the complete selection of pizzas and drinks
-available at Hauska Pizza. The menu is organized into different sections to make product
-selection easier.
+available at Hauska Pizza.
+
+Menu products are retrieved dynamically from the MariaDB database
+through the backend REST API.
 
 #### Menu Categories
 
-The menu is divided into three main sections:
+Products are organized into three main sections:
 
 - Crowd favourites
 - House specials
@@ -231,7 +462,7 @@ Each product is displayed in a card containing:
 - Product image
 - Product name
 - Product description and ingredients
-- Product price in euro
+- Product price in euros.
 - Product label, such as Classic, BestSeller, Vegetarian or Spicy
 - Add to cart (+) button
 
@@ -245,34 +476,71 @@ Customers can browse and filter menu items using the following options:
 - Something different
 - Drinks
 
-The search bar allows customers to search for specific menu items without
-having to browse the entire menu.
+The displayed products update according to the selected category and search
+criteria, allowing customers to find suitable products more easily.
 
 #### Product Selection
 
 - Customers can select pizzas and drinks using the add to cart (+) button.
 - Selected products are added to the shopping cart.
+- The shopping cart item count updates automatically.
 - Customers can continue browsing and add multiple products to their order.
-- The shopping cart icon displays the number of selected items.
+- Selected products are available in the shopping cart for quantity
+  adjustment and checkout.
 
-#### Dynamic Menu
+#### Dynamic Menu Management
 
 The menu is connected to the backend API and MariaDB database.
-Products added, updated or removed through the Admin Dashboard are
-reflected in the customer-facing menu.
+
+Restaurant administrators can manage menu products through
+the Admin Dashboard.
+
+- Add new menu products.
+- Edit existing product information.
+- Update product prices.
+- Update product descriptions and categories.
+- Upload product images.
+- Delete menu products.
+
+Saved changes are reflected in the customer-facing menu
+when the updated menu data is loaded.
+
+This allows restaurant administrators to manage menu content
+without modifying the application source code.
+
+#### Restaurant Availability
+
+Product ordering is connected to the restaurnt's operational settings.
+
+Ordering restrictions are applied when restaurant is closed or online ordering
+is disabled.
 
 #### Menu Navigation
 
-- Customers can return to the homepage using the Back to home link.
-- The Back to Top button allows customers to quickly return to the beginning of
-  the menu page.
-- The footer provides restaurant contact information and additional navigation links.
+- Back to home navigation.
+- Access to the shopping cart.
+- Access to login and customer profile.
+- Back to Top button.
+- Restaurant information and footer.
+
+#### Responsive Design
+
+The Menu page supports different screen sizes.
+
+- Responsive product card layouts.
+- Accessible search and category filtering.
+- Touch-friendly add-to-cart buttons.
+- Product information adapted to smaller screens.
+- Responsive navigation and footer.
 
 ### Registration and Authentication
 
-The application provides registration and authentication functionalities
-that allow customers to create personal accounts and access
+The application provides an authentication system that allow
+customers to create personal accounts and access
 account-specific features.
+
+The application supports both guest ordering and registered
+customer ordering.
 
 #### User Registration
 
@@ -292,10 +560,14 @@ The registration form includes the following fields:
 
 The registration functionality includes:
 
-- Validation of customer information.
+- Required field validation.
+- Email address validation.
 - Password confirmation.
+- Password confirmation matching.
+- Duplicate email address prevention.
 - Secure password hashing before storing account information.
 - Storage of registered customer information in the MariaDB database.
+- Error message for individual registeration information.
 - A Create account button to submit the registration form.
 - A Log in link for customers who already have an account.
 - A Back to home link to return to the homepage.
@@ -312,44 +584,92 @@ The login page provides the following functionalities:
 - Validation of login credentials.
 - Error messages for invalid login credentials.
 - A Log in button to authenticate the user.
-- A Sign up link for new customers.
+- Navigation to the registration page.
 - A Back to home link to return to the homepage.
+- Access to account-specific functionality after successful login.
 
-After successful authentication, users can access their personal
-profile and account-specific functionalities.
+#### Authentication and Session Management
 
-#### Authentication and Access Control
+The application uses JSON Web Tokens (JWT) and HTTP-only
+cookies to manage authenticated user sessions.
 
-- The application uses JWT-based authentication.
-- Authentication tokens are managed through HTTP-only cookies.
-- Passwords are securely hashed before being stored in the database.
-- Protected functionalities require successful authentication.
-- Regular customers can access their personal profile and orders.
-- Administrators have additional access to the Admin Dashboard.
-- Administrative functionalities are protected through backend
-  role-based access control.
+- Passwords are hashed using bcryptjs.
+- Login credentials are validated on the server.
+- Authentication tokens are stored in HTTP-only cookies.
+- Authenticated sessions are restored when the application reloads,
+  provided that the session remains valid.
+- Protected API endpoints require valid authentication.
+- Secure cookies are enabled in the production environment.
+- Authentication requests are transmitted through HTTPS
+  in the deployed application.
+
+#### Role-Based Access Control
+
+The application supports two authenticated user roles:
+
+- Customer.
+- Administrator.
+
+Registered customers can access:
+
+- Personal profile information.
+- Active orders.
+- Order history.
+- Password management.
+
+Administrators can additionally access:
+
+- Admin Dashboard.
+- Order management.
+- Menu management.
+- Customer information.
+- Sales reports.
+- Restaurant settings.
+
+Administrator permissions are verified by the backend,
+preventing unauthorized users from accessing protected
+administrative API endpoints.
+
+#### Guest Access
+
+Customers are not required to create an account to use
+the basic ordering functionality.
+
+Guest customers can:
+
+- Browse the homepage and menu.
+- Search and filter products.
+- Add products to the shopping cart.
+- Select delivery or pickup.
+- Provide contact and delivery information during checkout.
+- Place orders without creating an account.
+
+Account-specific functionality requires authentication.
 
 #### Logout
 
 Authenticated users can log out through their profile.
-Logging out ends the authenticated session and restricts access
-to protected account functionalities.
+
+Logging out ends the authenticated session and removes
+access to protected account functionality.
+
+#### Responsive Design
+
+The registration and login pages support desktop and mobile
+devices, providing accessible form fields, navigation and
+interactive buttons.
 
 ### Shopping Cart and Checkout
 
-The shopping cart and checkout functionalities allow customers to
-review selected products, choose an order type and place an order.
-
-Customers can place orders as guests or log in to their accounts
-before proceeding with the ordering process.
+Hauska Pizza provides a complete ordering process that allows
+guest and registered customers to select products, manage their
+shopping cart and place delivery or pickup orders.
 
 The ordering process is divided into three stages:
 
 1. Cart
 2. Checkout
 3. Enjoy (Order Confirmation)
-
-A progress indicator displays the current stage of the ordering process.
 
 #### Shopping Cart
 
@@ -363,41 +683,43 @@ The shopping cart displays:
 - Selected product details
 - Individual product prices
 - Product quantities
-- Total price for each selected product
+- Total price for each selected product.
+- Increase and decrease quantity button.
+- Remove product functionality.
+- Total number of selected items.
+- Optional order instruction for the kitchen.
+- Navigation back to the manu.
 
-Customers can:
-
-- Increase product quantities.
-- Decrease product quantities.
-- Remove products from the shopping cart.
-- Continue browsing the menu.
-- Add an optional note for the kitchen.
-- Review the total number of selected items.
-
-The shopping cart automatically updates the order total when
-products are added, removed or their quantities are changed.
+Product quantities, item counts and order totals are automatically
+recalculated when shopping cart changes.
 
 #### Delivery and Pickup Options
 
 Customers can choose between two order types:
 
-- Delivery
-- Pick up
+- Home delivery
+- Restaurant pickup
 
-The shopping cart displays relevant ordering information, including:
+The available ordering options are controlled by the restaurant settings
+managed through the Admin Dashboard.
+
+For delivery orders, the application displays:
 
 - Minimum delivery order requirement.
 - Estimated preparation time.
 - Delivery fee.
-- Availability of delivery and pickup services.
-- Information about whether the minimum delivery order has been reached.
+- Minimum order requirement status.
+- Remaining amount required to reach the minimum order.
 
-The delivery fee, minimum delivery order, preparation time and
-service availability are connected to the Restaurant Settings
-managed through the Admin Dashboard.
+For pickup orders:
 
-The delivery fee and minimum delivery order requirement apply
-only to delivery orders.
+- No delivery charge is applied.
+- The minimum delivery order requirement doesnot apply.
+- Cusotmers collect their orders fom the restaurant.
+
+Delivery charges, minimum order amounts and estimated
+preparation times are retrieved from the restaurant settings
+stored in the MariaDB database.
 
 #### Order Summary
 
@@ -410,6 +732,22 @@ The shopping cart provides an order summary containing:
 
 Customers can proceed to the next stage using the
 Continue to checkout button.
+
+#### Restaurant Availability and Ordering Restrictions
+
+The ordering process is connected to the restaurant's
+operational settings.
+
+The application applies restrictions when:
+
+- The restaurant is closed.
+- Online ordering is disabled.
+- Delivery is unavailable.
+- Pickup is unavailable.
+- The minimum delivery order amount has not been reached.
+
+These restrictions help prevent customers from placing
+orders that the restaurant cannot currently accept.
 
 #### Checkout
 
@@ -429,14 +767,21 @@ For delivery orders, customers also provide:
 - Postal code
 - City
 
-For authenticated customers, existing profile information can
-be prefilled in the checkout form.
+Registered customers benefit from automatically prefilled
+contact and address information retrieved from their account.
 
-The checkout page also displays a complete order summary,
-including the selected order type, products, quantities,
-individual prices, subtotal, delivery fee and final total.
+Guest customers can enter their information manually
+without creating an account.
 
-Customers can submit their order using the Place order button.
+The checkout page also displays:
+
+- Selected order type.
+- Ordered products and quantities.
+- Product prices.
+- Order subtotal.
+- Delivery charge, when applicable.
+- Final order total.
+- Place order button.
 
 #### Order Validation and Processing
 
@@ -451,19 +796,22 @@ Before an order is accepted, the backend validates:
 - Final order total.
 - Required customer information.
 
-Successfully submitted orders and their associated order items
+Server-side validation helps prevent invalid orders
+and manipulation of order prices through the frontend.
+
+Successfully placed orders and their associated order items
 are stored in the MariaDB database.
 
-Orders can be accessed and managed by administrators through
-the Manage Orders section of the Admin Dashboard.
+Orders become available in the Admin Dashboard for
+restaurant administrators to manage.
 
-Registered customers can view their own orders through
-the My Orders section of their profile.
+Orders placed by authenticated customers are also
+available in their personal order section.
 
 #### Order Confirmation
 
 After successfully placing an order, customers are directed
-to the final stage of the ordering process, called Enjoy.
+to the Enjoy confirmation page.
 
 The confirmation page provides:
 
@@ -474,13 +822,30 @@ The confirmation page provides:
 The shopping cart is cleared after successful order submission,
 allowing customers to start a new order.
 
+#### Responsive Design
+
+The shopping cart and checkout process support desktop
+and mobile devices.
+
+- Responsive product layouts.
+- Accessible quantity adjustment buttons.
+- Responsive delivery and pickup selection.
+- Clear order totals and delivery information.
+- Responsive customer information forms.
+- Accessible checkout and order placement buttons.
+
 ### Customer Profile
 
-The Customer Profile page is accessible to registered customers after logging into their accounts.
-It provides a personal dashboard where customers can manage their account details, access their
-orders, manage favourites and change their password.
+The Customer Profile provides registered customers with a
+centralized area for managing their personal information,
+orders and account settings.
 
-#### Dashboard Navigation
+Customers can access their profile after successfully
+logging into the application.
+
+#### Profile Navigation
+
+The Customer Profile includes the following sections:
 
 - My Profile
 - My Orders
@@ -488,201 +853,477 @@ orders, manage favourites and change their password.
 - Change Password
 - Logout
 
-#### My Profile - Personal Infomation
+#### Personal Infomation Management
 
-Customers can view and update their personal and delivery information, including:
+Registered customers can view and update their personal and delivery information, including:
 
 - First name and last name.
 - Email address.
 - Phone number.
-- Delivery address.
+- Street address.
 - City.
 - Postal code.
 
-The existing account information is automatically displayed when the customer opens their profile.
+The profile management functionality includes:
 
-- Validation of required personal information.
-- Validation of the postal code format.
-- Success message after successfully updating the profile.
-- Error messages if the information cannot be updated.
+- Automatically prefilled personal information.
+- Editable customer information fields.
+- Required field validation.
+- Email address validation.
+- Postal code format validation.
+- Save Changes button.
+- Success and error messages.
 
-The Save Changes button allows customers to update their personal information. All changes are saved
-in the database and remain available after refreshing the application or logging in again.
+Updated information is sent to the backend API and stored
+in the MariaDB database.
+
+Saved information remains available after refreshing the
+application or logging in again.
+
+The saved customer information is also used to prefill
+the checkout form.
 
 #### My Orders
 
-- View active customer orders.
-- View order information and current order status.
-- Track the progress of placed orders.
+Registered customers can view orders associated with
+their personal account.
+
+The order management section includes:
+
+- Order identification number.
+- Order information.
+- Order date.
+- Order total.
+- Current order status.
+- Active orders.
+- Order progress information.
+- Order history.
+
+Order information is retrieved from the backend API
+and reflects order status changes made by restaurant
+administrators.
+
+#### Active Orders
+
+Customers can monitor their current orders and follow
+their progress through the ordering process.
+
+Depending on the order type and its current status,
+an order may have one of the following statuses:
+
+- Pending.
+- Preparing.
+- Ready for Pickup.
+- Out for Delivery.
+- Completed.
+- Cancelled.
+
+Recently completed orders remain visible in the active
+orders section for one hour.
 
 #### Order History
 
-- View previous customer orders.
-- Access previous order information.
-- Completed orders move to History after completion.
+The Order History section allows customers to review
+their previous orders.
+
+Cancelled orders and completed orders older than one hour
+are displayed in the order history.
+
+Order information is stored persistently in the
+MariaDB database.
 
 #### Favourites
 
+The Customer Profile includes a dedicated Favourites section.
+
 #### Change Password
 
-Customers can securely update their account password through the Change Password section.
+Registered customers can securely update their account password through the Change Password section.
 
-- Enter the current password.
-- Enter a new password.
-- Confirm the new password.
-- Validate the current password before updating.
-- Display validation and error messages for invalid information.
-- Securely hash and store the updated password in the database.
-- Require minimum password length of eight characters.
-- Validate that the new password and confirmation match.
-- Display a success message after upating the password.
+The password change form includes:
+
+- Current password.
+- New password.
+- Confirm new password.
+- Change Password button.
+
+The password management functionality includes:
+
+- Current password verification.
+- Minimum password length of eight characters.
+- New password confirmation matching.
+- Server-side password validation.
+- Success and error messages.
+- Secure hashing of the updated password.
+- Persistent password storage in the database.
 
 #### Logout
 
-Customers can securely log out of their accounts using the Logout option in the dashboard sidebar.
+Customers can log out through their profile navigation.
+
+Logging out ends the authenticated session and prevents
+access to protected account functionality.
 
 #### Role-Based Access
 
-Regular customers can access their personal dashboard but cannot access administrative functionality.
+The Customer Profile is available to authenticated users.
 
-Administrators can access both their personal dashboard and additional administrative functionalities.
+Users with administrator permissions can additionally
+access the Admin Dashboard through the profile interface.
 
-Access to administrative functionality is protected through backend role-based access control.
+Administrative permissions are verified by the backend API.
+
+#### Responsive Design
+
+The Customer Profile supports desktop, tablet and
+mobile devices.
+
+On desktop devices:
+
+- Sidebar navigation.
+- Dedicated content area.
+- Organized profile forms and account sections.
+
+On mobile devices:
+
+- Hamburger menu for opening the profile navigation.
+- Slide-out sidebar navigation.
+- Background overlay when the sidebar is open.
+- Close button for dismissing the sidebar.
+- Close button remains accessible when scrolling.
+- Automatic sidebar closing after selecting a section.
+- Responsive personal information forms.
+- Responsive password management forms.
+- Accessible buttons and input fields.
+- Layout adapted to smaller screen sizes.
 
 ### Admin Dashboard
 
-The Admin Dashboard is accessible to authorized administrators after logging into their accounts.
-It is integrated into Profile page and provides a centralized management platform for daily
-restaurant operations.
+The Admin Dashboard provides restaurant administrators with a
+centralized management interface for monitoring and managing
+daily restaurant operations.
 
-Administrators have access to both the personal profile dashboard and additional administrative
-functionalities.
+The dashboard is integrated into the Profile page and is
+accessible only to users with administrator permissions.
+
+Administrative operations are connected to the backend REST API
+and MariaDB database.
+
+#### Dashboard Navigation
+
+The Admin Dashboard includes six main sections:
+
+- Overview.
+- Manage Orders.
+- Manage Menu.
+- Manage Customers.
+- Sales Reports.
+- Settings.
 
 #### Overview
 
-The Overview section provides a summary of restaurant operations and order activity.
+The Overview section provides a summary of restaurant operations
+and important business statistics.
 
-- Today's total orders.
+The dashboard displays:
+
+- Today's orders.
 - Today's revenue.
-- Number of pending orders.
+- Pending orders.
 - Total registered users.
-- Current restaurant status (Open or Closed).
+- Current restaurant operational status.
 - Online ordering availability.
-- Recent orders with order ID, amount and status.
-- View All option for accessing the complete order management section.
+- Recent customer orders.
+
+The recent orders section displays:
+
+- Order identification number.
+- Order amount.
+- Current order status.
+- View All navigation to the Manage Orders section.
+
+Dashboard information is based on application data retrieved
+from the backend API.
 
 #### Manage Orders
 
-The Manage Orders section allows administrators to monitor and manage customer orders.
+The Manage Orders section allows administrators to monitor
+and manage customer orders.
 
-- Summary of pending, preparing and completed orders.
-- Display of all customer orders in a table.
-- Order ID, customer name, order amount and current status.
-- Search functionality for finding specific orders.
-- Filter orders by status.
-- View individual order details.
-- Update order status according to the order preparation and delivery process.
-- Display of both guest and registered customer orders.
-- Display of the number of matching orders.
+The functionality includes:
 
-The supported order statuses include:
+- Display of pending, preparing and completed order statistics.
+- Display of guest and registered customer orders.
+- Order identification numbers.
+- Customer information.
+- Order amounts.
+- Current order statuses.
+- Order search functionality.
+- Filtering by order status.
+- Display of matching order counts.
+- View button for accessing individual order details.
 
-- Pending
-- Preparing
-- Ready for Pickup
-- Out for Delivery
-- Completed
-- Cancelled
+##### Order Details
+
+Administrators can open individual orders to review
+customer information, order information and ordered products.
+
+##### Order Status Management
+
+Administrators can update order statuses according to
+the restaurant's preparation and delivery process.
+
+Supported order statuses include:
+
+- Pending.
+- Preparing.
+- Ready for Pickup.
+- Out for Delivery.
+- Completed.
+- Cancelled.
+
+Updated order statuses are stored in the MariaDB database
+and reflected in the registered customer's order section
+when the updated order information is retrieved.
 
 #### Manage Menu
 
-The Manage Menu section allows administrators to manage pizzas, drinks and other menu information.
+The Manage Menu section allows administrators to manage
+the restaurant's pizzas and drinks.
 
-- Display of the total number of menu items, pizzas and drinks.
-- Display of all menu items with product name, type and price.
-- Search functionality for finding specific menu items.
-- Filter menu items by product type.
-- Add new menu items.
-- Edit existing menu items.
-- Update product names, descriptions, prices and categories.
+The dashboard displays:
+
+- Total number of menu items.
+- Total number of pizzas.
+- Total number of drinks.
+- Product names.
+- Product types.
+- Product prices.
+- Product management actions.
+
+The menu management functionality includes:
+
+- Search for menu products.
+- Filter products by type.
+- Add new menu products.
+- Edit existing menu products.
+- Delete menu products.
 - Upload product images.
-- Delete menu items.
 
-Menu information is stored in the database and changes are reflected in the customer-facing menu.
+Administrators can manage product information, including:
+
+- Product name.
+- Product description.
+- Product price.
+- Product category.
+- Product type.
+- Product label.
+- Product image.
+
+Menu changes are saved through the backend API and stored
+in the MariaDB database.
+
+Updated menu information is reflected in the customer-facing
+application when the menu data is retrieved.
 
 #### Manage Customers
 
-The Manage Customers section provides administrators with access to registered user information.
+The Manage Customers section provides administrators with
+access to registered user information.
 
-- Display of the total number of registered users.
-- Display of the number of customer cities.
-- List of registered users with ID, name, phone number and city.
-- Search functionality for finding specific customers.
-- View individual customer details.
-- Display of the number of matching customers.
+The functionality includes:
 
-This section helps administrators access customer information through a centralized interface.
+- Total number of registered users.
+- Number of represented customer cities.
+- Registered user identification numbers.
+- Customer names.
+- Phone numbers.
+- Customer cities.
+- Customer search functionality.
+- Display of matching user counts.
+- View button for accessing individual customer details.
+
+Customer information is retrieved from the MariaDB database
+through protected administrative API endpoints.
 
 #### Sales Reports
 
-The Sales Reports section allows administrators to monitor restaurant sales and order statistics.
+The Sales Reports section provides administrators with
+information about restaurant sales and order activity.
 
-- Overview of restaurant sales and order activity.
-- Display of total orders.
+The functionality includes:
+
+- Sales and order statistics.
+- Total order counts.
 - Order status distribution.
-- Visual progress bars representing order status statistics.
-- Display of order quantities and percentages for different order statuses.
+- Number of orders associated with each status.
+- Percentage distribution of order statuses.
+- Visual progress bars representing order statistics.
 
-Sales statistics are based on orders stored in the database.
+Sales reports are based on order information retrieved
+from the database.
 
 #### Settings
 
-The Settings section allows administrators to manage restaurant information, opening hours, order
-availability and delivery settings.
+The Settings section allows administrators to manage
+restaurant information and operational preferences.
+
+Restaurant settings are stored persistently in the MariaDB
+database and retrieved through the backend REST API.
 
 ##### Restaurant Information
+
+Administrators can manage:
 
 - Restaurant name.
 - Phone number.
 - Email address.
 - Restaurant address.
 
+Saved restaurant information is reflected in the
+customer-facing application.
+
 ##### Opening Hours
 
-Administrators can configure separate opening and closing times for:
+Administrators can configure opening and closing times
+for the following periods:
 
-- Monday - Thursday.
-- Friday - Sunday.
+- Monday to Thursday.
+- Friday to Sunday.
 
-Updated opening hours are reflected in the customer-facing application.
+Updated opening hours are displayed in the restaurant
+information section of the homepage.
 
 ##### Order Settings
 
-- Restaurant Open: Temporarily open or close the restaurant.
-- Accept Online Orders: Enable or disable online ordering.
-- Pickup Available: Allow or prevent customers from collecting their orders.
-- Delivery Available: Enable or disable delivery orders.
-- Estimated Preparation Time: Configure the estimated order preparation time in minutes.
+Administrators can manage the following operational settings:
+
+- Restaurant Open.
+- Accept Online Orders.
+- Pickup Available.
+- Delivery Available.
+- Estimated Preparation Time in minutes.
+
+The Restaurant Open setting allows administrators to
+manually control the restaurant's operational status.
+
+The ordering availability settings determine which
+ordering services customers can use.
+
+The estimated preparation time is displayed during
+the customer ordering process.
 
 ##### Delivery Settings
 
-- Configure the delivery fee in euro.
-- Configure the minimum order amount for delivery orders.
+Administrators can configure:
 
-These settings apply specifically to delivery orders.
+- Delivery charge in euros.
+- Minimum delivery order amount in euros.
 
-##### Saving and Managing Settings
+Updated delivery settings are used in shopping cart
+calculations and backend order validation.
 
-- Save Changes button to save updated restaurant settings.
-- Cancel button to discard unsaved changes.
-- Input validation for restaurant and delivery settings.
-- Permanent storage of restaurant settings in the MariaDB database.
-- Retrieval and updating of settings through the backend API.
-- Synchronization of restaurant settings across the frontend application using MobX.
+Delivery charges and minimum delivery order requirements
+apply only to delivery orders.
 
-Changes made through the Admin Dashboard are reflected in the relevant customer-facing
-sections, including restaurant contact information, opening hours, ordering availability,
-preparation time, delivery fees and minimum delivery order requirements.
+Pickup orders are not subject to these delivery charges
+or minimum delivery order requirements.
+
+##### Save and Cancel Functionality
+
+The Settings section includes:
+
+- Editable restaurant settings.
+- Input validation.
+- Save Changes button.
+- Cancel button.
+- Success and error messages.
+
+The Save Changes button sends the updated restaurant
+settings to the backend API.
+
+Successfully saved settings are stored in the MariaDB
+database and remain available after refreshing the
+application or restarting the backend.
+
+The Cancel button:
+
+- Discards unsaved changes.
+- Restores the previously saved restaurant settings.
+- Navigates back to the Admin Dashboard Overview.
+- Scrolls the page to the top.
+
+##### Integration with Customer Functionality
+
+Restaurant settings are integrated with the customer-facing
+application and backend order processing.
+
+Saved settings affect:
+
+- Restaurant name and contact information.
+- Restaurant address.
+- Displayed opening hours.
+- Restaurant operational status.
+- Online ordering availability.
+- Delivery availability.
+- Pickup availability.
+- Estimated preparation time.
+- Delivery charges.
+- Minimum delivery order requirements.
+
+The backend independently validates applicable restaurant
+settings before accepting customer orders.
+
+#### Administrative Security
+
+The Admin Dashboard is restricted to authenticated users
+with administrator permissions.
+
+Security functionality includes:
+
+- JWT-based authentication.
+- HTTP-only authentication cookies.
+- Server-side administrator role verification.
+- Protected administrative API endpoints.
+- Server-side input validation.
+- Rejection of unauthorized administrative requests.
+
+Administrative permissions are enforced by the backend,
+not only by the frontend user interface.
+
+#### Responsive Design
+
+The Admin Dashboard supports desktop, tablet and
+mobile devices.
+
+##### Desktop Layout
+
+- Sidebar navigation.
+- Dedicated dashboard content area.
+- Organized statistics cards.
+- Structured management tables.
+- Multi-column forms.
+- Order details dialogs.
+
+##### Mobile Layout
+
+- Hamburger menu for opening the navigation sidebar.
+- Slide-out sidebar with background overlay.
+- Accessible sidebar close button.
+- Automatic sidebar closing after selecting a section.
+- Responsive dashboard statistics cards.
+- Single-column statistics layout on very narrow screens.
+- Horizontally scrollable management tables.
+- Accessible table actions.
+- Responsive search and filtering controls.
+- Single-column restaurant settings forms.
+- Responsive opening hours inputs.
+- Accessible operational settings checkboxes.
+- Responsive order details dialogs.
+- Accessible Save Changes and Cancel buttons.
+
+The responsive layout allows administrators to manage
+restaurant operations from both desktop and mobile devices.
 
 ## Backend Order Validation
 
