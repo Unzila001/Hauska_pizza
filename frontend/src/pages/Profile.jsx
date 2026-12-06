@@ -242,6 +242,7 @@ const ContentSubtitle = styled.p`
 
 // Container for personal information and password forms
 const ProfileForm = styled.form`
+  max-width: 36rem;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
