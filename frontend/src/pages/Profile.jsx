@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { ActionButton } from "@hauska/ActionButton";
+import { Layout } from "@hauska/Layout";
 import { Container } from "@hauska/Skeleton";
 import {
   UserIcon,
@@ -55,40 +57,22 @@ const DashboardLayout = styled.div`
   }
 `;
 
-// Mobile dashboard hamburger menu button
-const MobileMenuButton = styled.button`
-  /* Hide the button on desktop */
+const MobileMenuButton = styled(ActionButton)`
   display: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
 
-  /* Display only on tablets and mobile devices */
+  &:hover {
+    background: var(--accent-hover);
+  }
+
   @media (max-width: 768px) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    /* Prevent the grid from stretching the button */
-    justify-self: start;
-
-    /* Keep the icon centered inside the button */
-    svg {
-      display: block;
-      margin: auto;
-      flex-shrink: 0;
-    }
-
-    /* Button size */
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    box-sizing: border-box;
-
-    /* Match Hauska Pizza theme */
-    background: var(--accent);
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-
-    cursor: pointer;
+    display: inline-flex;
   }
 `;
 
@@ -109,7 +93,7 @@ const Sidebar = styled.aside`
     /* Position the sidebar over the page */
     position: fixed;
     top: 0;
-    left: 0;
+    right: 0;
     bottom: 0;
 
     /* Extend the sidebar to the full screen height */
@@ -128,7 +112,7 @@ const Sidebar = styled.aside`
 
     /* Show or hide based on React state */
     transform: ${({ $open }) =>
-      $open ? "translateX(0)" : "translateX(-100%)"};
+      $open ? "translateX(0)" : "translateX(100%)"};
 
     visibility: ${({ $open }) => ($open ? "visible" : "hidden")};
 
@@ -684,23 +668,23 @@ export const Profile = observer(function Profile() {
       (order.status === "completed" && !isRecentCompletion(order)),
   );
 
-  return (
+  const menuButton = (
+    <MobileMenuButton
+      type="button"
+      onClick={() => setIsSidebarOpen((open) => !open)}
+      aria-label={
+        isSidebarOpen ? "Close dashboard menu" : "Open dashboard menu"
+      }
+      aria-expanded={isSidebarOpen}
+      aria-controls="dashboard-sidebar"
+    >
+      {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
+    </MobileMenuButton>
+  );
+
+  const content = (
     <ProfileContainer>
       <DashboardLayout>
-        {/* Left sidebar */}
-        {/* Mobile dashboard menu toggle */}
-        <MobileMenuButton
-          type="button"
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          aria-label={
-            isSidebarOpen ? "Close dashboard menu" : "Open dashboard menu"
-          }
-          aria-expanded={isSidebarOpen}
-          aria-controls="dashboard-sidebar"
-        >
-          {isSidebarOpen ? <CloseIcon /> : <MenuIcon />}
-        </MobileMenuButton>
-
         {/* Display overlay when the mobile sidebar is open */}
         {isSidebarOpen && (
           <SidebarOverlay onClick={() => setIsSidebarOpen(false)} />
@@ -1141,4 +1125,6 @@ export const Profile = observer(function Profile() {
       </DashboardLayout>
     </ProfileContainer>
   );
+
+  return <Layout headerAction={menuButton}>{content}</Layout>;
 });

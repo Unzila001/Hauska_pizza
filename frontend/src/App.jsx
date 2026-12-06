@@ -23,10 +23,13 @@ function App() {
         </Route>
 
         <Route element={<RequireAuth />}>
-          <Route element={<Layout />}>
-            <Route path="profile" element={<Profile />} />
-          </Route>
+          <Route path="profile" element={<Profile />} />
         </Route>
+
+        {/* Temporary dashboard preview for local development */}
+        {import.meta.env.DEV && (
+          <Route path="profile-preview" element={<Profile />} />
+        )}
 
         <Route element={<Layout />}>
           <Route index element={<Home />} />
@@ -34,11 +37,6 @@ function App() {
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="enjoy" element={<EnjoyPage />} />
-
-          {/* Temporary dashboard preview for local development */}
-          {import.meta.env.DEV && (
-            <Route path="profile-preview" element={<Profile />} />
-          )}
         </Route>
 
         {/* The admin dashboard now lives inside the profile page */}

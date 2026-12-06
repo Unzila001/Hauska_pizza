@@ -96,6 +96,21 @@ const Actions = styled.nav`
   }
 `;
 
+const GuestActions = styled.div`
+  display: contents;
+
+  @media (max-width: 380px) {
+    &[data-compact] {
+      display: grid;
+
+      > a {
+        height: 24px;
+        padding: 0 10px;
+      }
+    }
+  }
+`;
+
 const SignIn = styled(TextButton)`
   @media (max-width: 420px) {
     padding-inline: 8px;
@@ -174,7 +189,7 @@ const CartMotion = styled.div`
   will-change: transform;
 `;
 
-export const Header = observer(function Header() {
+export const Header = observer(function Header({ action }) {
   const count = state.cart.itemCount;
   const badgeText = count > 99 ? "99+" : count; // damn, imagine 99 pizzas
   const cartMotionRef = useRef(null);
@@ -226,14 +241,14 @@ export const Header = observer(function Header() {
               Profile
             </FilledAction>
           ) : (
-            <>
+            <GuestActions data-compact={action ? true : undefined}>
               <SignIn as={Link} to="/login">
                 Sign in
               </SignIn>
               <FilledAction as={Link} to="/register">
                 Register
               </FilledAction>
-            </>
+            </GuestActions>
           )}
           <CartMotion ref={cartMotionRef}>
             <Cart
@@ -248,6 +263,7 @@ export const Header = observer(function Header() {
               )}
             </Cart>
           </CartMotion>
+          {action}
         </Actions>
       </Inner>
     </HeaderBar>
