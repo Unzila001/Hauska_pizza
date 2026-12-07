@@ -12,6 +12,7 @@ import { observer } from "mobx-react-lite";
 import { state } from "@hauska/state";
 import { ChevronIcon } from "@hauska/icons";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { FavoriteButton } from "@hauska/favorites/FavoriteButton";
 import { CategoryButton } from "@hauska/CategoryButton";
 import {
   ALL_CATEGORY,
@@ -431,6 +432,8 @@ function MenuCard({ item }) {
         {item.tag && item.tag !== item.category && (
           <MediaTag>{item.tag}</MediaTag>
         )}
+
+        <FavoriteButton menuItemId={item.id} label={item.name} />
       </Media>
       <CardBody>
         <h3>{item.name}</h3>

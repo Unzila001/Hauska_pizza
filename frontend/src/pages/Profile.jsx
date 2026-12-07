@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { ActionButton } from "@hauska/ActionButton";
+import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { FavoriteButton } from "@hauska/favorites/FavoriteButton";
 import { Layout } from "@hauska/Layout";
 import { Container } from "@hauska/Skeleton";
 import {
@@ -352,6 +354,71 @@ const EmptyState = styled.div`
   gap: 16px;
 `;
 
+const FavoritesGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+`;
+
+const FavoriteCard = styled.article`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+`;
+
+const FavoriteImage = styled.img`
+  width: 100%;
+  aspect-ratio: 1.6 / 1;
+  object-fit: cover;
+`;
+
+const FavoritePlaceholder = styled.div`
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.6 / 1;
+  background: var(--blush);
+  color: var(--muted);
+  font-size: 12px;
+`;
+
+const FavoriteBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 0;
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+`;
+
+const FavoriteFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 18px 18px;
+
+  strong {
+    font-size: 16px;
+  }
+`;
+
 const OrdersHeaderRow = styled.div`
   display: flex;
   align-items: center;
@@ -668,6 +735,21 @@ export const Profile = observer(function Profile() {
       order.status === "cancelled" ||
       (order.status === "completed" && !isRecentCompletion(order)),
   );
+
+  const favoriteItems = state.favorites.ids
+    .map((menuItemId) => state.menu.getItem(menuItemId))
+    .filter(Boolean);
+
+  // Refresh favourites when the section is opened
+  useEffect(() => {
+    if (activeSection !== "favourites" || !state.auth.isAuthenticated) {
+      return;
+    }
+
+    state.favorites.load().catch((error) => {
+      console.error("Could not load favourites", error);
+    });
+  }, [activeSection]);
 
   const menuButton = (
     <MobileMenuButton
@@ -1045,18 +1127,67 @@ export const Profile = observer(function Profile() {
             <>
               <h2>My favourites</h2>
               <ContentSubtitle>
-                All your favourite pizzas in one place.
+                All your favourite menu items in one place.
               </ContentSubtitle>
 
-              {/* Display when there are no saved favourite */}
-              <EmptyState>
-                <HeartIcon size={48} />
+              {state.favorites.status === "loading" && (
+                <OrdersMessage>Loading favourites...</OrdersMessage>
+              )}
 
-                <h3>No favourites yet</h3>
-                <ContentSubtitle>
-                  You haven't added any favourite pizzas yet.
-                </ContentSubtitle>
-              </EmptyState>
+              {state.favorites.error && (
+                <OrdersMessage $error role="alert">
+                  {state.favorites.error}
+                </OrdersMessage>
+              )}
+
+              {state.favorites.status !== "loading" &&
+                !state.favorites.error &&
+                favoriteItems.length > 0 && (
+                  <FavoritesGrid>
+                    {favoriteItems.map((item) => (
+                      <FavoriteCard key={item.id}>
+                        <FavoriteButton
+                          menuItemId={item.id}
+                          label={item.name}
+                        />
+
+                        {item.image ? (
+                          <FavoriteImage src={item.image} alt={item.name} />
+                        ) : (
+                          <FavoritePlaceholder>
+                            Photo unavailable
+                          </FavoritePlaceholder>
+                        )}
+
+                        <FavoriteBody>
+                          <h3>{item.name}</h3>
+                          <p>{item.description}</p>
+                        </FavoriteBody>
+
+                        <FavoriteFooter>
+                          <strong>{formatPrice(item.priceCents)}</strong>
+                          <AddToCartButton
+                            menuItemId={item.id}
+                            label={item.name}
+                          />
+                        </FavoriteFooter>
+                      </FavoriteCard>
+                    ))}
+                  </FavoritesGrid>
+                )}
+
+              {state.favorites.status !== "loading" &&
+                !state.favorites.error &&
+                favoriteItems.length === 0 && (
+                  <EmptyState>
+                    <HeartIcon size={48} />
+
+                    <h3>No favourites yet</h3>
+                    <ContentSubtitle>
+                      You haven't added any favourite menu items yet.
+                    </ContentSubtitle>
+                  </EmptyState>
+                )}
             </>
           )}
 

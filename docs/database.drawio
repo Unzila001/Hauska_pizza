@@ -1,0 +1,69 @@
+<mxfile host="app.diagrams.net" modified="2026-12-07T00:00:00.000Z" agent="OpenCode" version="24.7.17" type="device">
+  <diagram id="hauska-database" name="Hauska Pizza Database">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Hauska Pizza — Database Schema" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="500" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="PK = primary key · FK = foreign key · dashed lines = application-level references" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#605852;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="700" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user" value="&lt;b style=&quot;font-size:16px&quot;&gt;user&lt;/b&gt;&lt;br&gt;&lt;br&gt;ID INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254) UNIQUE&lt;br&gt;userType INT&lt;br&gt;postalcode INT&lt;br&gt;Favorite JSON (legacy)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;point INT&lt;br&gt;city VARCHAR(50)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;hash VARCHAR(255)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="270" height="330" as="geometry" />
+        </mxCell>
+
+        <mxCell id="favorites" value="&lt;b style=&quot;font-size:16px&quot;&gt;favorites&lt;/b&gt;&lt;br&gt;&lt;br&gt;userId INT  &lt;b&gt;PK, FK&lt;/b&gt; → user.ID&lt;br&gt;menuItemId INT  &lt;b&gt;PK, FK&lt;/b&gt; → menu_items.id&lt;br&gt;createdAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="380" y="100" width="280" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="menu_items" value="&lt;b style=&quot;font-size:16px&quot;&gt;menu_items&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;name VARCHAR(100)&lt;br&gt;description VARCHAR(255)&lt;br&gt;priceCents INT&lt;br&gt;tag VARCHAR(50)&lt;br&gt;category VARCHAR(50)&lt;br&gt;itemType VARCHAR(20)&lt;br&gt;image VARCHAR(255)&lt;br&gt;canColor VARCHAR(20)&lt;br&gt;canAccent VARCHAR(20)&lt;br&gt;createdAt TIMESTAMP&lt;br&gt;updatedAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="270" height="330" as="geometry" />
+        </mxCell>
+
+        <mxCell id="orders" value="&lt;b style=&quot;font-size:16px&quot;&gt;orders&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;userId INT  → user.ID (logical)&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;city VARCHAR(50)&lt;br&gt;postalCode VARCHAR(10)&lt;br&gt;comment TEXT&lt;br&gt;orderType VARCHAR(20)&lt;br&gt;status VARCHAR(20)&lt;br&gt;totalPrice DECIMAL(10,2)&lt;br&gt;requestId CHAR(32) UNIQUE&lt;br&gt;createdAt TIMESTAMP&lt;br&gt;updatedAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="280" height="400" as="geometry" />
+        </mxCell>
+
+        <mxCell id="order_items" value="&lt;b style=&quot;font-size:16px&quot;&gt;order_items&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;orderId INT  &lt;b&gt;FK&lt;/b&gt; → orders.id&lt;br&gt;menuItemId INT → menu_items.id (logical)&lt;br&gt;quantity INT&lt;br&gt;size INT&lt;br&gt;toppingIds JSON" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="100" width="270" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="revision" value="&lt;b style=&quot;font-size:16px&quot;&gt;revision&lt;/b&gt;&lt;br&gt;&lt;br&gt;id TINYINT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;revision INT&lt;br&gt;updated_at TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="380" width="230" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="restaurant_settings" value="&lt;b style=&quot;font-size:16px&quot;&gt;restaurant_settings&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt; (always 1)&lt;br&gt;restaurantName VARCHAR(100)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;email VARCHAR(254)&lt;br&gt;address VARCHAR(150)&lt;br&gt;weekdayOpening TIME&lt;br&gt;weekdayClosing TIME&lt;br&gt;weekendOpening TIME&lt;br&gt;weekendClosing TIME&lt;br&gt;isRestaurantOpen BOOLEAN&lt;br&gt;acceptOnlineOrders BOOLEAN&lt;br&gt;pickupAvailable BOOLEAN&lt;br&gt;deliveryAvailable BOOLEAN&lt;br&gt;preparationTime INT&lt;br&gt;deliveryFee INT&lt;br&gt;minimumOrder INT&lt;br&gt;updatedAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="700" y="540" width="310" height="400" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user-orders" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=1;startFill=1;strokeColor=#666666;dashed=1;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2;entryX=0;entryY=0.2;" edge="1" parent="1" source="user" target="orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user-favorites" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=1;startFill=1;strokeColor=#b85450;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;entryX=0;entryY=0.35;" edge="1" parent="1" source="user" target="favorites">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="menu-favorites" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=1;startFill=1;strokeColor=#b85450;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2;entryX=0;entryY=0.75;" edge="1" parent="1" source="menu_items" target="favorites">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="orders-items" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=1;startFill=1;strokeColor=#d79b00;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="orders" target="order_items">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="menu-order-items" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=ERmany;startArrow=ERone;endFill=1;startFill=1;strokeColor=#82b366;dashed=1;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.85;entryX=0;entryY=0.85;" edge="1" parent="1" source="menu_items" target="order_items">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="&lt;b&gt;Relationships&lt;/b&gt;&lt;br&gt;• A user can have many orders and many favourites.&lt;br&gt;• Each favourite links one user to one menu item.&lt;br&gt;• An order has many order items.&lt;br&gt;• Order items reference menu items.&lt;br&gt;• restaurant_settings stores the single restaurant configuration row.&lt;br&gt;• revision tracks applied SQL migrations." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#ffffff;strokeColor=#cccccc;fontSize=13;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="900" width="600" height="170" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

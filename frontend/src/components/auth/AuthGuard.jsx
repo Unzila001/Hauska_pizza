@@ -7,8 +7,14 @@ export const GuestOnly = observer(function GuestOnly() {
   const { state: navigationState } = useLocation();
 
   if (state.auth.isAuthenticated) {
+    const requestedPath = navigationState?.returnTo;
     const destination =
-      navigationState?.returnTo === "/checkout" ? "/checkout" : "/profile";
+      typeof requestedPath === "string" &&
+      requestedPath.startsWith("/") &&
+      !requestedPath.startsWith("//")
+        ? requestedPath
+        : "/profile";
+
     return <Navigate to={destination} replace />;
   }
 

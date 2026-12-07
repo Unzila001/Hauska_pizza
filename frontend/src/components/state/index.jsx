@@ -1,7 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import { reaction } from "mobx";
 import localforage from "localforage";
-import { Auth, Cart, Menu, RestaurantSettings } from "./stores";
+import {
+  Auth,
+  Cart,
+  Favorites,
+  Menu,
+  RestaurantSettings,
+} from "./stores";
 
 function getStorageKey(store) {
   const [key] = Object.keys(store.default());
@@ -28,6 +34,9 @@ export class State {
     // Pass restaurant settings and menu data to the cart store
     this.cart = new Cart(this.restaurantSettings, this.menu);
 
+    // Keep the signed-in user's favourites in memory
+    this.favorites = new Favorites();
+
     // Store only the shopping cart in browser storage
     // Restaurant settings are stored in the MariaDB database
     this.persistent = [this.cart].map((store) => [getStorageKey(store), store]);
@@ -44,11 +53,25 @@ export class State {
       },
       { fireImmediately: true },
     );
+    const disposeFavorites = reaction(
+      () => this.auth.isAuthenticated,
+      (authenticated) => {
+        if (authenticated) {
+          this.favorites.load().catch((error) => {
+            console.error("Could not load favourites", error);
+          });
+        } else {
+          this.favorites.clear();
+        }
+      },
+      { fireImmediately: true },
+    );
 
-    this.disposers = [dispose];
+    this.disposers = [dispose, disposeFavorites];
 
     return () => {
       dispose();
+      disposeFavorites();
       this.disposers = [];
     };
   }

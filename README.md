@@ -144,6 +144,7 @@ and backend applications.
 Hauska_pizza/
 ├── api/          Express REST API and database integration
 ├── frontend/     React single-page application
+├── docs/         Database diagram and documentation assets
 └── README.md     Project documentation
 ```
 
@@ -936,6 +937,13 @@ MariaDB database.
 
 The Customer Profile includes a dedicated Favourites section.
 
+- Menu cards have a heart button for adding or removing a favourite.
+- Guests are asked to log in before saving a favourite.
+- Favourites are stored per user in the `favorites` database table.
+- The Favourites section lists all saved menu items with prices and
+  Add to Cart buttons.
+- Removing a favourite updates the heart button immediately.
+
 #### Change Password
 
 Registered customers can securely update their account password through the Change Password section.
@@ -1576,6 +1584,14 @@ Production:
 | GET    | `/api/v1/orders` | Retrieve the authenticated customer's orders | Authenticated         |
 | POST   | `/api/v1/orders` | Create a new customer order                  | Guest / Authenticated |
 
+### Favourite Routes
+
+| Method | Endpoint                          | Description                   | Access        |
+| ------ | --------------------------------- | ----------------------------- | ------------- |
+| GET    | `/api/v1/favorites`               | List the user's favourites    | Authenticated |
+| POST   | `/api/v1/favorites/:menuItemId`   | Add a menu item to favourites | Authenticated |
+| DELETE | `/api/v1/favorites/:menuItemId`   | Remove a favourite            | Authenticated |
+
 ### Administrator Routes
 
 All administrator routes require authentication
@@ -1826,7 +1842,7 @@ queries and a connection pool.
 
 ### Database Structure
 
-The database currently consists of six tables.
+The database currently consists of seven tables.
 
 | Table                 | Description                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------------- |
@@ -1834,16 +1850,43 @@ The database currently consists of six tables.
 | `menu_items`          | Stores menu products, descriptions, prices, categories and images                        |
 | `orders`              | Stores customer orders, contact information, delivery details, order totals and statuses |
 | `order_items`         | Stores individual products and quantities associated with customer orders                |
+| `favorites`           | Stores which menu items each customer has saved as favourites                            |
 | `restaurant_settings` | Stores restaurant information, opening hours and operational settings                    |
 | `revision`            | Tracks the current database migration revision                                           |
 
 ### Database Relationships
 
 - Registered customers can place multiple orders.
-- Guest order can be created withput a registered user account.
-- Each order can contain multiple orders.
+- Guest orders can be created without a registered user account.
+- Each order can contain multiple order items.
 - Order items reference menu products.
+- Registered customers can save multiple menu items as favourites.
+- A favourite links one customer to one menu item.
 - Restaurant settings are stored in a single configuration record.
+
+### Favorites Table
+
+The `favorites` table stores the many-to-many relationship between
+customers and menu items.
+
+| Field      | Description                                |
+| ---------- | ------------------------------------------ |
+| userId     | Customer ID, foreign key to `user.ID`      |
+| menuItemId | Menu item ID, foreign key to `menu_items.id` |
+| createdAt  | Timestamp when the item was favourited     |
+
+The composite primary key (`userId`, `menuItemId`) prevents duplicate
+favourites. Deleting a user or menu item removes the related favourites
+automatically through `ON DELETE CASCADE`.
+
+### Database Diagram
+
+The database diagram is available as a draw.io file:
+
+`docs/database.drawio`
+
+Open it with [draw.io](https://app.diagrams.net/) or the draw.io desktop
+application.
 
 ### Restaurant Settings Table
 
@@ -1892,6 +1935,7 @@ structure in a controlled and sequential manner.
 | 004      | Insert initial menu products             |
 | 005      | Add a unique order request identifier    |
 | 006      | Create the restaurant_settings table     |
+| 007      | Create the favorites table               |
 
 The revision table tracks the current migration version.
 
@@ -1987,6 +2031,7 @@ Backend automated tests cover:
 - Order validation schemas
 - Menu product validation schemas
 - Invalid order status rejection
+- Favourite service behaviour
 
 Run backend tests from the api directory:
 
@@ -2003,6 +2048,7 @@ Frontend automated tests cover:
 - Login form validation
 - Registration form validation
 - CategoryButton component functionality
+- Favourites store loading and optimistic updates
 
 Run frontend tests from the frontend directory:
 

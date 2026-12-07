@@ -2,6 +2,7 @@ import { useState } from "react";
 import styled from "styled-components";
 
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
+import { FavoriteButton } from "@hauska/favorites/FavoriteButton";
 import { BackLink } from "@hauska/BackLink";
 import { BackToTopButton } from "@hauska/BackToTopButton";
 import { CategoryButton } from "@hauska/CategoryButton";
@@ -237,6 +238,7 @@ function PizzaCards({ items }) {
       {items.map((pizza) => {
         return (
           <PizzaCard key={pizza.id}>
+            <FavoriteButton menuItemId={pizza.id} label={pizza.name} />
             {pizza.tag && pizza.tag !== pizza.category && (
               <Tag>{pizza.tag}</Tag>
             )}
@@ -263,6 +265,7 @@ function DrinkCards({ items }) {
     <PizzaGrid>
       {items.map((drink) => (
         <PizzaCard key={drink.id}>
+          <FavoriteButton menuItemId={drink.id} label={drink.name} />
           <Tag>Drink</Tag>
           {drink.image ? (
             <img src={drink.image} alt={drink.name} />
