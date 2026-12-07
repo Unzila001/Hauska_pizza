@@ -1881,12 +1881,12 @@ automatically through `ON DELETE CASCADE`.
 
 ### Database Diagram
 
-The database diagram is available as a draw.io file:
+![Hauska Pizza database schema](docs/database-diagram.png)
 
-`docs/database.drawio`
-
+The editable draw.io source is available at `docs/database.drawio`.
 Open it with [draw.io](https://app.diagrams.net/) or the draw.io desktop
-application.
+application. A vector version is also available at
+`docs/database-diagram.svg`.
 
 ### Restaurant Settings Table
 

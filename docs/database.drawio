@@ -8,11 +8,11 @@
         <mxCell id="title" value="Hauska Pizza — Database Schema" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#16120f;" vertex="1" parent="1">
           <mxGeometry x="40" y="30" width="500" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="PK = primary key · FK = foreign key · dashed lines = application-level references" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#605852;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="PK = primary key · FK = foreign key · UQ = unique · dashed lines = application-level references" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#605852;" vertex="1" parent="1">
           <mxGeometry x="40" y="65" width="700" height="24" as="geometry" />
         </mxCell>
 
-        <mxCell id="user" value="&lt;b style=&quot;font-size:16px&quot;&gt;user&lt;/b&gt;&lt;br&gt;&lt;br&gt;ID INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254) UNIQUE&lt;br&gt;userType INT&lt;br&gt;postalcode INT&lt;br&gt;Favorite JSON (legacy)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;point INT&lt;br&gt;city VARCHAR(50)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;hash VARCHAR(255)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+        <mxCell id="user" value="&lt;b style=&quot;font-size:16px&quot;&gt;user&lt;/b&gt;&lt;br&gt;&lt;br&gt;ID INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254) UQ&lt;br&gt;userType INT&lt;br&gt;postalcode INT&lt;br&gt;Favorite JSON (legacy)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;point INT&lt;br&gt;city VARCHAR(50)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;hash VARCHAR(255)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
           <mxGeometry x="40" y="100" width="270" height="330" as="geometry" />
         </mxCell>
 
@@ -24,7 +24,7 @@
           <mxGeometry x="40" y="520" width="270" height="330" as="geometry" />
         </mxCell>
 
-        <mxCell id="orders" value="&lt;b style=&quot;font-size:16px&quot;&gt;orders&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;userId INT  → user.ID (logical)&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;city VARCHAR(50)&lt;br&gt;postalCode VARCHAR(10)&lt;br&gt;comment TEXT&lt;br&gt;orderType VARCHAR(20)&lt;br&gt;status VARCHAR(20)&lt;br&gt;totalPrice DECIMAL(10,2)&lt;br&gt;requestId CHAR(32) UNIQUE&lt;br&gt;createdAt TIMESTAMP&lt;br&gt;updatedAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+        <mxCell id="orders" value="&lt;b style=&quot;font-size:16px&quot;&gt;orders&lt;/b&gt;&lt;br&gt;&lt;br&gt;id INT  &lt;b&gt;PK&lt;/b&gt;&lt;br&gt;userId INT  → user.ID (logical)&lt;br&gt;firstName VARCHAR(50)&lt;br&gt;lastName VARCHAR(50)&lt;br&gt;email VARCHAR(254)&lt;br&gt;phoneNumber VARCHAR(20)&lt;br&gt;adress VARCHAR(100)&lt;br&gt;city VARCHAR(50)&lt;br&gt;postalCode VARCHAR(10)&lt;br&gt;comment TEXT&lt;br&gt;orderType VARCHAR(20)&lt;br&gt;status VARCHAR(20)&lt;br&gt;totalPrice DECIMAL(10,2)&lt;br&gt;requestId CHAR(32) UQ&lt;br&gt;createdAt TIMESTAMP&lt;br&gt;updatedAt TIMESTAMP" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
           <mxGeometry x="700" y="100" width="280" height="400" as="geometry" />
         </mxCell>
 

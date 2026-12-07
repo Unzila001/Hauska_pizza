@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+<rect width="1600" height="1200" fill="#ffffff"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#6b625d"/>
+</marker>
+</defs>
+<text x="40" y="48" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="700" fill="#16120f">Hauska Pizza — Database Schema</text>
+<text x="40" y="76" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#605852">PK = primary key · FK = foreign key · UQ = unique · dashed line = application-level reference</text>
+<path d="M 350 300 L 760 300" fill="none" stroke="#6b625d" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+<text x="555" y="290" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#605852" stroke="#ffffff" stroke-width="5" paint-order="stroke">1 : N</text>
+<path d="M 350 220 L 370 220 L 370 160 L 390 160" fill="none" stroke="#6b625d" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+<text x="370" y="140" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#605852" stroke="#ffffff" stroke-width="5" paint-order="stroke">1 : N</text>
+<path d="M 350 600 L 370 600 L 370 280 L 550 280 L 550 260" fill="none" stroke="#6b625d" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="455" y="270" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#605852" stroke="#ffffff" stroke-width="5" paint-order="stroke">1 : N</text>
+<path d="M 1100 250 L 1150 250" fill="none" stroke="#6b625d" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1125" y="240" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#605852" stroke="#ffffff" stroke-width="5" paint-order="stroke">1 : N</text>
+<path d="M 40 650 L 20 650 L 20 105 L 1305 105 L 1305 130" fill="none" stroke="#6b625d" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+<text x="700" y="96" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#605852" stroke="#ffffff" stroke-width="5" paint-order="stroke">1 : N</text>
+<rect x="40" y="130" width="310" height="314" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+<text x="56" y="157" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">user</text>
+<text x="56" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">ID</text>
+<text x="200" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="334" y="185" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="52" y1="192" x2="338" y2="192" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">firstName</text>
+<text x="200" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="52" y1="214" x2="338" y2="214" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">lastName</text>
+<text x="200" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="52" y1="236" x2="338" y2="236" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">email</text>
+<text x="200" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(254)</text>
+<text x="334" y="251" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">UQ</text>
+<line x1="52" y1="258" x2="338" y2="258" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">userType</text>
+<text x="200" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="52" y1="280" x2="338" y2="280" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">postalcode</text>
+<text x="200" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="52" y1="302" x2="338" y2="302" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">Favorite</text>
+<text x="200" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">JSON</text>
+<text x="334" y="317" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">legacy</text>
+<line x1="52" y1="324" x2="338" y2="324" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="339" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">phoneNumber</text>
+<text x="200" y="339" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="52" y1="346" x2="338" y2="346" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">point</text>
+<text x="200" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="52" y1="368" x2="338" y2="368" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="383" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">city</text>
+<text x="200" y="383" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="52" y1="390" x2="338" y2="390" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="405" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">adress</text>
+<text x="200" y="405" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(100)</text>
+<line x1="52" y1="412" x2="338" y2="412" stroke="#6c8ebf" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="427" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">hash</text>
+<text x="200" y="427" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(255)</text>
+<rect x="390" y="130" width="320" height="116" rx="10" fill="#f8cecc" stroke="#b85450" stroke-width="2"/>
+<text x="406" y="157" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">favorites</text>
+<text x="406" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">userId</text>
+<text x="550" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="694" y="185" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#b85450">PK, FK</text>
+<line x1="402" y1="192" x2="698" y2="192" stroke="#b85450" stroke-opacity="0.22" stroke-width="1"/>
+<text x="406" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">menuItemId</text>
+<text x="550" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="694" y="207" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#b85450">PK, FK</text>
+<line x1="402" y1="214" x2="698" y2="214" stroke="#b85450" stroke-opacity="0.22" stroke-width="1"/>
+<text x="406" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">createdAt</text>
+<text x="550" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<rect x="40" y="520" width="310" height="314" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+<text x="56" y="547" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">menu_items</text>
+<text x="56" y="575" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">id</text>
+<text x="200" y="575" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="334" y="575" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="52" y1="582" x2="338" y2="582" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="597" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">name</text>
+<text x="200" y="597" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(100)</text>
+<line x1="52" y1="604" x2="338" y2="604" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="619" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">description</text>
+<text x="200" y="619" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(255)</text>
+<line x1="52" y1="626" x2="338" y2="626" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="641" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">priceCents</text>
+<text x="200" y="641" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="52" y1="648" x2="338" y2="648" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="663" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">tag</text>
+<text x="200" y="663" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="52" y1="670" x2="338" y2="670" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="685" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">category</text>
+<text x="200" y="685" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="52" y1="692" x2="338" y2="692" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="707" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">itemType</text>
+<text x="200" y="707" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="52" y1="714" x2="338" y2="714" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="729" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">image</text>
+<text x="200" y="729" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(255)</text>
+<line x1="52" y1="736" x2="338" y2="736" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="751" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">canColor</text>
+<text x="200" y="751" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="52" y1="758" x2="338" y2="758" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="773" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">canAccent</text>
+<text x="200" y="773" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="52" y1="780" x2="338" y2="780" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">createdAt</text>
+<text x="200" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<line x1="52" y1="802" x2="338" y2="802" stroke="#82b366" stroke-opacity="0.22" stroke-width="1"/>
+<text x="56" y="817" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">updatedAt</text>
+<text x="200" y="817" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<rect x="760" y="130" width="340" height="402" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="2"/>
+<text x="776" y="157" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">orders</text>
+<text x="776" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">id</text>
+<text x="940" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1084" y="185" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="772" y1="192" x2="1088" y2="192" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">userId</text>
+<text x="940" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1084" y="207" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#8a6d1a">logical</text>
+<line x1="772" y1="214" x2="1088" y2="214" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">firstName</text>
+<text x="940" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="772" y1="236" x2="1088" y2="236" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">lastName</text>
+<text x="940" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="772" y1="258" x2="1088" y2="258" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">email</text>
+<text x="940" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(254)</text>
+<line x1="772" y1="280" x2="1088" y2="280" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">phoneNumber</text>
+<text x="940" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="772" y1="302" x2="1088" y2="302" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">adress</text>
+<text x="940" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(100)</text>
+<line x1="772" y1="324" x2="1088" y2="324" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="339" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">city</text>
+<text x="940" y="339" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(50)</text>
+<line x1="772" y1="346" x2="1088" y2="346" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">postalCode</text>
+<text x="940" y="361" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(10)</text>
+<line x1="772" y1="368" x2="1088" y2="368" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="383" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">comment</text>
+<text x="940" y="383" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TEXT</text>
+<line x1="772" y1="390" x2="1088" y2="390" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="405" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">orderType</text>
+<text x="940" y="405" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="772" y1="412" x2="1088" y2="412" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="427" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">status</text>
+<text x="940" y="427" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="772" y1="434" x2="1088" y2="434" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="449" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">totalPrice</text>
+<text x="940" y="449" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">DECIMAL(10,2)</text>
+<line x1="772" y1="456" x2="1088" y2="456" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="471" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">requestId</text>
+<text x="940" y="471" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">CHAR(32)</text>
+<text x="1084" y="471" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">UQ</text>
+<line x1="772" y1="478" x2="1088" y2="478" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="493" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">createdAt</text>
+<text x="940" y="493" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<line x1="772" y1="500" x2="1088" y2="500" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="515" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">updatedAt</text>
+<text x="940" y="515" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<rect x="1150" y="130" width="310" height="182" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="2"/>
+<text x="1166" y="157" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">order_items</text>
+<text x="1166" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">id</text>
+<text x="1310" y="185" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1444" y="185" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="1162" y1="192" x2="1448" y2="192" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">orderId</text>
+<text x="1310" y="207" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1444" y="207" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#b85450">FK</text>
+<line x1="1162" y1="214" x2="1448" y2="214" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">menuItemId</text>
+<text x="1310" y="229" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1444" y="229" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#8a6d1a">logical</text>
+<line x1="1162" y1="236" x2="1448" y2="236" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">quantity</text>
+<text x="1310" y="251" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="1162" y1="258" x2="1448" y2="258" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">size</text>
+<text x="1310" y="273" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="1162" y1="280" x2="1448" y2="280" stroke="#d79b00" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">toppingIds</text>
+<text x="1310" y="295" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">JSON</text>
+<rect x="1150" y="370" width="250" height="116" rx="10" fill="#f5f5f5" stroke="#666666" stroke-width="2"/>
+<text x="1166" y="397" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">revision</text>
+<text x="1166" y="425" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">id</text>
+<text x="1290" y="425" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TINYINT</text>
+<text x="1384" y="425" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="1162" y1="432" x2="1388" y2="432" stroke="#666666" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="447" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">revision</text>
+<text x="1290" y="447" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="1162" y1="454" x2="1388" y2="454" stroke="#666666" stroke-opacity="0.22" stroke-width="1"/>
+<text x="1166" y="469" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">updated_at</text>
+<text x="1290" y="469" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<rect x="760" y="600" width="350" height="424" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="2"/>
+<text x="776" y="627" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#16120f">restaurant_settings</text>
+<text x="776" y="655" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">id</text>
+<text x="940" y="655" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<text x="1094" y="655" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#6c8ebf">PK</text>
+<line x1="772" y1="662" x2="1098" y2="662" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="677" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">restaurantName</text>
+<text x="940" y="677" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(100)</text>
+<line x1="772" y1="684" x2="1098" y2="684" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="699" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">phoneNumber</text>
+<text x="940" y="699" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(20)</text>
+<line x1="772" y1="706" x2="1098" y2="706" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="721" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">email</text>
+<text x="940" y="721" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(254)</text>
+<line x1="772" y1="728" x2="1098" y2="728" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="743" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">address</text>
+<text x="940" y="743" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">VARCHAR(150)</text>
+<line x1="772" y1="750" x2="1098" y2="750" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="765" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">weekdayOpening</text>
+<text x="940" y="765" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIME</text>
+<line x1="772" y1="772" x2="1098" y2="772" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="787" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">weekdayClosing</text>
+<text x="940" y="787" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIME</text>
+<line x1="772" y1="794" x2="1098" y2="794" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="809" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">weekendOpening</text>
+<text x="940" y="809" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIME</text>
+<line x1="772" y1="816" x2="1098" y2="816" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="831" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">weekendClosing</text>
+<text x="940" y="831" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIME</text>
+<line x1="772" y1="838" x2="1098" y2="838" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="853" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">isRestaurantOpen</text>
+<text x="940" y="853" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">BOOLEAN</text>
+<line x1="772" y1="860" x2="1098" y2="860" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="875" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">acceptOnlineOrders</text>
+<text x="940" y="875" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">BOOLEAN</text>
+<line x1="772" y1="882" x2="1098" y2="882" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="897" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">pickupAvailable</text>
+<text x="940" y="897" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">BOOLEAN</text>
+<line x1="772" y1="904" x2="1098" y2="904" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="919" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">deliveryAvailable</text>
+<text x="940" y="919" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">BOOLEAN</text>
+<line x1="772" y1="926" x2="1098" y2="926" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="941" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">preparationTime</text>
+<text x="940" y="941" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="772" y1="948" x2="1098" y2="948" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="963" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">deliveryFee</text>
+<text x="940" y="963" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="772" y1="970" x2="1098" y2="970" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="985" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">minimumOrder</text>
+<text x="940" y="985" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">INT</text>
+<line x1="772" y1="992" x2="1098" y2="992" stroke="#d6b656" stroke-opacity="0.22" stroke-width="1"/>
+<text x="776" y="1007" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#16120f">updatedAt</text>
+<text x="940" y="1007" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">TIMESTAMP</text>
+<rect x="40" y="900" width="650" height="190" rx="10" fill="#ffffff" stroke="#d9d4d0" stroke-width="1.5"/>
+<text x="60" y="930" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#16120f">Relationships</text>
+<text x="60" y="960" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• A user can place many orders and save many favourites.</text>
+<text x="60" y="980" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• A favourite links one user to one menu item (composite primary key).</text>
+<text x="60" y="1000" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• An order contains many order items.</text>
+<text x="60" y="1020" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• Order items reference menu items.</text>
+<text x="60" y="1040" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• restaurant_settings stores the single restaurant configuration row.</text>
+<text x="60" y="1060" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#605852">• revision tracks the applied SQL migration revision.</text>
+<text x="40" y="1135" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#8a817a">Source: docs/database.drawio · edit the .drawio file to update this diagram.</text>
+</svg>

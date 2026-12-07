@@ -7,18 +7,18 @@ import { state } from "@hauska/state";
 
 const Button = styled.button`
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   z-index: 4;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.94);
   color: ${({ $active }) => ($active ? "var(--accent)" : "var(--ink)")};
-  box-shadow: 0 3px 12px rgba(22, 18, 15, 0.16);
+  box-shadow: 0 2px 8px rgba(22, 18, 15, 0.14);
   cursor: pointer;
   transition:
     color 160ms ease,
@@ -68,9 +68,7 @@ export const FavoriteButton = observer(function FavoriteButton({
       await state.favorites.toggle(menuItemId);
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "Unable to update favourites.",
+        error instanceof Error ? error.message : "Unable to update favourites.",
       );
     } finally {
       setSaving(false);
@@ -89,7 +87,7 @@ export const FavoriteButton = observer(function FavoriteButton({
       title={active ? "Remove from favourites" : "Add to favourites"}
       onClick={handleClick}
     >
-      <HeartIcon size={18} />
+      <HeartIcon size={24} />
     </Button>
   );
 });
