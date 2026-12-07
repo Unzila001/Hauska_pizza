@@ -983,18 +983,22 @@ On desktop devices:
 - Sidebar navigation.
 - Dedicated content area.
 - Organized profile forms and account sections.
+- Personal information and change password forms have a
+  maximum width of 36rem for improved readability.
 
 On mobile devices:
 
-- Hamburger menu for opening the profile navigation.
-- Slide-out sidebar navigation.
+- Hamburger menu integrated into the main website header.
+- Hamburger button positioned next to the shopping cart.
+- Right-side slide-out sidebar navigation.
 - Background overlay when the sidebar is open.
-- Close button for dismissing the sidebar.
-- Close button remains accessible when scrolling.
+- Hamburger icon changes to a close icon when the sidebar is open.
+- Sidebar closes when clicking outside the navigation panel.
 - Automatic sidebar closing after selecting a section.
 - Responsive personal information forms.
 - Responsive password management forms.
 - Accessible buttons and input fields.
+- Improved header layout on smaller mobile screens.
 - Layout adapted to smaller screen sizes.
 
 ### Admin Dashboard
@@ -1307,10 +1311,13 @@ mobile devices.
 
 ##### Mobile Layout
 
-- Hamburger menu for opening the navigation sidebar.
-- Slide-out sidebar with background overlay.
-- Accessible sidebar close button.
+- Hamburger menu integrated into the main website header.
+- Hamburger button positioned next to the shopping cart.
+- Right-side slide-out navigation sidebar with background overlay.
+- Hamburger icon changes to a close icon when the sidebar is open.
+- Sidebar closes when clicking outside the navigation panel.
 - Automatic sidebar closing after selecting a section.
+- Improved header layout on smaller mobile screens.
 - Responsive dashboard statistics cards.
 - Single-column statistics layout on very narrow screens.
 - Horizontally scrollable management tables.
@@ -1322,150 +1329,942 @@ mobile devices.
 - Responsive order details dialogs.
 - Accessible Save Changes and Cancel buttons.
 
-The responsive layout allows administrators to manage
-restaurant operations from both desktop and mobile devices.
+The responsive layout allows administrators to manage restaurant operations
+from desktop, tablet and mobile devices.
 
 ## Backend Order Validation
 
-The backend independently validates customer orders according to the current restaurant settings.
+Hauska Pizza server-side order validation to ensure that customer orders comply with restaurant's
+operational settings and pricing requirements.
 
-- Restaurant operational status validation.
-- Online ordering availability validation.
-- Delivery and pickup availability validation.
-- Menu item and price validation.
-- Minimum delivery order validation.
-- Server-side delivery fee and total price calculation.
+The backend independently validates incoming order requests before storing orders in the MariaDB database.
 
-This prevents customers from bypassing restaurant ordering restrictions or submitting manipulated
-order totals through frontend data.
+### Restaurant Availability Validation
+
+The backend checks:
+
+- Whether restaurant is open
+- Whether online ordering is enabled.
+- Whether delivery is available for delivery orders.
+- Whether pickup is available for pickup orders.
+
+Orders that donot comply with current restaurant settings are rejected.
+
+### Product Validation
+
+The backend validates:
+
+- Menu product identification numbers.
+- Existence of selected menu products.
+- Product quantities
+- Product prices retrieved from the database.
+
+Invalid and nonexistent menu products are rejected.
+
+### Order Price Validation
+
+The backend calculates the expected order total using menu prices retrieved from the database
+and application restaurant settings.
+
+The validation includes:
+
+- Product prices
+- Order product quantities
+- Order subtotal
+- Application delivery charges
+- Expected final order total
+
+The backend compares the calculated total with the submitted order total.
+
+Requests containing incorrect order totals are rejected.
+
+### Minimum Delivery Order Validation
+
+Delivery orders must satisfy the minimum order amount configured by the restaurant administrator.
+
+The minimum delivery order amount is retriebed from the restaurant_settings database table.
+
+Orders below the required minimum amount are rejected.
+
+This restriction doesnot apply to pickup orders.
+
+### Delivery Charge Validation
+
+The backend retrieves the current delivery charge from the restaurant settings.
+
+The delivery charge is included when validation delivery order totals.
+
+Pickup orders donot include a delivery charge.
+
+### Customer Information Validation
+
+The backend validates the customer information required for order processing.
+
+The validate includes:
+
+- Required customer contact information
+- Required delivery address information for delivery orders.
+- Valid order request structure.
+- Authentication information when applicable.
+
+Zod Validation schemas are used to validate incoming request data.
+
+### Duplicate Order Prevention
+
+Orders requests support a unique request identifier to help prevent duplicate order creation
+when a request is submitted again.
+
+### Database Integration
+
+Successfully validated orders are stored in the MariaDB database.
+
+Order information is stored in the orders table, while individual ordered products are stored
+in the order_items table.
+
+### Security Benefits
+
+Server-side ordere validation provides an additional layer of protection against:
+
+- Manipulated frontend prices.
+- Invalid manu product identification numbers
+- Incorrect delivery charges
+- Order below the minimum delivery amount
+- Orders submitted when ordering services are unavailable
+- Invalid customer information
+
+The backend doesnot rely solely on frontend validation when accepting customer orders.
+It also relies on server-side validation and information retrieved directly from database.
 
 ## Authentication and Session Management
 
-Authentication uses a JWT stored in an HttpOnly cookie. Frontend requests send
-credentials with `credentials: "include"`, and `GET /auth/me` restores the
-session on page load.
+Hauska Pizza uses JSON Web Tokens (JWT), HTTP-only cookies and server-side authentication
+middleware to manage user authentication and access control.
+
+### Password Security
+
+- Passwords are hashed using bcryptjs before database storage.
+- Passwords are not stored as plain text.
+- Login credentials are verified by the backend.
+- Password changes require verification of the current password.
+- Updated passwords are hashed before database storage.
+
+### JWT Authentication
+
+After successful login, the backend generates a signed JSON Web Token.
+
+The token is used to identify the authenticated user when accessing protected API endpoints.
+
+- JWT tokens are signed using a server-side secret.
+- Token expiration is configurable through environment variables.
+- Invalid or expired tokens are rejected.
+- Authentication secrets are stored in the backend environment file.
+
+### Cookie-Based Authentication
+
+Authentication tokens are stored in HTTP-only cookies.
+
+- HTTP-only cookies prevent direct access to authentication
+  tokens through client-side JavaScript.
+- Frontend API requests include credentials when required.
+- Secure cookies are enabled in the production environment.
+- SameSite cookie settings are configurable.
+- Production authentication requests use HTTPS.
+
+### Session Restoration
+
+When the application loads or refreshes, the frontend checks the existing
+authentication session through:
+
+`GET /api/v1/auth/me`
+
+If the session is valid, the backend returns the authenticated
+user's information.
+
+The frontend uses MobX to manage the authenticated user's state and restore
+access to account-specific functionality.
+
+If the session is invalid or expired, protected functionality requires the user to log in again.
+
+### Authentication Middleware
+
+The backend uses authentication middleware to protect API endpoints that require authenticated access.
+
+The middleware verifies authentication tokens before allowing access to protected resources.
+
+Unauthenticated requests to protected endpoints are rejected with HTTP status code 401 (Unauthorized).
+
+### Administrator Authorization
+
+Administrator access is controlled through role-based authorization.
+
+The application supports two authenticated user roles:
+
+- userType 1: Customer.
+- userType 2: Administrator.
+
+Administrator permissions are verified against the user information stored in the MariaDB database.
+
+Authenticated customers without administrator permissions are prevented from accessing administrative API endpoints.
+
+Unauthorized administrative requests are rejected with HTTP status code 403 (Forbidden).
+
+### Logout and Session Termination
+
+When a user logs out:
+
+- The frontend sends a logout request to the backend.
+- The authentication cookie is cleared.
+- The authenticated user state is cleared.
+- Access to protected account functionality is removed.
+
+### Environment-Based Security Configuration
+
+Authentication and security settings are configured through backend environment variables.
+
+These include:
+
+- JWT_SECRET
+- JWT_EXPIRES_IN
+- COOKIE_SECURE
+- COOKIE_SAME_SITE
+- CORS_ORIGIN
+
+The production environment uses HTTPS and secure cookies to protect authentication communication.
+
+Sensitive configuration values are not included in the project documentation or committed to the repository.
 
 ## API routes
 
-### Auth
+Hauska Pizza uses a RESTful API developed with Node.js
+and Express.js.
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout`
-- `GET /api/v1/auth/me`
-- `PATCH /api/v1/auth/me` — update profile
-- `PATCH /api/v1/auth/password` — change password
+The API handles communication between the React frontend
+and the MariaDB database through backend routes,
+controllers, services and models.
 
-### Menu and orders
+### API Base URLs
 
-- `GET /api/v1/menu`
-- `GET /api/v1/orders` — current customer's orders
-- `POST /api/v1/orders`
+Local development:
 
-### Admin
+`http://localhost:3000/api/v1`
 
-- `GET /api/v1/admin/customers`
-- `GET /api/v1/admin/orders`
-- `GET /api/v1/admin/orders/:id` — order details with items
-- `PATCH /api/v1/admin/orders/:id/status`
-- `GET /api/v1/admin/menu`
-- `POST /api/v1/admin/menu`
-- `PATCH /api/v1/admin/menu/:id`
-- `DELETE /api/v1/admin/menu/:id`
-- `POST /api/v1/admin/uploads/menu` — upload a menu image
+Production:
 
-### Health
+`https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/v1`
 
-- `GET /api/v1/health`
+### Authentication Routes
 
-## User roles
+| Method | Endpoint                | Description                             | Access        |
+| ------ | ----------------------- | --------------------------------------- | ------------- |
+| POST   | `/api/v1/auth/register` | Register a new customer                 | Public        |
+| POST   | `/api/v1/auth/login`    | Authenticate a user                     | Public        |
+| POST   | `/api/v1/auth/logout`   | Clear the authentication cookie         | User          |
+| GET    | `/api/v1/auth/me`       | Retrieve authenticated user information | Authenticated |
+| PATCH  | `/api/v1/auth/me`       | Update customer profile information     | Authenticated |
+| PATCH  | `/api/v1/auth/password` | Change account password                 | Authenticated |
 
-`userType` controls access: `1` = customer, `2` = admin.
+### Menu Routes
 
-Admin accounts see an **Admin Dashboard** group in the profile sidebar. Admin
-sections render in the same page as the customer sections; there is no separate
-admin page.
+| Method | Endpoint       | Description                      | Access |
+| ------ | -------------- | -------------------------------- | ------ |
+| GET    | `/api/v1/menu` | Retrieve available menu products | Public |
+
+### Order Routes
+
+| Method | Endpoint         | Description                                  | Access                |
+| ------ | ---------------- | -------------------------------------------- | --------------------- |
+| GET    | `/api/v1/orders` | Retrieve the authenticated customer's orders | Authenticated         |
+| POST   | `/api/v1/orders` | Create a new customer order                  | Guest / Authenticated |
+
+### Administrator Routes
+
+All administrator routes require authentication
+and administrator permissions.
+
+#### Customer Management
+
+| Method | Endpoint                  | Description                   |
+| ------ | ------------------------- | ----------------------------- |
+| GET    | `/api/v1/admin/customers` | Retrieve registered customers |
+
+#### Order Management
+
+| Method | Endpoint                          | Description                                 |
+| ------ | --------------------------------- | ------------------------------------------- |
+| GET    | `/api/v1/admin/orders`            | Retrieve all customer orders                |
+| GET    | `/api/v1/admin/orders/:id`        | Retrieve order details and ordered products |
+| PATCH  | `/api/v1/admin/orders/:id/status` | Update order status                         |
+
+#### Menu Management
+
+| Method | Endpoint                     | Description                               |
+| ------ | ---------------------------- | ----------------------------------------- |
+| GET    | `/api/v1/admin/menu`         | Retrieve menu products for administration |
+| POST   | `/api/v1/admin/menu`         | Create a new menu product                 |
+| PATCH  | `/api/v1/admin/menu/:id`     | Update an existing menu product           |
+| DELETE | `/api/v1/admin/menu/:id`     | Delete a menu product                     |
+| POST   | `/api/v1/admin/uploads/menu` | Upload a menu product image               |
+
+### Restaurant Settings Routes
+
+| Method | Endpoint                 | Description                          | Access        |
+| ------ | ------------------------ | ------------------------------------ | ------------- |
+| GET    | `/api/v1/settings`       | Retrieve current restaurant settings | Public        |
+| PATCH  | `/api/v1/admin/settings` | Update restaurant settings           | Administrator |
+
+Restaurant settings endpoints provide access to:
+
+- Restaurant contact information.
+- Opening hours.
+- Restaurant operational status.
+- Online ordering availability.
+- Pickup and delivery availability.
+- Estimated preparation time.
+- Delivery charges.
+- Minimum delivery order amount.
+
+### Health Check Route
+
+| Method | Endpoint         | Description                    | Access |
+| ------ | ---------------- | ------------------------------ | ------ |
+| GET    | `/api/v1/health` | Check backend API availability | Public |
+
+### HTTP Methods
+
+The API uses standard HTTP methods:
+
+- GET: Retrieve information.
+- POST: Create resources or submit requests.
+- PATCH: Update existing resources.
+- DELETE: Remove resources.
+
+### HTTP Status Codes
+
+The backend uses standard HTTP status codes
+to communicate request results.
+
+| Status Code | Description                              |
+| ----------- | ---------------------------------------- |
+| 200         | Successful request                       |
+| 201         | Resource successfully created            |
+| 400         | Invalid request or validation error      |
+| 401         | Authentication required                  |
+| 403         | Insufficient access permissions          |
+| 404         | Requested resource not found             |
+| 409         | Request conflicts with application rules |
+| 500         | Internal server error                    |
+
+### API Security
+
+The backend protects API endpoints through:
+
+- JWT authentication.
+- HTTP-only authentication cookies.
+- Role-based authorization.
+- Zod request validation.
+- Parameterized database queries.
+- Server-side order and price validation.
+- Configured CORS policies.
+- HTTPS communication in production.
+
+## User Roles and Permissions
+
+Hauska Pizza supports three levels of application access:
+
+- Guest visitors.
+- Registered customers.
+- Restaurant administrators.
+
+Access to application functionality depends on the user's authentication status
+and assigned role.
+
+### Role Identification
+
+Registered user roles are stored in the userType field of the user table in MariaDB database.
+
+| User Type | Role                |
+| --------- | ------------------- |
+| 1         | Registered Customer |
+| 2         | Administrator       |
+
+Guest visitors donot require a registered account.
+
+### Roles and Permissions
+
+| Functionality               | Guest | Customer | Administrator |
+| --------------------------- | ----- | -------- | ------------- |
+| View homepage               | Yes   | Yes      | Yes           |
+| Browse menu                 | Yes   | Yes      | Yes           |
+| Search and filter menu      | Yes   | Yes      | Yes           |
+| Add products to cart        | Yes   | Yes      | Yes           |
+| Place pickup orders         | Yes   | Yes      | Yes           |
+| Place delivery orders       | Yes   | Yes      | Yes           |
+| Access Customer Profile     | No    | Yes      | Yes           |
+| Update personal information | No    | Yes      | Yes           |
+| Change password             | No    | Yes      | Yes           |
+| View personal order history | No    | Yes      | Yes           |
+| Access Admin Dashboard      | No    | No       | Yes           |
+| View restaurant statistics  | No    | No       | Yes           |
+| Manage menu products        | No    | No       | Yes           |
+| Manage customer orders      | No    | No       | Yes           |
+| View registered customers   | No    | No       | Yes           |
+| View sales reports          | No    | No       | Yes           |
+| Manage restaurant settings  | No    | No       | Yes           |
+
+Order placement is subject to the current restaurant
+settings and backend validation rules.
+
+### Administrator Access
+
+Administrators have access to both customer functionality
+and restaurant management functionality.
+
+The Admin Dashboard is integrated into the Customer
+Profile rather than implemented as a separate page.
+
+Administrator sections are displayed in the dashboard
+navigation sidebar when the authenticated user has
+administrator permissions.
+
+### Role Assignment
+
+Newly registered users are assigned the customer role by default.
+
+Any authorized database administrator can assign administrator permissions
+using the following SQL command:
 
 ```sql
--- Make a user admin
-UPDATE `user` SET `userType` = 2 WHERE `email` = 'user@example.com';
-
--- Make a user a customer
-UPDATE `user` SET `userType` = 1 WHERE `email` = 'user@example.com';
+UPDATE `user`
+SET `userType` = 2
+WHERE `email` = 'user@example.com';
 ```
 
-Reload the page after changing a role.
+To restore customer permissions:
+
+```sql
+UPDATE `user`
+SET `userType` = 1
+WHERE `email` = 'user@example.com';
+```
+
+Replace the example email address with the registered
+user's email address.
+
+Reload the application after changing user permissions.
+
+### Access Control and Security
+
+User permissions are enforced at both frontend and backend levels.
+
+- The frontend displays functionality according to the authenticated user's role.
+- Backend authentication middleware verifies user identity.
+- Administrator authorization is verified against the user role stored in the database.
+- Unauthenticated requests to protected endpoints are rejected.
+- Customers cannot access administrator API endpoints.
+
+The application doesnot implement a seperate restaurant staff role. Restaurant management
+permissions are assigned exclusively to administrators.
 
 ## Uploads
 
-Menu images are stored in `api/uploads/menu` and served from `/uploads`.
-JPEG, PNG, and WebP files are accepted up to 5 MB. GIF and video uploads are
-rejected.
+Hauska Pizza supports image uploads for menu products through Admin Dashboard.
+
+### Image Upload Functionality
+
+Administrators can upload product images when creating or updating menu products.
+
+Uploaded images are displayed in the relevant customer-facing menu section.
+
+### Supported File Formats
+
+The application accepts the following image formats:
+
+- JPEG
+- PNG
+- WebP
+
+The maximum permitted file size is 5 MB.
+
+Unsupported file formats, including GIF and videos files are rejected
+
+### Image Storage
+
+Uploaded menu images are stored in the following backend directory:
+
+`api/uploads/menu`
+
+The backend serves uploaf images through the `/uploads` URL path.
+
+### Image Upload API
+
+| Method | Endpoint                     | Access        |
+| ------ | ---------------------------- | ------------- |
+| POST   | `/api/v1/admin/uploads/menu` | Administrator |
+
+### Upload Security
+
+- Image uploads require administrator permissions.
+- Uploaded file formats are validated.
+- Maximum file size restrictions are enforced.
+
+### Production Environment
+
+In the Azure production environment, Apache forwards requests for uploaded images to
+Express backend.
+
+This allows uploaded menu images to be accessed through the application's HTTPS domain.
 
 ## Database
 
-## Database
+The application uses MariaDB as its relational databse management system.
 
-The application uses MariaDB for persistent data storage.
+The database stores customer information, authentication data, menu products, customer orders
+and restaurant settings.
 
-Database migrations are located in `api/migrations` and
-are executed automatically when the backend starts.
+The Express backend communicates with the database through database models, parameterized SQL
+queries and a connection pool.
 
-The database currently includes the following tables:
+### Database Structure
 
-- `user` — registered users and account information.
-- `menu_items` — pizzas, drinks and product information.
-- `orders` — customer orders and order information.
-- `order_items` — individual products associated with orders.
-- `restaurant_settings` — restaurant information and operational settings.
-- `revision` — tracks applied database migrations.
+The database currently consists of six tables.
 
-New migrations must use sequential revision numbers.
+| Table                 | Description                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `user`                | Stores registered users, customer information, password hashes and user roles            |
+| `menu_items`          | Stores menu products, descriptions, prices, categories and images                        |
+| `orders`              | Stores customer orders, contact information, delivery details, order totals and statuses |
+| `order_items`         | Stores individual products and quantities associated with customer orders                |
+| `restaurant_settings` | Stores restaurant information, opening hours and operational settings                    |
+| `revision`            | Tracks the current database migration revision                                           |
 
-The database migrations also initialize the default menu
-products and restaurant settings.
+### Database Relationships
 
-## Tests
+- Registered customers can place multiple orders.
+- Guest order can be created withput a registered user account.
+- Each order can contain multiple orders.
+- Order items reference menu products.
+- Restaurant settings are stored in a single configuration record.
 
-The API uses Node's built-in test runner. The frontend uses Vitest with jsdom
-and Testing Library.
+### Restaurant Settings Table
 
-Automated tests cover:
+The restaurant_settings table stores configuration values managed through the Admin Dashboard.
 
-- Menu category helpers and price formatting
-- Login and registration validation
-- The `CategoryButton` React component
-- API error helpers and admin access checks
-- Order and menu validation schemas, including rejected statuses
+| Field              | Description                             |
+| ------------------ | --------------------------------------- |
+| id                 | Unique settings record identifier       |
+| restaurantName     | Restaurant name                         |
+| phoneNumber        | Restaurant contact number               |
+| email              | Restaurant email address                |
+| adress             | Restaurant address                      |
+| weekdayOpening     | Monday to Thursday opening time         |
+| weekdayClosing     | Monday to Thursday closing time         |
+| weekendOpening     | Friday to Sunday opening time           |
+| weekendClosing     | Friday to Sunday closing time           |
+| isRestaurantOpen   | Restaurant operational status           |
+| acceptOnlineOrders | Online ordering availability            |
+| pickupAvailable    | Pickup availability                     |
+| deliveryAvailable  | Delivery availability                   |
+| preparationTime    | Estimated preparation time in minutes   |
+| deliveryFee        | Delivery charge in cents                |
+| minimumOrder       | Minimum delivery order amount in cents  |
+| updatedAt          | Timestamp of the latest settings update |
 
-```shell
-# API
-cd api
-npm test
+Restaurant settings are retrieved from the database
+and synchronized with the frontend application.
 
-# Frontend
-cd frontend
+Changes made by administrators are permanently stored
+and used by the backend when validating customer orders.
+
+### Database Migrations
+
+Database migrations are located in:
+
+`api/migrations/`
+
+Migrations are used to create and update the database
+structure in a controlled and sequential manner.
+
+| Revision | Purpose                                  |
+| -------- | ---------------------------------------- |
+| 001      | Create the user table                    |
+| 002      | Create the orders and order_items tables |
+| 003      | Create the menu_items table              |
+| 004      | Insert initial menu products             |
+| 005      | Add a unique order request identifier    |
+| 006      | Create the restaurant_settings table     |
+
+The revision table tracks the current migration version.
+
+Database migrations run automatically when the backend
+application starts.
+
+Migrations can also be executed manually from the
+api directory:
+
+```bash
+npm run migrate
+```
+
+New database migrations must use sequential revision numbers.
+
+### Initial Menu Data
+
+The database includes initial menu data consisting of:
+
+- 18 pizza products.
+- 6 drink products.
+- 24 menu products in total.
+
+Administrators can create, update and delete menu
+products through the Admin Dashboard.
+
+The menu seed script can also be executed manually:
+
+```bash
+npm run seed:menu
+```
+
+The seed script should be used carefully because it may
+update existing seeded menu products.
+
+### Database Security
+
+The application implements the following database
+security practices:
+
+- Parameterized SQL queries.
+- Hashed user passwords.
+- Environment-based database credentials.
+- Backend authentication and authorization.
+- Server-side request validation.
+- Database connection pooling.
+- Database transactions for operations requiring
+  multiple related changes.
+
+Database credentials are not committed to the
+GitHub repository.
+
+### Local and Production Databases
+
+Separate MariaDB databases are used for local development
+and production deployment.
+
+The production database is hosted on the Azure virtual
+machine and accessed by the Express backend using a
+dedicated database user.
+
+Database connection settings are configured through
+backend environment variables.
+
+### Database Backup
+
+Database backups are created before major database
+structure changes and production updates.
+
+These backups provide a recovery option in case of
+database migration or deployment problems.
+
+## Automated Tests and Quality Assurance
+
+The application uses automated and manual testing to verify application functionality, reliability
+and code quality.
+
+### Testing Technologies
+
+- Node.js built-in test runner for backend testing.
+- Vitest for frontend testing.
+- jsdom for browser environment simulation.
+- React Testing Library for component testing.
+- ESLint for frontend code quality checks.
+- Vite for production.
+
+### Backend Automated Testing
+
+Backend automated tests cover:
+
+- API error handling
+- Administrator access checks
+- Order validation schemas
+- Menu product validation schemas
+- Invalid order status rejection
+
+Run backend tests from the api directory:
+
+```bash
 npm test
 ```
+
+### Frontend Automated Testing
+
+Frontend automated tests cover:
+
+- Menu category helper functions
+- Price formatting
+- Login form validation
+- Registration form validation
+- CategoryButton component functionality
+
+Run frontend tests from the frontend directory:
+
+```bash
+npm test
+```
+
+### Automated Test Results
+
+| Test Category            | Passed | Failed |
+| ------------------------ | ------ | ------ |
+| Backend automated tests  | 11     | 0      |
+| Frontend automated tests | 11     | 0      |
+| Total                    | 22     | 0      |
+
+All 22 automated tests passed during project testing.
+
+### Manual Functional Testing
+
+Manual functional testing was performed to verify
+application features and integration between the frontend,
+backend and MariaDB database.
+
+| Functionality                            | Result |
+| ---------------------------------------- | ------ |
+| Homepage navigation                      | Passed |
+| Menu browsing and filtering              | Passed |
+| Customer registration                    | Passed |
+| Customer login                           | Passed |
+| Administrator login                      | Passed |
+| Customer profile updates                 | Passed |
+| Password management                      | Passed |
+| Shopping cart                            | Passed |
+| Checkout and order placement             | Passed |
+| Administrator menu management            | Passed |
+| Menu image uploads                       | Passed |
+| Customer management                      | Passed |
+| Order status management                  | Passed |
+| Restaurant settings management           | Passed |
+| Restaurant settings database persistence | Passed |
+| Backend ordering restrictions            | Passed |
+| Minimum delivery order validation        | Passed |
+| Delivery charge validation               | Passed |
+| Invalid menu product rejection           | Passed |
+| Manipulated order total rejection        | Passed |
+| Production HTTPS access                  | Passed |
+
+### Resonsive Design Testing
+
+The application was tested on desktop and mobile screen sizes.
+
+The latest dashboard navigation improvements were verified using the following screen sizes:
+
+| Test Environment                    | Result            |
+| ----------------------------------- | ----------------- |
+| Desktop Profile                     | Passed            |
+| Mobile dashboard - 390 x 844 px     | 8/8 checks passed |
+| Narrow mobile screen - 360 x 800 px | 6/6 checks passed |
+
+Responsive testing included:
+
+- Header layout
+- Hamburger menu functionality
+- Right-side dashboard navigation
+- Sidebar opening and closing
+- Customer Profile forms
+- Administrator Dashboard navigation
+- Automatic sidebar closing
+- Small-screen layout and navigation
+
+### Code Quality Verification
+
+Frontend code quality is checked using ESLint
+
+Run the following command from the frontend directory:
+
+```bash
+npm run lint
+```
+
+The latest frontend linting completed without reported errors or warnings.
+
+### Production Build Verification
+
+The frontend production build is generated using Vite.
+
+Run the following command from the frontend directory:
+
+```band
+npm run build
+```
+
+The latest production build completed successfully.
 
 ## Scripts
 
-### API
+### Backend Scripts
 
-```shell
-npm run migrate
-npm run seed:menu
-npm run dev
-npm start
-npm test
-```
+Run the following commands from the api directory.
 
-### Frontend
+| Command             | Description                          |
+| ------------------- | ------------------------------------ |
+| `npm run dev`       | Start the backend development server |
+| `npm start`         | Start the backend server             |
+| `npm run migrate`   | Execute database migrations          |
+| `npm run seed:menu` | Insert or update initial menu data   |
+| `npm test`          | Run backend automated tests          |
 
-```shell
-npm run dev
-npm run build
-npm run lint
-npm test
-npm run test:watch
-```
+### Frontend Scripts
+
+Run the following commands from the frontend directory.
+
+| Command              | Description                           |
+| -------------------- | ------------------------------------- |
+| `npm run dev`        | Start the frontend development server |
+| `npm run build`      | Generate the production build         |
+| `npm run lint`       | Check frontend code quality           |
+| `npm test`           | Run frontend automated tests          |
+| `npm run test:watch` | Run frontend tests in watch mode      |
+
+## Manual Application Testing
+
+This guide provides step-by-step instructions for testing the main functionalities of
+Hauska Pizza.
+
+The application can be tested from 3 different user perspectives:
+
+- Guest visitors
+- Registered customer
+- restaurant administrator
+
+Each testing section includes instructions and expected results to help users discover and
+verify the available application functionalities.
+
+### Accessing Application
+
+The published application is available at:
+
+`https://my-web-server-2026.swedencentral.cloudapp.azure.com`
+
+The application can also be tested locally by following the installation and setup instructions
+privied here.
+
+### Before Testing
+
+- Open the application using a modern web browser
+- Ensure that applicatio loads successfully
+- Use the provided test accounts when testing registered customer and administrator functionality.
+- Use fictional customer information when placing test orders
+- Donot enter sensitive personal information
+- Donot delete existing shared menu products or customer data.
+- Restore restaurant settings after completing administratibe tests.
+- Test the application on both desktop and mobile.
+
+Test account credentials are provided in the Demo Accounts section in this REDAME.
+
+### Testing Sequence
+
+For a complete application testing experience, the following sequence is recommended.
+
+1. Guest visitor functionality
+2. Registeration and authentication
+3. Shopping cart and checkout
+4. Customer Profile
+5. Administrator Dashboard
+6. Restaurant settings and ordering restrictions
+7. Mobile responsiveness
+
+### Testing Guest Visitor Functionality
+
+No registered account is required to test the following features.
+
+#### Homepage
+
+1. Open the Hauska Pizza homepage
+2. Check the restaurant logo and navigation links
+3. Click the Explore Our Pizza button
+4. Verift that application navigates to the Menu page
+5. Click the restaurant logo to return to homepage
+6. Scroll down to the menu preview section
+7. Select different menu categories
+8. Click View Menu to access the complete menu
+9. Return to homepage
+10. Scroll down to footer
+11. Check the restaurant contact information and opening hours
+12. Check the restaurant location on the interactive map
+13. Open and close the Allergen and Dietary Informartion
+14. Open and close the Privacy Policy
+15. Open and close the Terms and Conditions
+16. Check all 3 social media buttons
+17. Click the Back to Top button
+
+**Expected Result:** Navigation works correctly and menu products are displayed according
+to the selected category, restaurant information is displayed correctly and footer information windows
+can be opened and closed.
+
+### Testing Registeration and Authentication
+
+#### Customer Registeration
+
+1. Open the Hauska pizza homepage
+2. Click the Registration button
+3. Enter the required customer information:
+   - First Name
+   - Last Name
+   - Email address
+   - Phone number
+   - Street address
+   - City
+   - Postal code
+   - Password
+   - Confirm password
+4. Click Create Account
+
+**Expected Result:** A new customer account is created successfully and the customer information is stored
+in the database
+
+#### Registration validation
+
+1. Open the registration form
+2. Attempt to register with incomplete required information
+3. Enter an invalid email address
+4. Enter a password shorter than a required length
+5. Enter passwords that donot match
+6. Attempt to register using an already registered email
+
+**Expected Result:** Invalid registration information is rejected and appropriate error messages are displayed
+
+#### Customer Login
+
+1. Navigate to the Login page
+2. Enter valid customer account credentials
+3. Click Log in
+4. Open the Customer Profile
+5. Refresh the browser page
+
+**Expected Result:** The customer is authenticated, the Customer Profile becomes accessible and the valid
+login session is maintained after refreshing
+
+#### Invalid Login
+
+1. Navigate to the Login page
+2. Enter an incorrect email address or password
+3. Click Log in
+
+**Expected Results:** Authentication fails and an appropriate error message is displayed
+
+#### Logout
+
+1. Login using a registered customer account
+2. Open the Customer Profile
+3. Click Logout
+4. Attempt to access the producted Customer Profile again
+
+**Expected Result:** The customer is logged out and protected functionality is no longer accessible without authentication
+
+#### Testing Shopping Cart and Checkout
+
+## Wireframes and Mockups
+
+## Azure Deployment
+
+## Application Preview
+
+## Demo Accounts
