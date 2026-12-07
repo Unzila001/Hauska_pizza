@@ -29,6 +29,7 @@ Customers and restaurant administrators.
 - Customers who want to search and filter menu products.
 - Customers who prefer home delivery or restaurant pickup.
 - Customers who want to place order without registering.
+- Cannot save products to Favourites without logging in.
 
 #### Registered Customers
 
@@ -37,6 +38,10 @@ Customers and restaurant administrators.
 - Customers who prefer faster checkout using their saved information.
 - Customers who want to track active orders abd view their order history.
 - Customers who want to order using desktop or mobile devices.
+- Add products to their personal Favourites list.
+- View and manage saved products through the Favourites section of their profile.
+- Remove products from their Favourites list.
+- Add saved products directly to the shopping cart.
 
 ### Restaurant Administrators
 
@@ -202,7 +207,7 @@ local development environment.
 ### 1. Clone the Repository
 
 ```shell
-git clone https://github.com/Unzila001/Hauska_pizza.
+git clone https://github.com/Unzila001/Hauska_pizza.git
 cd Hauska_pizza
 ```
 
@@ -388,11 +393,18 @@ add products to their shopping cart and access restaurant information.
   - Drinks
 - View menu link for accessing the complete menu.
 - Crowd favourites section.
-- Navigation to the complete menu.
-- Crowd favourites section.
 - Horizontally scrollable pizza selection.
 - Add-to-cart functionality.
 - Automatic update of the shopping cart item count.
+
+#### Favourites Integration
+
+Menu product cards inlcude a heart button that allows registered customers to save their
+favourite products.
+
+Guests must login before adding products to their favourites
+
+Saved products can be accesses through Favourites section of the Customer Profile.
 
 #### Restaurant Opening Hours and Location
 
@@ -480,6 +492,13 @@ Customers can browse and filter menu items using the following options:
 The displayed products update according to the selected category and search
 criteria, allowing customers to find suitable products more easily.
 
+#### Adding Products to Favourites
+
+- Customers can save pizzas and drinks by clicking the heart icon on a menu product card
+- Guests must login before saving products
+- Saved products are linked to registered customer's account
+- Customers can view and manage their saved products through the Favourites section of their profile.
+
 #### Product Selection
 
 - Customers can select pizzas and drinks using the add to cart (+) button.
@@ -511,7 +530,7 @@ without modifying the application source code.
 
 #### Restaurant Availability
 
-Product ordering is connected to the restaurnt's operational settings.
+Product ordering is connected to the restaurant's operational settings.
 
 Ordering restrictions are applied when restaurant is closed or online ordering
 is disabled.
@@ -689,7 +708,7 @@ The shopping cart displays:
 - Remove product functionality.
 - Total number of selected items.
 - Optional order instruction for the kitchen.
-- Navigation back to the manu.
+- Navigation back to the menu.
 
 Product quantities, item counts and order totals are automatically
 recalculated when shopping cart changes.
@@ -1586,11 +1605,11 @@ Production:
 
 ### Favourite Routes
 
-| Method | Endpoint                          | Description                   | Access        |
-| ------ | --------------------------------- | ----------------------------- | ------------- |
-| GET    | `/api/v1/favorites`               | List the user's favourites    | Authenticated |
-| POST   | `/api/v1/favorites/:menuItemId`   | Add a menu item to favourites | Authenticated |
-| DELETE | `/api/v1/favorites/:menuItemId`   | Remove a favourite            | Authenticated |
+| Method | Endpoint                        | Description                   | Access        |
+| ------ | ------------------------------- | ----------------------------- | ------------- |
+| GET    | `/api/v1/favorites`             | List the user's favourites    | Authenticated |
+| POST   | `/api/v1/favorites/:menuItemId` | Add a menu item to favourites | Authenticated |
+| DELETE | `/api/v1/favorites/:menuItemId` | Remove a favourite            | Authenticated |
 
 ### Administrator Routes
 
@@ -1718,6 +1737,7 @@ Guest visitors donot require a registered account.
 | Access Customer Profile     | No    | Yes      | Yes           |
 | Update personal information | No    | Yes      | Yes           |
 | Change password             | No    | Yes      | Yes           |
+| Add to Favourites           | No    | Yes      | Yes           |
 | View personal order history | No    | Yes      | Yes           |
 | Access Admin Dashboard      | No    | No       | Yes           |
 | View restaurant statistics  | No    | No       | Yes           |
@@ -1869,11 +1889,11 @@ The database currently consists of seven tables.
 The `favorites` table stores the many-to-many relationship between
 customers and menu items.
 
-| Field      | Description                                |
-| ---------- | ------------------------------------------ |
-| userId     | Customer ID, foreign key to `user.ID`      |
+| Field      | Description                                  |
+| ---------- | -------------------------------------------- |
+| userId     | Customer ID, foreign key to `user.ID`        |
 | menuItemId | Menu item ID, foreign key to `menu_items.id` |
-| createdAt  | Timestamp when the item was favourited     |
+| createdAt  | Timestamp when the item was favourited       |
 
 The composite primary key (`userId`, `menuItemId`) prevents duplicate
 favourites. Deleting a user or menu item removes the related favourites
@@ -2055,11 +2075,11 @@ npm test
 
 | Test Category            | Passed | Failed |
 | ------------------------ | ------ | ------ |
-| Backend automated tests  | 11     | 0      |
-| Frontend automated tests | 11     | 0      |
-| Total                    | 22     | 0      |
+| Backend automated tests  | 14     | 0      |
+| Frontend automated tests | 14     | 0      |
+| Total                    | 28     | 0      |
 
-All 22 automated tests passed during project testing.
+All 28 automated tests passed during project testing.
 
 ### Manual Functional Testing
 
@@ -2132,11 +2152,24 @@ The frontend production build is generated using Vite.
 
 Run the following command from the frontend directory:
 
-```band
+```bash
 npm run build
 ```
 
-The latest production build completed successfully.
+```markdown
+| Build Information          | Result     |
+| -------------------------- | ---------- |
+| Build tool                 | Vite 8.3.8 |
+| Modules transformed        | 394        |
+| JavaScript bundle size     | 749.04 kB  |
+| Compressed JavaScript size | 224.07 kB  |
+| CSS bundle size            | 17.14 kB   |
+| Compressed CSS size        | 7.15 kB    |
+| Build duration             | 633 ms     |
+| Build status               | Successful |
+```
+
+The production build completed successfully without errors.
 
 ## Scripts
 
@@ -2197,6 +2230,8 @@ privied here.
 - Donot delete existing shared menu products or customer data.
 - Restore restaurant settings after completing administratibe tests.
 - Test the application on both desktop and mobile.
+- Create a separate test account when testing password changes or personal information updates
+- Do not change the email addresses or passwords of the shared demo accounts
 
 Test account credentials are provided in the Demo Accounts section in this REDAME.
 
@@ -2242,7 +2277,7 @@ can be opened and closed.
 
 ### Testing Registeration and Authentication
 
-#### Customer Registeration
+#### Customer Registration
 
 1. Open the Hauska pizza homepage
 2. Click the Registration button
@@ -2339,11 +2374,23 @@ selected order type and restaurant settings
 #### Minimum Delivery Order Validation
 
 1. Select Delivery as the order type
-2. Add products with a subtotal below the minimum delivery order amount.
-3. Attempt to continue to checkout
-4. Add more products to reach the minimum amount
+2. Add products with a subtotal below the minimum delivery order amount
+3. Verify that the minimum ordr warning displayed
+4. Attempt to continue to checkout
+5. Add more products to reach the minimum amount
+6. Verify that the minimum order warning disappears
+7. Verify that checkout is now permitted
+8. Reduce the subtotal below the minimum amount again
+9. Verify that the minimum order warning reappears
+10. Change the order type to Pickup
+11. Verify that the minimum delivery order restriction no longer applies
 
-**Expected Results:** Checkout is restricted until the minimum delivery order amount is reached
+**Expected Results:**
+
+- Checkout is restricted until the minimum delivery order amount is reached
+- The minimum order warning disappears when the required amount is reached or exceeded
+- The warning reappears when the subtotal falls below the required amount
+- The minimum delivery order restriction does not apply to pickup orders
 
 #### Guest Checkout
 
@@ -2426,6 +2473,30 @@ Login using a registered customer account before testing the following functiona
 
 **Expected Results:** Invalid information is rejected and valid customer information can be saved.
 
+#### Testing Favourites
+
+1. Open the application without logging in
+2. Click the heart icon on a product card
+3. Verify that guests must log in before saving products
+4. Log in using a registered customer account
+5. Open the Homepage or Menu page
+6. Click the heart icon on a pizza or drink
+7. Open the Customer Profile
+8. Select the Favourites section
+9. Verify that the saved product is displayed with its correct name, image and price
+10. Add another product to Favourites
+11. Verify that both products appear in the Favourites list
+12. Use the Add to Cart button on a saved product
+13. Verify that the product appears in the shopping cart
+14. Remove a product from the Favourites list
+15. Verify that the product is removed and its heart icon is updated on the menu
+16. Refresh the page and verify that the remaining favourites are retained
+17. Log out and log in again to verify that saved favourites remain available
+18. Log in using a different customer account and verify that favourites are specific to each customer
+
+**Expected result:** Registered customers can add, view, remove and manage their personal favourites. Saved products remain linked
+to their customer account in the database.
+
 #### Changing Password
 
 1. Navigate to the password management section
@@ -2465,7 +2536,8 @@ with its current status
 2. Review previously completed orders
 3. Check the available order details
 4. Ask an administrator to mark a test order as completed
-5. Refresh the Customer Profile and check the order history
+5. Verify that the completed order remains in Active Orders for one hour
+6. Verify that completed orders older than one hour and cancelled orders appear in Order History
 
 **Expected Results:** Completed orders are displayed in the Order History section
 
@@ -2755,7 +2827,10 @@ The backend rejects orders that violate:
 - Valid menu product requirements
 - Correct order price calculations
 
-These restrictions prevent invalid orders from being accepted even if frontend validation is bypassed.
+These restrictions prevent invalid orders from being accepted even if frontend validation is bypassed
+
+Backend validation can also be tested using Postman by submitting invalid order requests in the local
+development environment.
 
 #### Restoring Original Settings
 
@@ -2896,6 +2971,11 @@ same virtual machine.
 
 The updated full-stack application was successfully deployed.
 
+Apache is used as the web server and reverse proxy, providing secure HTTPS access to application
+and its backend REST API.
+
+The frontend and backend operate under the same domain, providing the same origin production environment.
+
 ### Published Application
 
 The application is accessible through the following URL when the Azure virtual machine is running:
@@ -2904,25 +2984,576 @@ The application is accessible through the following URL when the Azure virtual m
 
 ### Production Environment
 
-| Component                  | Technology                |
-| -------------------------- | ------------------------- |
-| Cloud Platform             | Microsoft Azure           |
-| Azure Region               | Sweden Central            |
-| Operating System           | Ubuntu Server 24.04.5 LTS |
-| System Architecture        | x86_64                    |
-| Web Server                 | Apache 2.4.58             |
-| Frontend                   | React and Vite            |
-| Backend                    | Node.js and Express       |
-| Database                   | MariaDB 10.11.14          |
-| SSL Certificate            | Let's Encrypt             |
-| Backend Service Management | systemd                   |
-| Version Control            | Git and GitHub            |
-| Remote Server Access       | SSH                       |
+The application is hosted in a Linux-based cloud environment uing the following infrastructure and
+software components.
+
+| Component                  | Technology / Configuration |
+| -------------------------- | -------------------------- |
+| Cloud provider             | Microsoft Azure            |
+| Hosting environment        | Azure Virtual Machine      |
+| Azure region               | Sweden Central             |
+| Operating system           | Ubuntu 24.04.5 LTS         |
+| System architecture        | x86_64 (64-bit)            |
+| Web server                 | Apache 2.4.58              |
+| Frontend                   | React and Vite             |
+| Backend                    | Node.js and Express.js     |
+| Database server            | MariaDB 10.11.14           |
+| SSL/TLS certificate        | Let's Encrypt              |
+| Backend service management | systemd                    |
+| Version control            | Git and GitHub             |
+| Remote server management   | SSH                        |
+
+The frontend, backend and database are hosted on the same Azure virtual machine
+
+Apache serves the frontend application and forwards backend API requests to the Node.js application
+
+The backend is managed as a systemd service, allowing it to start automatically when the server starts.
 
 ### Deployment Architecture
 
-The production environment uses a same origin deployment architecture.
+The production environment uses a same origin deployment architecture where frontend and backend are
+accessible through the same HTTPS domain.
+
+```mermaid
+flowchart TD
+    A["Customer / Administrator Browser"]
+
+    subgraph Azure["Microsoft Azure VM - Ubuntu Linux"]
+        B["Apache Web Server"]
+        C["React Frontend - Vite Production Build"]
+        D["Node.js and Express Backend - Port 3000"]
+        E[("MariaDB - hauska_production")]
+
+        B -->|Static files| C
+        B -->|REST API requests| D
+        D -->|SQL queries| E
+    end
+
+    A -->|HTTPS Port 443| B
+```
+
+The deployment architecture operates as follows:
+
+1. Customers and administrators access the application through a web browser using HTTPS
+2. Apache receives incoming HTTPS requests
+3. Frontend requests are served from the React production build located in `/var/www/html`
+4. Backend API requests are forwarded to the Express application running on port 3000
+5. The backend processes requests, applies authentication, validation and business logic, and
+   communicates with the MariaDB production database
+6. The backend application is managed by systemd
+
+This architecture allows the frontend and backend to operate under the same domain, simplifies API
+communication and supports secure cookie-based authentication.
+
+### Frontend Deployment
+
+The React frontend is deployed as a production build generated using Vite
+
+The frontend production environment is configured using the `.env.production` file
+
+```env
+VITE_API_URL=/api/v1
+VITE_SITE_URL=https://my-web-server-2026.swedencentral.cloudapp.azure.com
+```
+
+The relative API URL allows the frontend to communicate with the backend through the same HTTPS domain.
+
+#### Building the Frontend
+
+The frontend dependencies are installed and the production build is generated using the following commands:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+The production build generates a `dist` directory containing the optimized application files.
+
+These include:
+
+- HTML files
+- JavaScript bundles
+- CSS stylesheets
+- Images and static assets
+- Application icons and favicon
+- robots.txt
+
+#### Publishing the Frontend
+
+The generated production files are deployed to the Apache web server document root:
+
+```text
+/var/www/html
+```
+
+Apache serves these files to customers and restaurant administrators through the published HTTPS domain.
+
+The production build eliminates the need to run the Vite development server in the production environment.
+
+### Backend Deployment
+
+The backend REST API is developed using Node.js and Express.js and runs on port 3000 on the Azure virtual
+machine.
+
+The backend handles:
+
+- User registration and authentication
+- Customer profile management
+- Menu product management
+- Order processing and validation
+- Restaurant administration
+- Restaurant operational settings
+- Database communication
+
+#### Backend Installation
+
+The backend dependencies are installed using:
+
+```bash
+cd api
+npm ci
+```
+
+The backend production configuration is stored in a protected `.env` file containing database connection
+settings, authentication configuration and other environment variables.
+
+Sensitive configuration values are not included in the GitHub repository.
+
+#### Apache Reverse Proxy
+
+Apache acts as a reverse proxy between the public HTTPS domain and the Express backend.
+
+API requests sent to `/api/v1` are forwarded to the backend application running on port 3000.
+
+This allows the frontend and backend to communicate through the same HTTPS domain.
+
+#### Backend Service Management
+
+The backend application is managed using a systemd service named:
+
+```text
+hauska-pizza.service
+```
+
+The service is enabled to start automatically when the Azure virtual machine starts.
+
+The following commands are used to manage and monitor the backend service:
+
+```bash
+sudo systemctl status hauska-pizza
+sudo systemctl start hauska-pizza
+sudo systemctl stop hauska-pizza
+sudo systemctl restart hauska-pizza
+```
+
+Backend service logs can be monitored using:
+
+```bash
+sudo journalctl -u hauska-pizza -f
+```
+
+Using systemd allows the backend application to operate independently of an active SSH session.
+
+### Production Database
+
+The production environment uses MariaDB as its relational database management system
+
+A seperate production database named `hauska_production` was created for the updated Hauska Pizza application
+
+The original database was prepared to prevent the loss of existing data during deployment.
+
+#### Database Configuration
+
+| Configuration   | Value                      |
+| --------------- | -------------------------- |
+| Database server | MariaDB 10.11.14           |
+| Database name   | hauska_production          |
+| Database host   | localhost                  |
+| Character set   | utf8mb4                    |
+| Collation       | utf8mb4_unicode_ci         |
+| Database access | Dedicated application user |
+
+#### Database Access and Security
+
+A dedicated database user was created for the Hauska Pizza backend application
+
+The application database user has access to the production database without requiring database root privileges.
+
+Database connection credentials are stored in the protected backend `.env` configuration file.
+
+Sensitive database credentials are excluded from GitHub repository.
+
+#### Production Data Storage
+
+The production database stores:
+
+- Registered customer accounts
+- Customer contact information
+- User roles and permissions
+- Menu products and prices
+- Customer orders
+- Order items
+- Restaurant operational settings
+- Registered customer favourites
+- Database migration revision information
+
+The database provides persistent storage, allowing application data to remain available after backend
+service restarts and virtual machine shutdowns.
+
+### Production Database Initialization
+
+The production databse was initialized using the automated database migration system including in the
+backend application
+
+Database migration are executed automatically when the backend starts. They can also executed manually
+using the following command:
+
+```bash
+cd api
+npm run migrate
+```
+
+#### Production Database Migrations
+
+During the deployment, following database migrations were successfully applied:
+
+| Migration | Purpose                                             | Status  |
+| --------- | --------------------------------------------------- | ------- |
+| 001       | Create the user table                               | Applied |
+| 002       | Create the orders and order_items tables            | Applied |
+| 003       | Create the menu_items table                         | Applied |
+| 004       | Insert initial menu products                        | Applied |
+| 005       | Add order request ID for duplicate order prevention | Applied |
+| 006       | Create the restaurant_settings table                | Applied |
+| 007       | Create the favorites table                          | Applied |
+
+All seven database migrations have been successfully applied to the production database.
+
+The production database with all 7 database tables successfully verified.
+
+#### Database Migration Verification
+
+![Successful production database migration](docs/deployment/database-migration.png)
+
+#### Production Database Tables
+
+![Production database revision and tables](docs/deployment/database-tables.png)
+
+The production database contains the following tables:
+
+- user
+- menu_items
+- orders
+- order_items
+- restaurant_settings
+- favorites
+- revision
+
+#### Initial Menu Data
+
+The initial database migration populated the restuarant menu with the following products:
+
+| Product Category   | Quantity |
+| ------------------ | -------: |
+| Pizzas             |       18 |
+| Drinks             |        6 |
+| **Total Products** |   **24** |
+
+#### Production Database Verification
+
+The following results were verified in the production environment:
+
+- Successful connection to the production database
+- Successful execution of all seven database migrations
+- Availability of all seven database tables
+- Availability of initial restaurant menu products
+- Availability of restaurant operational settings
+- Persistence of updated restaurant settings
+- Successful assignment of administrator permissions
+- Successful backend restart with database revision 7
+- Successful login using customer and administrator demo accounts
+
+The database migration system maintains a revision record to track applied migrations
+and supports future database schema updates.
+
+### Production Security
+
+The production environment incorporates seversl security measures to protect application data, customer accounts
+and backend services
+
+#### HTTPS and Secure Communication
+
+- The application is accessible through HTTPS.
+- A Let's Encrypt SSL/TLS certificate is used to encrypt communication between the browser and the web server
+- Apache manages HTTPS connections and forwards API requests to the Express backend
+- The frontend and backend operate under the same HTTPS domain
+
+#### Authentication and Authorization
+
+- User authentication is implemented using JSON Web Tokens (JWT)
+- Authentication tokens are stored in HTTP-only cookies
+- Secure cookies are enabled in the production environment
+- Customer passwords are hashed using bcrypt
+- Protected API routes require authentication
+- Administrative operations require administrator permissions
+- Backend authorization prevents unauthorized access to protected resources
+
+#### Database Security
+
+- The backend uses a dedicated database account
+- The application does not require database root privileges
+- Database connection credentials are stored in environment variables
+- Parameterized SQL queries are used to reduce the risk of SQL injection
+- Database backups are stored outside the Git repository with restricted file permissions
+
+#### Environment Configuration
+
+Sensitive production configuration is stored in the backend `.env` file
+
+This includes:
+
+- Database connection credentials
+- JWT signing secret
+- Authentication token expiration settings
+- Cookie security configuration
+- Allowed CORS origins
+
+The production environment configuration file is protected using restricted file permissions and
+excluded from version control.
+
+Passwords, private keys, authentication secrets and production database backups must not be
+committed to the GitHub repository.
+
+#### Server-Side Validation
+
+The backend uses Zod validation and server-side business logic to validate incoming requests.
+
+Order prices, product availability, minimum delivery amounts and restaurant operational restrictions
+are validated by the backend rather than relying solely on frontend validation.
+
+#### Application Updates
+
+The production application is maintained using Git and GitHub version control
+
+Application updates are retrieved from the main branch of the project repository and deployed
+to the Azure virtul machine
+
+#### Deployment Update Procedure
+
+The application update process consists of the following steps:
+
+1. Connect to the Azure virtual machine using SSH
+2. Check the existing production services
+3. Create a backup of the production database
+4. Retrieve the latest GitHub updates
+5. Temporarily stop the backend services
+6. Install updated backend dependencies
+7. Apply database migrations if required
+8. Execute backend automated tests
+9. Install updated frontend dependencies
+10. Execute frontend automated tests and ESLint
+11. Generate the frontend production build
+12. Publish the updated frontend files to Apache
+13. Restart the backend service
+14. Verify the public API and application functionality
+
+The latest repository updates are retrieved using:
+
+```bash
+git fetch origin
+git pull --ff-only origin main
+```
+
+The fast-forward only option prevents unexpected merge commits in the production environment
+
+This deployment procedure ensures that application updates are tested before publication and that
+existing production data is preserved
+
+### Deployment Backups
+
+Backups are used to protect application data and server configuration during production deployment
+and application updates
+
+#### Backup Components
+
+The following backups have been created:
+
+- MariaDB database backup
+- Apache HTTPS configuration backup
+- Frontend website directory backup
+
+#### Database Backup
+
+| Backup Information | Details               |
+| ------------------ | --------------------- |
+| Database           | hauska_production     |
+| Backup tool        | MariaDB Dump          |
+| Backup format      | SQL                   |
+| Storage            | Azure virtual machine |
+| File permissions   | 600                   |
+| Backup status      | Successfully created  |
+
+#### Backup Management
+
+- Database backups are created before major database migrations
+- Backup files are stored outside the project repository
+- Restricted file permissions protect sensitive backup data
+- Existing frontend assets are preserved during application updates
+- Backups provide a recovery option if a deployment or database migration fails
+
+Backup restoration has not yet been tested.
+
+#### Database Backup Verification
+
+![Production database backup](docs/deployment/database-backup.png)
+
+### Production Verification
+
+The production environment was verified to ensure that that frontend, backend and database operate together
+correctly on the Azure virtual machine
+
+#### Production Services
+
+| Service                   | Status                 |
+| ------------------------- | ---------------------- |
+| Apache Web Server         | Active                 |
+| Express Backend API       | Active                 |
+| MariaDB Database          | Active                 |
+| HTTPS Connection          | Working                |
+| Database Revision         | 7                      |
+| Backend Systemd Service   | Enabled and active     |
+| Frontend Production Build | Successfully published |
+
+#### Application Verification
+
+The production verification covers:
+
+- Public application accessibility through HTTPS
+- Frontend and backend communication
+- Database connectivity and data persistence
+- Restaurant menu availability
+- Customer authentication and authorization
+- Customer profile and favourites functionality
+- Restaurant operational settings
+- Administrator dashboard accessibility
+- Customer ordering functionality
+
+#### Backend Service Verification
+
+![Production backend service](docs/deployment/backend-service.png)
+
+The backend is managed by systemd, allowing the application to operate independently of the SSH
+session and start automatically when the server boots.
+
+### Production Testing Results
+
+The application was tested in the Azure production environment to verify backend functionality,
+frontend functionality and successful application compilation
+
+#### Automated Test Results
+
+| Test Category  | Total Tests | Passed | Failed |
+| -------------- | ----------: | -----: | -----: |
+| Backend Tests  |          14 |     14 |      0 |
+| Frontend Tests |          14 |     14 |      0 |
+| **Total**      |      **28** | **28** |  **0** |
+
+All automated tests passed successfully, achieving 100% test pass rate.
+
+#### Backend Test Verification
+
+![Backend automated test results](docs/deployment/backend-tests.png)
+
+#### Frontend Test Verification
+
+![Frontend automated test results](docs/deployment/frontend-tests.png)
+
+#### Code Quality and Dependency Verification
+
+| Verification              | Result                     |
+| ------------------------- | -------------------------- |
+| ESLint                    | Passed                     |
+| Backend dependency audit  | 0 vulnerabilities reported |
+| Frontend dependency audit | 0 vulnerabilities reported |
+| Database migrations       | Successfully applied       |
+| Production build          | Successful                 |
+
+#### Frontend Production Build
+
+The frontend application was successfully compiled using Vite.
+
+| Build Information            | Result     |
+| ---------------------------- | ---------- |
+| Build tool                   | Vite 8.3.8 |
+| Transformed modules          | 394        |
+| JavaScript bundle            | 749.04 KB  |
+| Compressed JavaScript bundle | 224.07 KB  |
+| CSS bundle                   | 17.14 KB   |
+| Compressed CSS bundle        | 7.15 KB    |
+| Build status                 | Successful |
+
+![Frontend production build](docs/deployment/production-build.png)
+
+The successful production build was published to the Apache web server.
 
 ## Application Preview
 
+### Homepage
+
+![Hauska Pizza Homepage](docs/preview/homepage.png)
+
+### Restaurant Menu
+
+![Restaurant Menu](docs/preview/menu.png)
+
+### Shopping Cart
+
+![Shopping Cart](docs/preview/shopping-cart.png)
+
+### Checkout
+
+![Checkout](docs/preview/checkout.png)
+
+### Customer Profile
+
+![Customer Profile](docs/preview/customer-profile.png)
+
+### Customer Orders
+
+![Customer Orders](docs/preview/customer-orders.png)
+
+### Customer Favourites
+
+![Customer Favourites](docs/preview/customer-favourites.png)
+
+### Administrator Dashboard
+
+![Administrator Dashboard](docs/preview/admin-dashboard.png)
+
+### Restaurant Settings
+
+![Restaurant Settings](docs/preview/restaurant-settings.png)
+
+### Mobile Interface
+
+![Mobile Interface](docs/preview/mobile-view.png)
+
 ## Demo Accounts
+
+The following test accounts are provided for application testing and evaluation
+
+| Account Type  | Email                 | Password                     |
+| ------------- | --------------------- | ---------------------------- |
+| Customer      | test.hauska@gmail.com | Provided during presentation |
+| Administrator | admin@hauskapizza.fi  | Provided during presentation |
+
+Guest users can browse the restaurant menu and place orders without creating an account, subject
+to the restaurant's operational settings.
+
+Both demo accounts have been successfully verified in the production environment.
+
+For detailed testing instructions, refer to the Manual Application Testing Guide.
+
+The provided demo accounts are available in the production environment. For local testing, users
+must register an account in their local database.
