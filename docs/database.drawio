@@ -63,6 +63,9 @@
         <mxCell id="legend" value="&lt;b&gt;Relationships&lt;/b&gt;&lt;br&gt;• A user can have many orders and many favourites.&lt;br&gt;• Each favourite links one user to one menu item.&lt;br&gt;• An order has many order items.&lt;br&gt;• Order items reference menu items.&lt;br&gt;• restaurant_settings stores the single restaurant configuration row.&lt;br&gt;• revision tracks applied SQL migrations." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#ffffff;strokeColor=#cccccc;fontSize=13;fontColor=#16120f;" vertex="1" parent="1">
           <mxGeometry x="40" y="900" width="600" height="170" as="geometry" />
         </mxCell>
+        <mxCell id="foreign-keys" value="&lt;b style=&quot;font-size:16px&quot;&gt;Foreign key relationships&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Arrow points from the parent key to the child key.&lt;/font&gt;&lt;br&gt;&lt;br&gt;user.ID → orders.userId&lt;br&gt;user.ID → favorites.userId&lt;br&gt;menu_items.id → favorites.menuItemId&lt;br&gt;orders.id → order_items.orderId&lt;br&gt;menu_items.id → order_items.menuItemId&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#8a817a&quot;&gt;Solid = enforced foreign key.&lt;br&gt;Dashed = application-level reference.&lt;br&gt;favorites uses a composite primary key.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#ffffff;strokeColor=#d9d4d0;fontSize=12;fontColor=#16120f;" vertex="1" parent="1">
+          <mxGeometry x="390" y="600" width="350" height="280" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
