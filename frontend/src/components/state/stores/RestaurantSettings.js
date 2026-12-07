@@ -1,4 +1,8 @@
 import { action, makeObservable, observable } from "mobx";
+import {
+  fetchRestaurantSettings,
+  updateRestaurantSettings,
+} from "../../utils/admin.js";
 
 export class RestaurantSettings {
   // Restaurant information
@@ -88,6 +92,19 @@ export class RestaurantSettings {
       this.updateSettings(data.restaurantSettings);
     }
   }
+
+  // Load restaurant settings from the database
+  async loadSettings() {
+    const response = await fetchRestaurantSettings();
+    this.updateSettings(response.settings);
+  }
+
+  // Save restaurant settings to the database
+  async saveSettings(settings) {
+    const response = await updateRestaurantSettings(settings);
+    this.updateSettings(response.settings);
+  }
+
   // Update restaurant settings with saved values
   updateSettings(settings) {
     Object.keys(settings).forEach((key) => {

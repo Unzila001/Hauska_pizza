@@ -11,6 +11,10 @@ import { UserModel } from "../models/user-model.js";
 import { AdminService } from "../services/admin-service.js";
 import { MenuService } from "../services/menu-service.js";
 
+import { RestaurantSettingsModel } from "../models/restaurant-settings-model.js";
+import { RestaurantSettingsService } from "../services/restaurant-settings-service.js";
+import { RestaurantSettingsController } from "../controllers/restaurant-settings-controller.js";
+
 const adminRouter = express.Router();
 const userModel = new UserModel(database);
 const orderModel = new OrderModel(database);
@@ -20,6 +24,17 @@ const menuModel = new MenuModel(database);
 const menuService = new MenuService(menuModel);
 const menuController = new MenuController(menuService);
 const uploadController = new UploadController();
+
+// Initialize restaurant settings components
+const restaurantSettingsModel = new RestaurantSettingsModel(database);
+
+const restaurantSettingsService = new RestaurantSettingsService(
+  restaurantSettingsModel,
+);
+
+const restaurantSettingsController = new RestaurantSettingsController(
+  restaurantSettingsService,
+);
 
 adminRouter.use(authenticate, requireAdmin(userModel));
 adminRouter.get("/customers", adminController.listCustomers);
@@ -35,5 +50,8 @@ adminRouter.post(
   uploadMenuImage,
   uploadController.uploadMenuImage,
 );
+
+// Allow administrators to update restaurant settings
+adminRouter.patch("/settings", restaurantSettingsController.updateSettings);
 
 export default adminRouter;

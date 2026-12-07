@@ -18,13 +18,13 @@ function ScrollToTop() {
   return null;
 }
 
-export function Layout() {
+export function Layout({ children, headerAction }) {
   return (
     <>
       <ScrollToTop />
-      <Header />
+      <Header action={headerAction} />
       <HeaderSpacer aria-hidden="true" />
-      <Outlet />
+      {children ?? <Outlet />}
       <Footer />
     </>
   );

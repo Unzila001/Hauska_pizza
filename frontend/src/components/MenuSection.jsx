@@ -1,8 +1,8 @@
 import styled from "styled-components";
+import { TextButton } from "@hauska/ActionButton";
 import { Circle, Container } from "@hauska/Skeleton";
 
-// Allows navigation between React pages
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 // UseRef references the slider element
 // useState stores the current scroll progress
@@ -16,8 +16,7 @@ import { CategoryButton } from "@hauska/CategoryButton";
 import {
   ALL_CATEGORY,
   DRINKS_CATEGORY,
-  getCategoryLabel,
-  getPizzaCategories,
+  getMenuCategories,
 } from "@hauska/utils/menu";
 
 const Section = styled.section`
@@ -112,21 +111,27 @@ const SearchGlyph = styled(Circle)`
 
 const Filters = styled.div`
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 26px;
 
+  /* Mobile layout */
   @media (max-width: 760px) {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
+    /* Allow category buttons to move onto the next row */
+    flex-wrap: wrap;
 
-    &::-webkit-scrollbar {
-      display: none;
+    /* Reduce spacing between buttons on smaller screens */
+    gap: 8px;
+
+    /* Reduce spacing above the category buttons */
+    margin-top: 20px;
+
+    /* Reduce View menu link padding on mobile */
+    & > a {
+      padding: 8px 4px;
+      font-size: 13px;
+      white-space: nowrap;
     }
   }
 `;
@@ -291,8 +296,7 @@ const MissingImage = styled.div`
   font-size: 12px;
 `;
 
-// Display each pizza pic inside a rounded card
-const PizzaImage = styled.img`
+const ItemImage = styled.img`
   /* Fill the availabl card width */
   width: 100%;
 
@@ -409,48 +413,39 @@ const ProgressValue = styled.span`
   }
 `;
 
-function PizzaCard({ pizza }) {
+function MenuCard({ item }) {
   return (
     <Card>
       <Media>
-        {pizza.image ? (
-          <PizzaImage src={pizza.image} alt={pizza.name} />
+        {item.image ? (
+          <ItemImage src={item.image} alt={item.name} />
         ) : (
           <MissingImage
             role="img"
-            aria-label={`${pizza.name} photo unavailable`}
+            aria-label={`${item.name} photo unavailable`}
           >
             Photo unavailable
           </MissingImage>
         )}
 
-        {pizza.tag && pizza.tag !== pizza.category && (
-          <MediaTag>{pizza.tag}</MediaTag>
+        {item.tag && item.tag !== item.category && (
+          <MediaTag>{item.tag}</MediaTag>
         )}
       </Media>
       <CardBody>
-        <h3>{pizza.name}</h3>
-        <p>{pizza.description}</p>
+        <h3>{item.name}</h3>
+        <p>{item.description}</p>
       </CardBody>
 
       <CardFooter>
-        <strong>{pizza.price}</strong>
-        <AddToCartButton menuItemId={pizza.id} label={pizza.name} />
+        <strong>{item.price}</strong>
+        <AddToCartButton menuItemId={item.id} label={item.name} />
       </CardFooter>
     </Card>
   );
 }
 
-// Each pizza section receives its own heading, description and selected category
-function MenuGroup({
-  pizzas,
-  searchQuery,
-  title,
-  subtitle,
-  activeCategory,
-  start = 0,
-  limit,
-}) {
+function MenuGroup({ items, title, subtitle, emptyMessage }) {
   // Store the slider's current progress (0 = beginning)
   const slideRef = useRef(null);
 
@@ -459,20 +454,6 @@ function MenuGroup({
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [canScroll, setCanScroll] = useState(false);
-
-  // Show only pizzas matching the category and search query
-  const query = searchQuery.trim().toLowerCase();
-  const filteredPizzas = pizzas
-    .filter((pizza) => {
-      const matchesCategory =
-        activeCategory === "All pizzas" || pizza.category === activeCategory;
-      const matchesSearch =
-        !query ||
-        `${pizza.name} ${pizza.description}`.toLowerCase().includes(query);
-
-      return matchesCategory && matchesSearch;
-    })
-    .slice(start, limit === undefined ? undefined : start + limit);
 
   useEffect(() => {
     const slider = slideRef.current;
@@ -497,7 +478,7 @@ function MenuGroup({
       observer.disconnect();
       window.removeEventListener("resize", updateScrollability);
     };
-  }, [filteredPizzas.length, activeCategory]);
+  }, [items.length]);
 
   // Move the pizza slider left ot right
   const scrollSlider = (direction) => {
@@ -616,18 +597,13 @@ function MenuGroup({
     isDragging.current = false;
   };
 
-  // Hide the second group when filtering leaves it empty
-  if (start > 0 && filteredPizzas.length === 0) {
-    return null;
-  }
-
   return (
     <Group>
       <GroupHeader>
         <GroupTitles>
           {/* Display the heading and description passed to this section */}
           <GroupTitle>{title}</GroupTitle>
-          <GroupSubtitle>{subtitle}</GroupSubtitle>
+          {subtitle && <GroupSubtitle>{subtitle}</GroupSubtitle>}
         </GroupTitles>
         {canScroll && (
           <Controls>
@@ -654,21 +630,9 @@ function MenuGroup({
 
       {/* Update progress whenever the pizza slider moves */}
       <Grid ref={slideRef} onScroll={updateScrollProgress}>
-        {/* No Product at the moment message */}
-        {filteredPizzas.length === 0 && start === 0 && (
-          <p>
-            {query
-              ? "No pizzas match your search"
-              : "No items available in this category yet"}
-          </p>
-        )}
-        {/* Display only pizzas from the selected category */}
-        {filteredPizzas.map((pizza) => (
-          <PizzaCard
-            // Unique key for each pizza card
-            key={pizza.id}
-            pizza={pizza}
-          />
+        {items.length === 0 && <p>{emptyMessage}</p>}
+        {items.map((item) => (
+          <MenuCard key={item.id} item={item} />
         ))}
       </Grid>
 
@@ -695,28 +659,35 @@ function MenuGroup({
 }
 
 export const MenuSection = observer(function MenuSection() {
-  const { pizzas, status, error } = state.menu;
+  const { pizzas, drinks, status, error } = state.menu;
+  const categories = getMenuCategories(pizzas);
 
-  // Build the category filters from the current menu data
-  const categories = [
-    ALL_CATEGORY,
-    ...getPizzaCategories(pizzas),
-    DRINKS_CATEGORY,
-  ];
-
-  // Remember which pizza category is selected
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Allow navigate to another page
-  const navigate = useNavigate();
+  const allItemsSelected = activeCategory === ALL_CATEGORY;
+  const drinksSelected = activeCategory === DRINKS_CATEGORY;
+  const query = searchQuery.trim().toLowerCase();
+  const matchesSearch = (item) =>
+    `${item.name} ${item.description}`.toLowerCase().includes(query);
+  const filteredPizzas = drinksSelected
+    ? []
+    : pizzas.filter(
+        (pizza) =>
+          (allItemsSelected || pizza.category === activeCategory) &&
+          matchesSearch(pizza),
+      );
+  const filteredDrinks =
+    allItemsSelected || drinksSelected ? drinks.filter(matchesSearch) : [];
+  const showPizzas =
+    !drinksSelected &&
+    (filteredPizzas.length > 0 || filteredDrinks.length === 0);
+
   return (
     <Section aria-label="Menu">
       <Container>
         <TopRow>
-          {/* Heading for the pizza menu */}
           <Title>What are you craving?</Title>
-          {/* Search field for finding pizzas */}
           <Search>
             <SearchGlyph aria-hidden="true" />
             <input
@@ -729,33 +700,20 @@ export const MenuSection = observer(function MenuSection() {
           </Search>
         </TopRow>
 
-        {/* Display a button for each menu category */}
         <Filters>
-          {categories.map((category) => (
+          {categories.map(({ label, value }) => (
             <CategoryButton
-              key={category}
-              active={activeCategory === category}
-              onClick={() => {
-                if (category === ALL_CATEGORY) {
-                  // Open the full menu page
-                  navigate("/menu");
-                } else if (category === DRINKS_CATEGORY) {
-                  // Open the menu with the Drinks category selected
-                  navigate("/menu", {
-                    state: { category: DRINKS_CATEGORY },
-                  });
-                } else {
-                  // Filter pizzas on the homepage
-                  setActiveCategory(category);
-                }
-              }}
+              key={value}
+              active={activeCategory === value}
+              aria-pressed={activeCategory === value}
+              onClick={() => setActiveCategory(value)}
             >
-              {/* Match category labels with the Menu page */}
-              {category === ALL_CATEGORY
-                ? "All items"
-                : getCategoryLabel(category)}
+              {label}
             </CategoryButton>
           ))}
+          <TextButton as={Link} to="/menu">
+            View menu
+          </TextButton>
         </Filters>
 
         {status === "loading" && <MenuStatus>Loading menu...</MenuStatus>}
@@ -766,26 +724,36 @@ export const MenuSection = observer(function MenuSection() {
         )}
 
         <Groups>
-          {/* First pizza section */}
-          <MenuGroup
-            pizzas={pizzas}
-            searchQuery={searchQuery}
-            title="The crowd favourites"
-            subtitle="The ones you'll come back for again and again"
-            activeCategory={activeCategory}
-            start={0}
-            limit={4}
-          />
-
-          {/* Second pizza section */}
-          <MenuGroup
-            pizzas={pizzas}
-            searchQuery={searchQuery}
-            title="A little less ordinary"
-            subtitle="New Favourites for your next pizza night"
-            activeCategory={activeCategory}
-            start={4}
-          />
+          {showPizzas && (
+            <MenuGroup
+              items={filteredPizzas.slice(0, 4)}
+              title="The crowd favourites"
+              subtitle="The ones you'll come back for again and again"
+              emptyMessage={
+                query
+                  ? "No items match your search"
+                  : "No items available in this category yet"
+              }
+            />
+          )}
+          {filteredPizzas.length > 4 && (
+            <MenuGroup
+              items={filteredPizzas.slice(4)}
+              title="A little less ordinary"
+              subtitle="New Favourites for your next pizza night"
+            />
+          )}
+          {(drinksSelected || filteredDrinks.length > 0) && (
+            <MenuGroup
+              items={filteredDrinks}
+              title="Drinks"
+              emptyMessage={
+                query
+                  ? "No drinks match your search"
+                  : "No drinks available yet"
+              }
+            />
+          )}
         </Groups>
       </Container>
     </Section>

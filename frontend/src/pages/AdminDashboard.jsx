@@ -34,18 +34,31 @@ const AdminNotice = styled.p`
   font-size: 14px;
 `;
 
-// Grid layout for Overview statistics cards - 4 smaller cards
+// Responsive grid layout for statistics cards
 const StatsGrid = styled.div`
   display: grid;
 
-  /* Create four equally sized columns */
-  grid-template-columns: repeat(${({ $columns = 4 }) => $columns}, 1fr);
+  /* Desktop: use the requested number of columns */
+  grid-template-columns: repeat(
+    ${({ $columns = 4 }) => $columns},
+    minmax(0, 1fr)
+  );
 
   /* Space between statistics cards */
   gap: 20px;
-
-  /* Space below the Overview heading */
   margin-top: 24px;
+
+  /* Tablets and mobile: display two cards per row */
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  /* Very small mobile screens: one card per row */
+  @media (max-width: 340px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
 // Individual statistics card - 4 rectangle big cards
@@ -133,6 +146,21 @@ const OrderFilters = styled.div`
   /* Space above and below the filters */
   margin-top: 20px;
   margin-bottom: 20px;
+
+  /* Stack search and filter fields on mobile */
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    /* Allow both fields to use the available width */
+    input,
+    select {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+  }
 `;
 
 // Serach input for customers orders
@@ -157,6 +185,23 @@ const OrderSearch = styled.input`
     outline: 1px solid var(--accent);
     border-color: var(--accent);
   }
+`;
+
+// Checkbox styling for restaurant settings
+const SettingsCheckbox = styled.input`
+  /* Apply Hauska Pizza theme colour */
+  accent-color: var(--accent);
+
+  /* Consistent checkbox size */
+  width: 18px;
+  height: 18px;
+
+  /* Align checkbox with the label text */
+  vertical-align: middle;
+  margin-right: 8px;
+
+  /* Show pointer when hovering */
+  cursor: pointer;
 `;
 
 // Dropdown for filtering orders by status
@@ -269,6 +314,16 @@ const OrderDetailsDialog = styled.dialog`
   &::backdrop {
     background: rgba(0, 0, 0, 0.5);
   }
+
+  /* Include padding and border within the popup width */
+  box-sizing: border-box;
+
+  /* Adjust popup size for mobile screens */
+  @media (max-width: 768px) {
+    width: calc(100% - 24px);
+    max-height: 85dvh;
+    padding: 16px;
+  }
 `;
 
 // Header layout for the order details popup
@@ -294,10 +349,12 @@ const CloseDialogButton = styled.button`
   }
 `;
 
-// Two-column layout for customer order information
+// Responsive two-column layout for details and settings
 const OrderDetailsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+
+  /* Desktop: two equal columns */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 
   /* Information labels */
@@ -312,6 +369,19 @@ const OrderDetailsGrid = styled.div`
     color: var(--ink);
     font-size: 16px;
     font-weight: 600;
+  }
+
+  /* Keep input fields inside their containers */
+  input,
+  select {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Mobile: display fields in a single column */
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 `;
 
@@ -486,6 +556,17 @@ const UpdateStatusButton = styled(CancelOrderButton)`
     opacity: 0.6;
   }
 `;
+// Responsive wrapper for admin tables
+const TableWrapper = styled.div`
+  width: 100%;
+  min-width: 0;
+
+  /* Allow horizontal scrolling on smaller screens */
+  overflow-x: auto;
+
+  /* Smooth scrolling on mobile devices */
+  -webkit-overflow-scrolling: touch;
+`;
 
 // Table for displaying recent orders
 const OrdersTable = styled.table`
@@ -641,8 +722,8 @@ export const AdminDashboard = observer(function AdminDashboard({
     }));
   };
 
-  // Save restaurant settings to the shared MobX store
-  const handleSaveSettings = () => {
+  // Save restaurant settings to the database
+  const handleSaveSettings = async () => {
     // Convert form values into numbers and cents
     const preparationTime = Number(restaurantSettings.preparationTime);
     const deliveryFee = Math.round(
@@ -668,25 +749,31 @@ export const AdminDashboard = observer(function AdminDashboard({
       return;
     }
 
-    // Update the shared MobX store
-    state.restaurantSettings.updateSettings({
-      ...restaurantSettings,
-      preparationTime,
-      deliveryFee,
-      minimumOrder,
-    });
+    try {
+      // Save restaurant settings to the database
+      await state.restaurantSettings.saveSettings({
+        ...restaurantSettings,
+        preparationTime,
+        deliveryFee,
+        minimumOrder,
+      });
 
-    // Refresh the form with saved values
-    setRestaurantSettings(getRestaurantSettings());
+      // Refresh the form with saved database values
+      setRestaurantSettings(getRestaurantSettings());
 
-    alert("Settings saved for this session.");
+      alert("Restaurant settings saved successfully.");
+    } catch (error) {
+      alert(error.message || "Failed to save restaurant settings.");
+    }
   };
-
-  // Cancel unsaved changes
+  // Cancel unsaved changes and return to Overview
   const handleCancelSettings = () => {
     setRestaurantSettings(getRestaurantSettings());
-  };
+    onNavigate("admin-overview");
 
+    // Scroll to the top of the page
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   // Store live customer orders
   const [orders, setOrders] = useState([]);
   const [adminError, setAdminError] = useState(null);
@@ -1365,38 +1452,40 @@ export const AdminDashboard = observer(function AdminDashboard({
             </RecentOrdersHeader>
 
             {/* Recent Orders table */}
-            <OrdersTable>
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-
-              {/* Display recent orders */}
-              <tbody>
-                {recentOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>€{order.amount.toFixed(2)}</td>
-                    <td>
-                      <OrderStatus data-status={order.status}>
-                        {statusLabels[order.status]}
-                      </OrderStatus>
-                    </td>
-                  </tr>
-                ))}
-
-                {recentOrders.length === 0 && (
+            <TableWrapper>
+              <OrdersTable>
+                <thead>
                   <tr>
-                    <td colSpan={3} style={{ textAlign: "center" }}>
-                      No orders yet.
-                    </td>
+                    <th>Order ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
                   </tr>
-                )}
-              </tbody>
-            </OrdersTable>
+                </thead>
+
+                {/* Display recent orders */}
+                <tbody>
+                  {recentOrders.map((order) => (
+                    <tr key={order.id}>
+                      <td>#{order.id}</td>
+                      <td>€{order.amount.toFixed(2)}</td>
+                      <td>
+                        <OrderStatus data-status={order.status}>
+                          {statusLabels[order.status]}
+                        </OrderStatus>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {recentOrders.length === 0 && (
+                    <tr>
+                      <td colSpan={3} style={{ textAlign: "center" }}>
+                        No orders yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </OrdersTable>
+            </TableWrapper>
           </RecentOrders>
         </div>
       )}
@@ -1469,51 +1558,53 @@ export const AdminDashboard = observer(function AdminDashboard({
               </StatusFilter>
             </OrderFilters>
             {/* Customer orders table */}
-            <OrdersTable>
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Customer</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {/* Display each order from the array */}
-                {filteredOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>#{order.id}</td>
-                    <td>{order.customer}</td>
-                    <td>€{order.amount.toFixed(2)}</td>
-                    <td>
-                      <OrderStatus data-status={order.status}>
-                        {statusLabels[order.status]}
-                      </OrderStatus>
-                    </td>
-                    {/* View individual order */}
-                    <td>
-                      <ActionLink
-                        type="button"
-                        onClick={() => handleViewOrder(order)}
-                      >
-                        View
-                      </ActionLink>
-                    </td>
-                  </tr>
-                ))}
-
-                {/* Display a message when no orders match */}
-                {filteredOrders.length === 0 && (
+            <TableWrapper>
+              <OrdersTable>
+                <thead>
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center" }}>
-                      No matching orders found.
-                    </td>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
                   </tr>
-                )}
-              </tbody>
-            </OrdersTable>
+                </thead>
+
+                <tbody>
+                  {/* Display each order from the array */}
+                  {filteredOrders.map((order) => (
+                    <tr key={order.id}>
+                      <td>#{order.id}</td>
+                      <td>{order.customer}</td>
+                      <td>€{order.amount.toFixed(2)}</td>
+                      <td>
+                        <OrderStatus data-status={order.status}>
+                          {statusLabels[order.status]}
+                        </OrderStatus>
+                      </td>
+                      {/* View individual order */}
+                      <td>
+                        <ActionLink
+                          type="button"
+                          onClick={() => handleViewOrder(order)}
+                        >
+                          View
+                        </ActionLink>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Display a message when no orders match */}
+                  {filteredOrders.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: "center" }}>
+                        No matching orders found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </OrdersTable>
+            </TableWrapper>
 
             {/* Display the number of matching orders */}
             <p
@@ -1876,56 +1967,58 @@ export const AdminDashboard = observer(function AdminDashboard({
               </StatusFilter>
             </OrderFilters>
 
-            <OrdersTable>
-              <thead>
-                <tr>
-                  <th>Item Name</th>
-                  <th>Type</th>
-                  <th>Price</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {filteredMenuItems.map((item) => (
-                  <tr key={`${item.itemType}-${item.id}`}>
-                    <td>{item.name}</td>
-                    <td>{item.itemType}</td>
-                    <td>
-                      {item.itemType === "Pizza"
-                        ? item.price
-                        : formatPrice(item.priceCents)}
-                    </td>
-                    <td>
-                      <ActionLink
-                        type="button"
-                        onClick={() => handleEditMenuItem(item)}
-                      >
-                        Edit
-                      </ActionLink>
-
-                      {/* Delete the selected menu item */}
-                      <DeleteActionLink
-                        type="button"
-                        onClick={() => handleDeleteMenuItem(item)}
-                        style={{ marginLeft: "16px" }}
-                      >
-                        Delete
-                      </DeleteActionLink>
-                    </td>
-                  </tr>
-                ))}
-
-                {/* Display a message when no menu items match */}
-                {filteredMenuItems.length === 0 && (
+            <TableWrapper>
+              <OrdersTable>
+                <thead>
                   <tr>
-                    <td colSpan={4} style={{ textAlign: "center" }}>
-                      No matching menu items found.
-                    </td>
+                    <th>Item Name</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Actions</th>
                   </tr>
-                )}
-              </tbody>
-            </OrdersTable>
+                </thead>
+
+                <tbody>
+                  {filteredMenuItems.map((item) => (
+                    <tr key={`${item.itemType}-${item.id}`}>
+                      <td>{item.name}</td>
+                      <td>{item.itemType}</td>
+                      <td>
+                        {item.itemType === "Pizza"
+                          ? item.price
+                          : formatPrice(item.priceCents)}
+                      </td>
+                      <td>
+                        <ActionLink
+                          type="button"
+                          onClick={() => handleEditMenuItem(item)}
+                        >
+                          Edit
+                        </ActionLink>
+
+                        {/* Delete the selected menu item */}
+                        <DeleteActionLink
+                          type="button"
+                          onClick={() => handleDeleteMenuItem(item)}
+                          style={{ marginLeft: "16px" }}
+                        >
+                          Delete
+                        </DeleteActionLink>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Display a message when no menu items match */}
+                  {filteredMenuItems.length === 0 && (
+                    <tr>
+                      <td colSpan={4} style={{ textAlign: "center" }}>
+                        No matching menu items found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </OrdersTable>
+            </TableWrapper>
 
             {/* Display the number of matching menu items */}
             <p
@@ -2193,39 +2286,41 @@ export const AdminDashboard = observer(function AdminDashboard({
             </OrderFilters>
 
             {/* Customer table */}
-            <OrdersTable>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Phone Number</th>
-                  <th>City</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {/* Display registered customers */}
-                {filteredCustomers.map((customer) => (
-                  <tr key={customer.id}>
-                    <td>#{customer.id}</td>
-                    <td>
-                      {customer.firstName} {customer.lastName}
-                    </td>
-                    <td>{customer.phoneNumber || "—"}</td>
-                    <td>{customer.city || "—"}</td>
-                    <td>
-                      <ActionLink
-                        type="button"
-                        onClick={() => setSelectedCustomer(customer)}
-                      >
-                        View
-                      </ActionLink>
-                    </td>
+            <TableWrapper>
+              <OrdersTable>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Phone Number</th>
+                    <th>City</th>
+                    <th>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </OrdersTable>
+                </thead>
+
+                <tbody>
+                  {/* Display registered customers */}
+                  {filteredCustomers.map((customer) => (
+                    <tr key={customer.id}>
+                      <td>#{customer.id}</td>
+                      <td>
+                        {customer.firstName} {customer.lastName}
+                      </td>
+                      <td>{customer.phoneNumber || "—"}</td>
+                      <td>{customer.city || "—"}</td>
+                      <td>
+                        <ActionLink
+                          type="button"
+                          onClick={() => setSelectedCustomer(customer)}
+                        >
+                          View
+                        </ActionLink>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </OrdersTable>
+            </TableWrapper>
 
             {/* Display the number of matching customers */}
             <p style={{ marginTop: "16px", color: "var(--muted)" }}>
@@ -2536,7 +2631,7 @@ export const AdminDashboard = observer(function AdminDashboard({
             <div style={{ marginTop: "24px" }}>
               {/* Restaurant status */}
               <label>
-                <input
+                <SettingsCheckbox
                   type="checkbox"
                   name="isRestaurantOpen"
                   checked={restaurantSettings.isRestaurantOpen}
@@ -2550,7 +2645,7 @@ export const AdminDashboard = observer(function AdminDashboard({
             {/* Online orders */}
             <div style={{ marginTop: "20px" }}>
               <label>
-                <input
+                <SettingsCheckbox
                   type="checkbox"
                   name="acceptOnlineOrders"
                   checked={restaurantSettings.acceptOnlineOrders}
@@ -2564,7 +2659,7 @@ export const AdminDashboard = observer(function AdminDashboard({
             {/* Pickup service */}
             <div style={{ marginTop: "20px" }}>
               <label>
-                <input
+                <SettingsCheckbox
                   type="checkbox"
                   name="pickupAvailable"
                   checked={restaurantSettings.pickupAvailable}
@@ -2578,7 +2673,7 @@ export const AdminDashboard = observer(function AdminDashboard({
             {/* Delivery service */}
             <div style={{ marginTop: "20px" }}>
               <label>
-                <input
+                <SettingsCheckbox
                   type="checkbox"
                   name="deliveryAvailable"
                   checked={restaurantSettings.deliveryAvailable}
