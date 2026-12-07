@@ -1990,23 +1990,18 @@ GitHub repository.
 
 ### Local and Production Databases
 
-Separate MariaDB databases are used for local development
-and production deployment.
+Separate MariaDB databases are used for local development and production deployment.
 
-The production database is hosted on the Azure virtual
-machine and accessed by the Express backend using a
+The production database is hosted on the Azure virtual machine and accessed by the Express backend using a
 dedicated database user.
 
-Database connection settings are configured through
-backend environment variables.
+Database connection settings are configured through backend environment variables.
 
 ### Database Backup
 
-Database backups are created before major database
-structure changes and production updates.
+Database backups are created before major database structure changes and production updates.
 
-These backups provide a recovery option in case of
-database migration or deployment problems.
+These backups provide a recovery option in case of database migration or deployment problems.
 
 ## Automated Tests and Quality Assurance
 
@@ -2307,9 +2302,626 @@ login session is maintained after refreshing
 
 #### Testing Shopping Cart and Checkout
 
+#### Adding Products to the Shopping Cart
+
+1. Navigate to the Menu Page
+2. Select a pizza and add it to the shopping cart
+3. Add another pizza or drink
+4. Check the shopping cart indicator
+5. Open the shopping cart
+
+**Expected Result:** Selected products appear in the shopping cart with their correct names,
+quantities and prices.
+
+#### Managing the Shopping Cart
+
+1. Increase the quantity of a product
+2. Decrease the quantity of a product
+3. Remove a product from the shopping cart
+4. Add an optional note for the kitchen
+5. Check the updated subtotal and total price
+
+**Expected Result:** Product quantities and prices are updated correctly, and unwanted products can
+be removed from the shopping cart.
+
+#### Delivery and Pickup Options
+
+1. Select Delivery as the order type
+2. Check the delivery fee
+3. Check the minimum delivery amount
+4. Check the estimated preparation time
+5. Verify the total order price
+6. Change the order type to Pickup.
+
+**Expected Results:** Order totals and applicable ordering conditions are updated according to the
+selected order type and restaurant settings
+
+#### Minimum Delivery Order Validation
+
+1. Select Delivery as the order type
+2. Add products with a subtotal below the minimum delivery order amount.
+3. Attempt to continue to checkout
+4. Add more products to reach the minimum amount
+
+**Expected Results:** Checkout is restricted until the minimum delivery order amount is reached
+
+#### Guest Checkout
+
+1. Ensure that no customer account is logged in
+2. Add products to the shopping cart
+3. Select Delivery or Pickup
+4. Click Continue to Checkout
+5. Enter the required customer contact information
+6. Enter delivery address details if Delivery is selected
+7. Review the order summary
+8. Click Place Order
+
+**Expected Results:** A guest can successfully place an order without creating an account
+
+#### Registered Customer Checkout
+
+1. Log in using a registered customer account
+2. Add products to the shopping cart
+3. Select Delivery or Pickup
+4. Continue to checkout
+5. Verify that saved customer information is prefilled
+6. Review the customer information and order summary
+7. Click Place Order
+
+**Expected Results:** The registered customer can successfully place an order using their saved information
+
+#### Checkout Validation
+
+1. Continue to the checkout page
+2. Leave required customer information empty
+3. Enter invalid customer information
+4. Attempt to place the order
+5. Correct the invalid or missing information
+
+**Expected Results:** Invalid or incomplete checkout information is rejected and appropriate validation
+messages are displayed
+
+#### Order Confirmation
+
+1. Successfully place an order
+2. Verify that the order confirmation page is displayed
+3. Check the order number
+4. Verify that the shopping cart has been cleared
+5. Click Back to Menu
+
+**Expected Results:** The order is successfully stored in the database, an order confirmation is displayed,
+and the customer can return to the Menu page
+
+### Testing Customer Profile
+
+Login using a registered customer account before testing the following functionality.
+
+#### Accessing the Customer Profile
+
+1. Login using valid customer credentials
+2. Navigate to the Customer Profile
+3. Check the available sidebar navigation options
+4. Navigate between the available profile sections
+
+**Expected Results:** The Customer Profile is accessible and the selected sections are displayed correctly.
+
+#### Updating Personal Information
+
+1. Open the personal information section
+2. Review the existing customer information
+3. Update the phone number or address
+4. Save the changes
+5. Refresh the browser page
+6. Verify that the updated information is retained
+
+**Expected Results:** Customer information is successfully and stored in the database.
+
+#### Personal Information Validation
+
+1. Open the personal information section
+2. Enter invalid or incomplete customer information.
+3. Enter an invalid postal code.
+4. Attempt to save the changes
+5. Correct the invalid information and save again
+
+**Expected Results:** Invalid information is rejected and valid customer information can be saved.
+
+#### Changing Password
+
+1. Navigate to the password management section
+2. Enter the current password
+3. Enter a new password
+4. Confirm the new password
+5. Save teh changes
+6. Log out the application
+7. Log in using the new password
+
+**Expected Results:** The password is successfully updated and the customer can log in using the new password
+
+#### Password Validation
+
+1. Enter an incorrect current password
+2. Attempt to change the password
+3. Enter a new password shorter than eight characters
+4. Enter a new password that do not match
+5. Attempt to save the changes
+
+**Expected Results:** Invalid password changes are rejected and appropriate error messages are displayed
+
+#### Active Orders
+
+1. Place an order while logged in as a customer
+2. Navigate to the Customer Profile
+3. Open the Active Orders section
+4. Check the newly placed order
+5. Review the available order information and status
+
+**Expected Results:** The newly placed order appears in the Active Orders section
+with its current status
+
+#### Order History
+
+1. Open the Order History section
+2. Review previously completed orders
+3. Check the available order details
+4. Ask an administrator to mark a test order as completed
+5. Refresh the Customer Profile and check the order history
+
+**Expected Results:** Completed orders are displayed in the Order History section
+
+#### Customer Access Restrictions
+
+1. Log in using a standard customer account
+2. Open the Customer Profile
+3. Verify that administrator navigation options are not displayed
+4. Verify that only the logged-in customer's own orders are accessible
+
+**Expected Results:** Customers can manage their own information and orders but cannot access administrator
+functionality or other customers' private information
+
+### Testing Administrator Dashboard
+
+Login using the provided administrator account before testing the following functionality
+
+#### Accessing the Administrator Dashboard
+
+1. Log in using valid administrator credential
+2. Navigate to the Customer Profile
+3. Locate the Admin Dashboard tabs in the sidebar
+4. Navigate between the available administrator sections
+
+**Expected Results:** Administrator functionality is accessible through the Customer Profile sidebar
+
+#### Dashboard Overview
+
+1. Open the Overview section
+2. Review the displayed dashboard statistics
+3. Check the available customer and order information
+4. Review the recent orders
+5. Place a new test order using a customer account
+6. Refresh the administrator dashboard
+
+**Expected Results:** Dashboard statistics and recent order information reflect the available database
+records.
+
+#### Manage Menu - Adding a Product
+
+1. Navigate to the Manage Menu section
+2. Click Add Item
+3. Enter the required product information
+4. Select the appropriate product category
+5. Enter the product price and description
+6. Upload a supported product image
+7. Save the new product
+8. Navigate to the customer-facing Menu page
+9. Verify that the new product is displayed
+
+**Expected Result:** The new product is stored in the database and displayed on the Menu page.
+
+#### Manage Menu - Editing a Product
+
+1. Navigate to the Manage Menu section
+2. Select the previously created test product
+3. Open the editing option
+4. Modify the product name, description or price
+5. Save the changes
+6. Navigate to the Menu page
+7. Verify that the updated product information is displayed correctly
+
+**Expected Result:** Product changes are saved successfully and reflected in the customer-facing menu.
+
+#### Manage Menu - Deleting a Product
+
+1. Navigate to the Manage Menu section
+2. Locate the previously created test product
+3. Select the delete option
+4. Confirm the deletion if requested
+5. Navigate to the Menu page
+
+**Expected Result:** The deleted test product is no longer displayed in the menu.
+
+Only delete products created specifically for testing.
+
+#### Manage Menu - Search and Filtering
+
+1. Open the Manage Menu section
+2. Search for an existing menu product
+3. Select different available product filters
+4. Clear the search and filters
+
+**Expected Result:** Matching products are displayed according to the selected search and filter options.
+
+#### Order Management
+
+1. Navigate to the Orders section
+2. Review the available customer orders
+3. Locate a recently placed test order
+4. Open the order details
+5. Review the customer information, ordered products, order type, total price and current status
+6. Change the order status using an available option
+7. Verify that the updated status is displayed
+8. Refresh the browser page
+
+**Expected Result:** Order information is displayed correctly and order status changes are stored
+in the database.
+
+#### Customer Management
+
+1. Navigate to the Customers section
+2. Review the registered customer listing
+3. Search for a registered test customer
+4. Open the available customer details
+5. Clear the search field
+
+**Expected Result:** Registered customers can be located and their available information can be
+reviewed by an administrator.
+
+#### Sales Reports
+
+1. Navigate to the Sales Reports section
+2. Review the available sales statistics
+3. Review the displayed order and revenue information
+4. Compare the displayed information with the available test order records
+
+**Expected Result:** Sales information is displayed according to the available order data.
+
+#### Administrator Access Restrictions
+
+1. Log out of the administrator account
+2. Log in using a standard customer account
+3. Navigate to the Customer Profile
+4. Verify that the Admin Dashboard group is not displayed
+
+**Expected Result:** Administrator functionality is restricted to authorized administrator accounts.
+
+### Testing Restaurant Settings and Ordering Restrictions
+
+Log in using an administrator account and navigate to the Settings section of the Admin Dashboard.
+
+Record the original restaurant settings before making any changes.
+
+#### Restaurant Information
+
+1. Open the Settings section
+2. Review the existing restaurant information
+3. Modify the restaurant name, phone number or email
+4. Save the changes
+5. Navigate to the homepage
+6. Check the updated restaurant information
+7. Refresh the browser page
+
+**Expected Result:** Restaurant information is updated, stored in the database and reflected in the relevant
+customer-facing sections.
+
+#### Opening Hours
+
+1. Open the restaurant settings
+2. Modify the Monday to Thursday opening hours
+3. Modify the Friday to Sunday opening hours
+4. Save the changes
+5. Navigate to the homepage
+6. Check the displayed opening hours
+
+**Expected Result:** Updated opening hours are saved and displayed correctly on the website.
+
+#### Restaurant Open and Closed Status
+
+1. Open the restaurant settings
+2. Change the restaurant status to Closed
+3. Save the changes
+4. Navigate to the Menu page
+5. Attempt to add a product to the shopping cart
+6. Restore the restaurant status to Open
+
+**Expected Result:** Customers cannot place new orders when the restaurant is closed. Ordering becomes
+available again when the restaurant is reopened.
+
+#### Online Ordering Availability
+
+1. Open the restaurant settings
+2. Disable online ordering
+3. Save the changes
+4. Navigate to the Menu page
+5. Attempt to add products and place an order
+6. Enable online ordering again
+
+**Expected Result:** Online ordering is restricted when disabled and becomes available again when enabled.
+
+#### Delivery Availability
+
+1. Open the restaurant settings
+2. Disable delivery
+3. Save the changes
+4. Navigate to the shopping cart
+5. Check the available order types
+6. Enable delivery again
+
+**Expected Result:** Delivery orders cannot be placed when delivery is disabled.
+
+#### Pickup Availability
+
+1. Open the restaurant settings
+2. Disable pickup
+3. Save the changes
+4. Navigate to the shopping cart
+5. Check the available order types
+6. Enable pickup again
+
+**Expected Result:** Pickup orders cannot be placed when pickup is disabled.
+
+#### Estimated Preparation Time
+
+1. Open the restaurant settings
+2. Change the estimated preparation time to 35 minutes
+3. Save the changes
+4. Navigate to the shopping cart
+5. Check the displayed preparation time
+
+**Expected Result:** The updated preparation time is displayed in the shopping cart.
+
+#### Delivery Fee
+
+1. Open the restaurant settings
+2. Change the delivery fee to EUR 5.00
+3. Save the changes
+4. Add products to the shopping cart
+5. Select Delivery as the order type
+6. Check the delivery fee and total order price
+7. Change the order type to Pickup
+
+**Expected Result:** The updated delivery fee is included in delivery orders but not in pickup orders.
+
+#### Minimum Delivery Order Amount
+
+1. Open the restaurant settings
+2. Change the minimum delivery order amount to EUR 20.00
+3. Save the changes
+4. Add products worth less than EUR 20.00 to the cart
+5. Select Delivery as the order type
+6. Attempt to continue to checkout
+7. Add more products to reach the minimum amount
+8. Verify that checkout becomes available
+9. Change the order type to Pickup
+
+**Expected Result:** The minimum order restriction is enforced for delivery orders but does not apply
+to pickup orders.
+
+#### Settings Validation
+
+1. Open the restaurant settings
+2. Enter a negative delivery fee
+3. Attempt to save the changes
+4. Enter a negative minimum order amount
+5. Attempt to save the changes
+6. Enter an invalid email address
+7. Attempt to save the changes
+
+**Expected Result:** Invalid settings are rejected and appropriate validation messages are displayed.
+
+#### Cancel Unsaved Changes
+
+1. Open the restaurant settings
+2. Modify one or more settings without saving
+3. Click Cancel
+4. Verify that the application returns to the Admin Dashboard Overview
+5. Verify that the page scrolls to the top
+6. Return to the Settings section
+
+**Expected Result:** Unsaved changes are discarded, the Overview section is displayed, and previously
+saved settings remain unchanged.
+
+#### Database Persistence
+
+1. Modify a restaurant setting
+2. Save the changes
+3. Refresh the browser page
+4. Log out and log in again as an administrator
+5. Return to the Settings section
+
+**Expected Result:** Saved restaurant settings remain available after refreshing the browser
+and starting a new login session.
+
+#### Backend Ordering Restrictions
+
+The backend independently validates customer orders using the current restaurant settings and menu prices.
+
+The backend rejects orders that violate:
+
+- Restaurant open or closed status
+- Online ordering availability
+- Delivery availability
+- Pickup availability
+- Minimum delivery order amount
+- Valid menu product requirements
+- Correct order price calculations
+
+These restrictions prevent invalid orders from being accepted even if frontend validation is bypassed.
+
+#### Restoring Original Settings
+
+After completing the tests, restore all restaurant settings to their original values and save the changes.
+
+Verify that normal customer ordering functionality is available again.
+
+Administrative settings affect all application users.
+Perform restrictive tests in a local environment or during an agreed testing period.
+
+### Testing Mobile Responsiveness
+
+The application supports desktop and mobile screen sizes.
+
+Mobile responsiveness can be tested using a smartphone or the responsive design tools available in
+modern web browsers
+
+Recommend mobile testing resolutions:
+
+- 390 x 844 pixels
+- 360 x 800 pixels
+
+#### Mobile Homepage
+
+1. Open the hompage using a mobile screen size
+2. Check the header, logo and navigation links
+3. Check the hero section and Explore Our Pizza button
+4. Scroll to the menu preview section
+5. Verify that category filters fit within the screen
+6. Select different menu categories
+7. Check the View Menu button
+8. Scroll down to the footer
+9. Check the layout of restaurant information
+
+**Expected Result:** Homepage content adapts to the mobile screen without overlapping elements
+or unnecessary horizontal scrolling.
+
+#### Mobile Menu and Shopping Cart
+
+1. Navigate to the Menu page
+2. Check product cards, images and prices
+3. Test menu search and category filters
+4. Add products to the shopping cart
+5. Open the shopping cart
+6. Increase and decrease product quantities
+7. Switch between Delivery and Pickup
+8. Continue to checkout
+9. Check the checkout form and order summary
+
+**Expected Result:** Menu browsing, shopping cart management and checkout remain accessible and
+functional on mobile devices.
+
+#### Mobile Registration and Login
+
+1. Open the registration page
+2. Check the layout of the registration form
+3. Open the Login page
+4. Check input fields and buttons
+5. Log in using a test account
+
+**Expected Result:** Authentication forms fit within the mobile screen and remain easy to use.
+
+#### Mobile Customer Profile
+
+1. Log in using a registered customer account
+2. Navigate to the Customer Profile
+3. Locate the hamburger menu in the header
+4. Click the hamburger menu
+5. Verify that the sidebar opens from the right
+6. Close the sidebar using the close button
+7. Reopen the sidebar
+8. Click outside the sidebar to close it
+9. Reopen the sidebar and select a profile section
+10. Verify that the sidebar closes automatically
+11. Check the personal information and password forms
+
+**Expected Result:** Mobile profile navigation works correctly, and customer forms remain
+accessible without layout overflow.
+
+#### Mobile Administrator Dashboard
+
+1. Log in using an administrator account
+2. Navigate to the Customer Profile
+3. Open the mobile sidebar
+4. Navigate between the administrator sections:
+   - Overview
+   - Manage Menu
+   - Orders
+   - Customers
+   - Sales Reports
+   - Settings
+
+5. Check dashboard statistics and information cards
+6. Check the layout of administrative tables
+7. Check product management forms
+8. Check restaurant settings forms
+9. Verify that action buttons remain accessible
+10. Verify that the sidebar closes automatically after selecting a section
+
+**Expected Result:** Administrator functionality remains accessible on mobile devices, with
+responsive layouts, readable information and functional navigation.
+
+#### Narrow Mobile Screen Testing
+
+1. Set the screen resolution to 360 x 800 pixels
+2. Check the homepage header and navigation
+3. Check the shopping cart indicator
+4. Check the hamburger menu when viewing the profile
+5. Open and close the mobile sidebar
+6. Check customer and administrator forms
+7. Verify that buttons and navigation elements do not overlap
+
+**Expected Result:** The application remains usable on smaller mobile screens without overlapping
+navigation elements or unnecessary page overflow.
+
+#### Desktop Layout Verification
+
+1. Return to a desktop screen size
+2. Open the Customer Profile
+3. Verify that the desktop sidebar is displayed
+4. Navigate between customer and administrator sections
+5. Check that forms and dashboard content are displayed correctly
+
+**Expected Result:** The desktop layout remains functional after switching between mobile and
+desktop screen sizes.
+
 ## Wireframes and Mockups
 
+Alex Please continue.....
+
 ## Azure Deployment
+
+Hauska Pizza is deployed on a Microsoft Azure Virtual machibe running on Ubuntu Server in the
+Sweden Central region.
+
+The production environment hosts the REACT frontend, Express backend and MariaDB database on the
+same virtual machine.
+
+The updated full-stack application was successfully deployed.
+
+### Published Application
+
+The application is accessible through the following URL when the Azure virtual machine is running:
+
+`https://my-web-server-2026.swedencentral.cloudapp.azure.com/`
+
+### Production Environment
+
+| Component                  | Technology                |
+| -------------------------- | ------------------------- |
+| Cloud Platform             | Microsoft Azure           |
+| Azure Region               | Sweden Central            |
+| Operating System           | Ubuntu Server 24.04.5 LTS |
+| System Architecture        | x86_64                    |
+| Web Server                 | Apache 2.4.58             |
+| Frontend                   | React and Vite            |
+| Backend                    | Node.js and Express       |
+| Database                   | MariaDB 10.11.14          |
+| SSL Certificate            | Let's Encrypt             |
+| Backend Service Management | systemd                   |
+| Version Control            | Git and GitHub            |
+| Remote Server Access       | SSH                       |
+
+### Deployment Architecture
+
+The production environment uses a same origin deployment architecture.
 
 ## Application Preview
 
