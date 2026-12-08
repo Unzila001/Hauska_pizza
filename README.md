@@ -84,6 +84,7 @@ Hauska_pizza/
 ├── docs/                Database diagram, wireframes and screenshots
 ├── Dockerfile             Production image with API and frontend
 ├── docker-compose.yml     App and MariaDB services
+├── deploy.sh              Update and restart the Azure container
 ├── .env.docker.example    Docker environment template
 └── README.md
 ```
@@ -207,6 +208,23 @@ For a single container, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` must
 point to an external MariaDB/MySQL database. Set `WEBSITES_PORT=3000` on Azure
 App Service, enable `COOKIE_SECURE=true` when serving over HTTPS, and mount
 persistent storage at `/app/uploads` so uploaded menu images survive restarts.
+
+### Updating the Azure VM deployment
+
+On the production VM, Apache and MariaDB stay on the host. Apache terminates
+HTTPS and proxies requests to the app container on port `3000`. The existing
+`api/.env` and `api/uploads` are reused.
+
+After Docker and the Apache proxy are configured once, deploy updates with:
+
+```shell
+bash deploy.sh
+```
+
+The script pulls the latest code, builds the image, stops the old systemd
+service/container, starts the new container, and waits for the health check.
+Use `SKIP_PULL=1 bash deploy.sh` when the server should build the current local
+checkout without pulling.
 
 ## Admin access
 
