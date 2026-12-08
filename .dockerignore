@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.docker
+api/.env
+api/public
+api/uploads
+**/node_modules
+**/dist
+docs
+README.md

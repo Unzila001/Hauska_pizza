@@ -5,8 +5,6 @@ built as a Metropolia Web Application Development course project.
 
 ## Security
 
-Security is treated as a core part of the application, not an afterthought.
-
 - Passwords are hashed with bcrypt before storage.
 - Authentication uses signed JWTs stored in HttpOnly cookies.
 - Admin routes require a valid session and check the user's `userType` against
@@ -18,8 +16,9 @@ Security is treated as a core part of the application, not an afterthought.
 - CORS access is restricted to configured frontend origins.
 - Menu image uploads are validated server-side and limited to JPEG, PNG, or
   WebP files up to 5 MB.
-- Secrets are kept in gitignored `.env` files. Production deployments should
-  use HTTPS with secure cookies enabled.
+- Secrets are kept in gitignored `.env` files.
+- The production Docker image runs as a non-root user.
+- Production deployments should use HTTPS with secure cookies enabled.
 
 ## What the project does
 
@@ -73,15 +72,19 @@ restaurant availability without changing code or database rows manually.
 - **Frontend:** React, Vite, MobX, styled-components, React Router
 - **Backend:** Node.js, Express, MariaDB, JWT, Zod
 - **Testing:** Vitest, React Testing Library, Node.js test runner
+- **Deployment:** Docker and Docker Compose
 - **Other:** Leaflet, OpenStreetMap, Multer, bcryptjs
 
 ## Project structure
 
 ```text
 Hauska_pizza/
-├── api/          Express API, database models, migrations and tests
-├── frontend/     React single-page application and tests
-├── docs/         Database diagram, wireframes and screenshots
+├── api/                 Express API, database models, migrations and tests
+├── frontend/            React single-page application and tests
+├── docs/                Database diagram, wireframes and screenshots
+├── Dockerfile             Production image with API and frontend
+├── docker-compose.yml     App and MariaDB services
+├── .env.docker.example    Docker environment template
 └── README.md
 ```
 
@@ -153,6 +156,57 @@ npm run dev
 ```
 
 The application runs at `http://localhost:5173`.
+
+## Docker
+
+Docker builds one production image where Express serves both the API and the
+compiled React frontend. The Compose setup also runs MariaDB and persists the
+database and uploaded images in volumes.
+
+### Local or Azure VM (app + database)
+
+```shell
+cp .env.docker.example .env
+# Edit .env and use strong passwords/secrets for a real deployment
+docker compose up --build -d
+```
+
+Open `http://localhost:8080`.
+
+Useful commands:
+
+```shell
+docker compose logs -f app
+docker compose down
+docker compose down -v   # also removes the database and uploads
+```
+
+For an Azure VM, set `CORS_ORIGIN` and `VITE_SITE_URL` to the public HTTPS URL,
+set `COOKIE_SECURE=true`, open port `8080` or place a reverse proxy in front of
+it, and rebuild:
+
+```shell
+docker compose up --build -d
+```
+
+`VITE_SITE_URL` is compiled into the frontend, so a rebuild is required when the
+public domain changes.
+
+### Single container (Azure App Service or Container Apps)
+
+```shell
+docker build \
+  --build-arg VITE_SITE_URL=https://your-domain.example \
+  -t hauska-pizza .
+
+docker run -p 3000:3000 --env-file .env \
+  -v hauska_uploads:/app/uploads hauska-pizza
+```
+
+For a single container, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` must
+point to an external MariaDB/MySQL database. Set `WEBSITES_PORT=3000` on Azure
+App Service, enable `COOKIE_SECURE=true` when serving over HTTPS, and mount
+persistent storage at `/app/uploads` so uploaded menu images survive restarts.
 
 ## Admin access
 
