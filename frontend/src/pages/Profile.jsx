@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import styled from "styled-components";
 import { ActionButton, TextLinkButton } from "@hauska/ActionButton";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
@@ -726,8 +727,25 @@ function OrderCards({ orders, onView }) {
 }
 
 export const Profile = observer(function Profile() {
+  const [searchParams] = useSearchParams();
+  const requestedSection = searchParams.get("section");
+  const customerSections = ["profile", "orders", "favourites", "password"];
+  const adminSections = [
+    "admin-overview",
+    "admin-orders",
+    "admin-menu",
+    "admin-customers",
+    "admin-sales",
+    "admin-settings",
+  ];
+  const canOpenRequestedSection =
+    customerSections.includes(requestedSection) ||
+    (state.auth.isAdmin && adminSections.includes(requestedSection));
+
   // Track which dashboard section is selected
-  const [activeSection, setActiveSection] = useState("profile");
+  const [activeSection, setActiveSection] = useState(() =>
+    canOpenRequestedSection ? requestedSection : "profile",
+  );
   // Control the visibility of the mobile dashboard menu
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
