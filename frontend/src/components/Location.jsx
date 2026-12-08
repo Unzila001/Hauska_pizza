@@ -1,8 +1,14 @@
+import { lazy, Suspense } from "react";
 import styled from "styled-components";
 import { Container } from "@hauska/Skeleton";
-import { PizzaMap } from "@hauska/PizzaMap";
 import { observer } from "mobx-react-lite";
 import { state } from "@hauska/state";
+
+const PizzaMap = lazy(() =>
+  import("@hauska/PizzaMap").then((module) => ({
+    default: module.PizzaMap,
+  })),
+);
 
 const Section = styled.section`
   display: flex;
@@ -106,7 +112,9 @@ export const Location = observer(function Location() {
           </Copy>
 
           <MapWrap>
-            <PizzaMap />
+            <Suspense fallback={null}>
+              <PizzaMap />
+            </Suspense>
           </MapWrap>
         </Layout>
       </Container>
