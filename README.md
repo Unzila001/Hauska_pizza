@@ -313,15 +313,42 @@ form validation, the favourites store, and component rendering.
 
 ## Design documentation
 
-The wireframes and visual mockups are available here:
+### Paper wireframes
 
-| Page | Wireframe | Mockup / screenshot |
+The team started by sketching the site on paper. The sketches explored how
+customers would navigate the site, browse the menu, and sign in. They also
+mapped out the admin dashboard's sidebar, sales overview, and recent orders.
+
+| Navigation, sign-in, and dashboard | Homepage, menu, and admin layouts |
+| --- | --- |
+| [![Paper sketches of navigation, sign-in, and the admin dashboard](docs/wireframes/paper_wireframe1.jpg)](docs/wireframes/paper_wireframe1.jpg) | [![Paper sketches of the homepage, menu, and admin layouts](docs/wireframes/paper_wireframe2.webp)](docs/wireframes/paper_wireframe2.webp) |
+
+### Figma mockups
+
+The team refined the paper layouts in Figma. The customer mockups added
+product photos, prices, and search to the menu. The cart showed where customers
+could change quantities and choose delivery or pickup. The admin mockups
+developed the menu editor and the forms staff would use to add or edit items.
+
+| Homepage | Menu |
+| --- | --- |
+| [![Figma homepage with featured pizzas and restaurant information](docs/wireframes/main_page.webp)](docs/wireframes/main_page.webp) | [![Figma menu with pizza cards, search, and category filters](docs/wireframes/menu_page.webp)](docs/wireframes/menu_page.webp) |
+
+| Shopping cart | Sign-in |
+| --- | --- |
+| [![Figma shopping cart with quantity controls and delivery options](docs/wireframes/shoppingcart.webp)](docs/wireframes/shoppingcart.webp) | [![Figma sign-in screen with email and password fields](docs/wireframes/login_page.webp)](docs/wireframes/login_page.webp) |
+
+[Cart icon with an item-count badge](docs/wireframes/cart_wireframe.webp)
+
+| Admin menu editor | Create a drink | Edit an item |
 | --- | --- | --- |
-| Home | [Wireframe](docs/wireframes/home-wireframe.png) | [Homepage](docs/preview/homepage.png) |
-| Menu and cart | [Wireframe](docs/wireframes/menu-cart-wireframe.png) | [Menu](docs/preview/menu.png) · [Cart](docs/preview/shopping-cart.png) |
-| Admin dashboard | [Wireframe](docs/wireframes/admin-dashboard-wireframe.png) | [Admin Dashboard](docs/preview/admin-dashboard.png) |
+| [![Figma admin menu editor with item cards and filters](docs/wireframes/admin_edit_menu.webp)](docs/wireframes/admin_edit_menu.webp) | [![Figma form for creating a drink](docs/wireframes/create_item_drink.webp)](docs/wireframes/create_item_drink.webp) | [![Figma form for editing a menu item](docs/wireframes/edit_item.webp)](docs/wireframes/edit_item.webp) |
 
-Additional screenshots are available in `docs/preview/`.
+### Application screenshots
+
+[Homepage](docs/preview/homepage.png) · [Menu](docs/preview/menu.png) ·
+[Shopping cart](docs/preview/shopping-cart.png) ·
+[Admin dashboard](docs/preview/admin-dashboard.png) · [All screenshots](docs/preview/)
 
 ## Team
 
