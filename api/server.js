@@ -6,9 +6,11 @@ import express from "express";
 import { existsSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import swaggerUi from "swagger-ui-express";
 import { ZodError } from "zod";
 import { ApiError } from "./src/errors/api-error.js";
 import { runMigrations } from "./src/database/migrator.js";
+import { openApiDocument } from "./src/openapi.js";
 import apiRouter from "./src/routes/index.js";
 import {
   ensureUploadsDirectory,
@@ -68,12 +70,24 @@ app.use(cookieParser());
 app.use(express.json({ limit: "100kb" }));
 app.use("/uploads", express.static(uploadsDirectory, { maxAge: "1d" }));
 
+function isSameOrigin(origin, req) {
+  try {
+    return new URL(origin).host === req.get("host");
+  } catch {
+    return false;
+  }
+}
+
 const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 app.use((req, res, next) => {
   if (!unsafeMethods.has(req.method)) return next();
 
   const origin = req.headers.origin;
-  if (origin && !allowedOrigins.includes(origin)) {
+  if (
+    origin &&
+    !isSameOrigin(origin, req) &&
+    !allowedOrigins.includes(origin)
+  ) {
     return res.status(403).json({ message: "Request origin is not allowed." });
   }
 
@@ -81,6 +95,25 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/v1", apiRouter);
+
+app.get("/api/openapi.json", (req, res) => {
+  res.json(openApiDocument);
+});
+
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(openApiDocument, {
+    customSiteTitle: "Hauska Pizza API documentation",
+    swaggerOptions: {
+      deepLinking: true,
+      displayRequestDuration: true,
+      persistAuthorization: true,
+      tryItOutEnabled: true,
+      withCredentials: true,
+    },
+  }),
+);
 
 if (hasFrontend) {
   app.use(

@@ -128,7 +128,8 @@ Start the API:
 npm run dev
 ```
 
-The API runs at `http://localhost:3000/api/v1`.
+The API runs at `http://localhost:3000/api/v1`. Interactive Swagger UI
+documentation is available at `http://localhost:3000/api/docs/`.
 
 Migrations run automatically on startup and create the tables and initial menu
 products. The database user needs `CREATE` privileges the first time.
@@ -248,42 +249,62 @@ Reload the page after changing a role.
 
 ## API overview
 
+Interactive documentation is available in Swagger UI:
+
+- Live: [Swagger UI](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/)
+- OpenAPI JSON: [openapi.json](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/openapi.json)
+- Local development: `http://localhost:3000/api/docs/`
+
+Every endpoint below links directly to its Swagger UI operation. The operation
+opens with parameter and request-body examples already filled in, and **Try it
+out** is enabled. For authenticated requests, call `POST /auth/login` in Swagger
+UI first; the browser then sends the session cookie automatically.
+
 ### Authentication
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout`
-- `GET /api/v1/auth/me`
-- `PATCH /api/v1/auth/me`
-- `PATCH /api/v1/auth/password`
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `POST` | [`/api/v1/auth/register`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/register) | Public | Create a customer account |
+| `POST` | [`/api/v1/auth/login`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/login) | Public | Log in and set the session cookie |
+| `POST` | [`/api/v1/auth/logout`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/logout) | Public | Clear the session cookie |
+| `GET` | [`/api/v1/auth/me`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/getCurrentUser) | Public | Get the current user or `null` |
+| `PATCH` | [`/api/v1/auth/me`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/updateCurrentUser) | Customer | Update profile details |
+| `PATCH` | [`/api/v1/auth/password`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Authentication/changePassword) | Customer | Change the password |
 
 ### Menu, orders, and favourites
 
-- `GET /api/v1/menu`
-- `GET /api/v1/orders`
-- `GET /api/v1/orders/:id`
-- `POST /api/v1/orders`
-- `GET /api/v1/favorites`
-- `POST /api/v1/favorites/:menuItemId`
-- `DELETE /api/v1/favorites/:menuItemId`
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | [`/api/v1/menu`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Menu/getMenu) | Public | List pizzas and drinks |
+| `GET` | [`/api/v1/orders`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Orders/listMyOrders) | Customer | List the signed-in customer's orders |
+| `GET` | [`/api/v1/orders/:id`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Orders/getMyOrder) | Customer | Get one of the customer's orders |
+| `POST` | [`/api/v1/orders`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Orders/createOrder) | Public / Customer | Place a guest or account order |
+| `GET` | [`/api/v1/favorites`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Favorites/listFavorites) | Customer | List favourite menu item IDs |
+| `POST` | [`/api/v1/favorites/:menuItemId`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Favorites/addFavorite) | Customer | Add a favourite |
+| `DELETE` | [`/api/v1/favorites/:menuItemId`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Favorites/removeFavorite) | Customer | Remove a favourite |
 
-### Public settings and health
+### Public settings and system
 
-- `GET /api/v1/settings`
-- `GET /api/v1/health`
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | [`/api/v1/settings`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Settings/getSettings) | Public | Get restaurant settings |
+| `GET` | [`/api/v1/health`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/System/getHealth) | Public | Health check |
+| `GET` | [`/api/v1/`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/System/getApiRoot) | Public | API name and version |
 
 ### Admin
 
-- `GET /api/v1/admin/customers`
-- `GET /api/v1/admin/orders`
-- `GET /api/v1/admin/orders/:id`
-- `PATCH /api/v1/admin/orders/:id/status`
-- `GET /api/v1/admin/menu`
-- `POST /api/v1/admin/menu`
-- `PATCH /api/v1/admin/menu/:id`
-- `DELETE /api/v1/admin/menu/:id`
-- `POST /api/v1/admin/uploads/menu`
-- `PATCH /api/v1/admin/settings`
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | [`/api/v1/admin/customers`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/listCustomers) | Admin | List customer accounts |
+| `GET` | [`/api/v1/admin/orders`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/listAdminOrders) | Admin | List all orders |
+| `GET` | [`/api/v1/admin/orders/:id`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/getAdminOrder) | Admin | Get any order |
+| `PATCH` | [`/api/v1/admin/orders/:id/status`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/updateOrderStatus) | Admin | Update an order status |
+| `GET` | [`/api/v1/admin/menu`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/getAdminMenu) | Admin | Get the menu for administration |
+| `POST` | [`/api/v1/admin/menu`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/createMenuItem) | Admin | Create a menu item |
+| `PATCH` | [`/api/v1/admin/menu/:id`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/updateMenuItem) | Admin | Update a menu item |
+| `DELETE` | [`/api/v1/admin/menu/:id`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/deleteMenuItem) | Admin | Delete a menu item |
+| `POST` | [`/api/v1/admin/uploads/menu`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/uploadMenuImage) | Admin | Upload a menu image |
+| `PATCH` | [`/api/v1/admin/settings`](https://my-web-server-2026.swedencentral.cloudapp.azure.com/api/docs/#/Admin/updateSettings) | Admin | Update restaurant settings |
 
 ## Database
 
