@@ -703,7 +703,7 @@ function OrderCards({ orders, onView }) {
                 {orderStatusLabels[order.status] ?? order.status}
               </OrderStatus>
               <TextLinkButton type="button" onClick={() => onView(order)}>
-                View
+                View Order
               </TextLinkButton>
             </OrderHeaderActions>
           </OrderHeader>
