@@ -205,6 +205,7 @@ export function Hero() {
             <MediaFill
               src={HeroPizza}
               alt="Freshly baked pizza with mozzarello, tomatos and basil"
+              loading="eager"
               fetchPriority="high"
               decoding="async"
             />

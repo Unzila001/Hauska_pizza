@@ -40,11 +40,26 @@ export const PizzaMap = observer(function PizzaMap() {
       zoomControl: true,
     });
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    const tileLayer = L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      },
+    );
+
+    // Leaflet creates the tile <img> elements itself, so add the native lazy
+    // loading attributes before the tiles are inserted into the map.
+    const createTile = tileLayer.createTile.bind(tileLayer);
+    tileLayer.createTile = (coords, done) => {
+      const tile = createTile(coords, done);
+      tile.loading = "lazy";
+      tile.decoding = "async";
+      return tile;
+    };
+
+    tileLayer.addTo(map);
 
     const icon = L.divIcon({
       className: "hauska-map-pin",

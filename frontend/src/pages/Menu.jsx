@@ -243,7 +243,12 @@ function PizzaCards({ items }) {
               <Tag>{pizza.tag}</Tag>
             )}
             {pizza.image ? (
-              <img src={pizza.image} alt={pizza.name} />
+              <img
+                src={pizza.image}
+                alt={pizza.name}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <div className="image-placeholder">Photo unavailable</div>
             )}
@@ -268,7 +273,12 @@ function DrinkCards({ items }) {
           <FavoriteButton menuItemId={drink.id} label={drink.name} />
           <Tag>Drink</Tag>
           {drink.image ? (
-            <img src={drink.image} alt={drink.name} />
+            <img
+              src={drink.image}
+              alt={drink.name}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <div className="image-placeholder">Photo unavailable</div>
           )}
