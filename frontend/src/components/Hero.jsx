@@ -193,7 +193,7 @@ export function Hero() {
               in every slice
             </p>
             <Cta to="/menu" replace>
-              Explore our pizzas →
+              Explore our menu →
             </Cta>
 
             {/* Small promotional message */}
@@ -205,6 +205,9 @@ export function Hero() {
             <MediaFill
               src={HeroPizza}
               alt="Freshly baked pizza with mozzarello, tomatos and basil"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
             />
             <Badge>
               {/*  Main promotional message - Highlight our pizza dough preparation */}

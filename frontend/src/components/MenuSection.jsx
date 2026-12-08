@@ -419,7 +419,12 @@ function MenuCard({ item }) {
     <Card>
       <Media>
         {item.image ? (
-          <ItemImage src={item.image} alt={item.name} />
+          <ItemImage
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <MissingImage
             role="img"

@@ -1,7 +1,7 @@
 import express from "express";
 import { AuthController } from "../controllers/auth-controller.js";
 import { database } from "../db.js";
-import { authenticate } from "../middlewares/authentication.js";
+import { authenticate, optionalAuthenticate } from "../middlewares/authentication.js";
 import { UserModel } from "../models/user-model.js";
 import { AuthService } from "../services/auth-service.js";
 
@@ -13,7 +13,7 @@ const authController = new AuthController(authService);
 authRouter.post("/login", authController.login);
 authRouter.post("/register", authController.register);
 authRouter.post("/logout", authController.logout);
-authRouter.get("/me", authenticate, authController.getMe);
+authRouter.get("/me", optionalAuthenticate, authController.getMe);
 authRouter.patch("/me", authenticate, authController.updateProfile);
 authRouter.patch("/password", authenticate, authController.changePassword);
 

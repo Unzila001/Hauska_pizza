@@ -41,6 +41,10 @@ export class AuthController {
   };
 
   getMe = async (req, res) => {
+    if (!res.locals.user) {
+      return res.json({ user: null });
+    }
+
     const user = await this.#authService.getMe(res.locals.user);
 
     return res.json({ user });

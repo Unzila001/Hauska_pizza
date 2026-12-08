@@ -87,7 +87,8 @@ export class Auth {
       const user = body?.user;
 
       if (!user) {
-        throw new Error("The server response did not include a user.");
+        this.clearUser();
+        return null;
       }
 
       this.setUser(user);

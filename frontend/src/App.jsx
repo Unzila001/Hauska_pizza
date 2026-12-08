@@ -1,14 +1,40 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@hauska/Layout";
 import { Login } from "@hauska/auth/Login";
 import { Register } from "@hauska/auth/Register";
 import { GuestOnly, RequireAuth } from "@hauska/auth/AuthGuard";
 import { Home } from "./pages/Home";
-import { Profile } from "./pages/Profile";
-import { Menu } from "./pages/Menu";
-import { CartPage } from "@hauska/cart/CartPage";
-import { CheckoutPage } from "@hauska/cart/CheckoutPage";
-import { EnjoyPage } from "@hauska/cart/EnjoyPage";
+
+const Profile = lazy(() =>
+  import("./pages/Profile").then((module) => ({ default: module.Profile })),
+);
+const Menu = lazy(() =>
+  import("./pages/Menu").then((module) => ({ default: module.Menu })),
+);
+const CartPage = lazy(() =>
+  import("@hauska/cart/CartPage").then((module) => ({
+    default: module.CartPage,
+  })),
+);
+const CheckoutPage = lazy(() =>
+  import("@hauska/cart/CheckoutPage").then((module) => ({
+    default: module.CheckoutPage,
+  })),
+);
+const EnjoyPage = lazy(() =>
+  import("@hauska/cart/EnjoyPage").then((module) => ({
+    default: module.EnjoyPage,
+  })),
+);
+
+function PageLoading() {
+  return <div style={{ minHeight: "60vh" }} aria-label="Loading page" />;
+}
+
+function SuspensePage({ children }) {
+  return <Suspense fallback={<PageLoading />}>{children}</Suspense>;
+}
 
 function App() {
   return (
@@ -23,20 +49,62 @@ function App() {
         </Route>
 
         <Route element={<RequireAuth />}>
-          <Route path="profile" element={<Profile />} />
+          <Route
+            path="profile"
+            element={
+              <SuspensePage>
+                <Profile />
+              </SuspensePage>
+            }
+          />
         </Route>
 
         {/* Temporary dashboard preview for local development */}
         {import.meta.env.DEV && (
-          <Route path="profile-preview" element={<Profile />} />
+          <Route
+            path="profile-preview"
+            element={
+              <SuspensePage>
+                <Profile />
+              </SuspensePage>
+            }
+          />
         )}
 
         <Route element={<Layout />}>
           <Route index element={<Home />} />
-          <Route path="menu" element={<Menu />} />
-          <Route path="cart" element={<CartPage />} />
-          <Route path="checkout" element={<CheckoutPage />} />
-          <Route path="enjoy" element={<EnjoyPage />} />
+          <Route
+            path="menu"
+            element={
+              <SuspensePage>
+                <Menu />
+              </SuspensePage>
+            }
+          />
+          <Route
+            path="cart"
+            element={
+              <SuspensePage>
+                <CartPage />
+              </SuspensePage>
+            }
+          />
+          <Route
+            path="checkout"
+            element={
+              <SuspensePage>
+                <CheckoutPage />
+              </SuspensePage>
+            }
+          />
+          <Route
+            path="enjoy"
+            element={
+              <SuspensePage>
+                <EnjoyPage />
+              </SuspensePage>
+            }
+          />
         </Route>
 
         {/* The admin dashboard now lives inside the profile page */}

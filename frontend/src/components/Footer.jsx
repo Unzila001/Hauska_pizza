@@ -271,7 +271,7 @@ export const Footer = observer(function Footer() {
     <FooterBar>
       <Top>
         <Brand>
-          <Link to="/" aria-label="Hauska Pizza homepage">
+          <Link to="/">
             <Logo>
               <span>hauska</span>
               <small>PIZZA</small>
