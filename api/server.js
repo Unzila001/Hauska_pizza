@@ -12,6 +12,7 @@ import { ApiError } from "./src/errors/api-error.js";
 import { runMigrations } from "./src/database/migrator.js";
 import { openApiDocument } from "./src/openapi.js";
 import apiRouter from "./src/routes/index.js";
+import { isFeatureEnabled } from "./src/utils/feature-flag.js";
 import {
   ensureUploadsDirectory,
   uploadsDirectory,
@@ -53,6 +54,11 @@ const allowedOrigins = (
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+// Interactive API documentation is enabled by default. Set
+// ENABLE_API_DOCS=false in api/.env to keep /api/docs and
+// /api/openapi.json out of production.
+const apiDocsEnabled = isFeatureEnabled(process.env.ENABLE_API_DOCS);
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -96,24 +102,26 @@ app.use((req, res, next) => {
 
 app.use("/api/v1", apiRouter);
 
-app.get("/api/openapi.json", (req, res) => {
-  res.json(openApiDocument);
-});
+if (apiDocsEnabled) {
+  app.get("/api/openapi.json", (req, res) => {
+    res.json(openApiDocument);
+  });
 
-app.use(
-  "/api/docs",
-  swaggerUi.serve,
-  swaggerUi.setup(openApiDocument, {
-    customSiteTitle: "Hauska Pizza API documentation",
-    swaggerOptions: {
-      deepLinking: true,
-      displayRequestDuration: true,
-      persistAuthorization: true,
-      tryItOutEnabled: true,
-      withCredentials: true,
-    },
-  }),
-);
+  app.use(
+    "/api/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(openApiDocument, {
+      customSiteTitle: "Hauska Pizza API documentation",
+      swaggerOptions: {
+        deepLinking: true,
+        displayRequestDuration: true,
+        persistAuthorization: true,
+        tryItOutEnabled: true,
+        withCredentials: true,
+      },
+    }),
+  );
+}
 
 if (hasFrontend) {
   app.use(

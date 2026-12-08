@@ -110,6 +110,7 @@ Configure `api/.env`:
 
 ```env
 PORT=3000
+ENABLE_API_DOCS=true
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=replace-me
@@ -259,6 +260,11 @@ Every endpoint below links directly to its Swagger UI operation. The operation
 opens with parameter and request-body examples already filled in, and **Try it
 out** is enabled. For authenticated requests, call `POST /auth/login` in Swagger
 UI first; the browser then sends the session cookie automatically.
+
+The documentation routes are enabled by default. To hide them, set
+`ENABLE_API_DOCS=false` in `api/.env` (or the Docker environment) and restart
+the API. Both `/api/docs` and `/api/openapi.json` will then return the normal
+API 404 response.
 
 ### Authentication
 
