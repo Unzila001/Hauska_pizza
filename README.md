@@ -5,6 +5,10 @@ built as a Metropolia Web Application Development course project.
 
 **Live application:** [my-web-server-2026.swedencentral.cloudapp.azure.com](https://my-web-server-2026.swedencentral.cloudapp.azure.com/)
 
+## Detailed Project Documentation
+
+For comprehensive information about application functionality, manual testing instructions, database architecture, installation, and Azure deployment, please refer to our [Detailed Project Documentation](docs/DETAILED-DOCUMENTATION.md).
+
 ## Security
 
 - Passwords are hashed with bcrypt before storage.
@@ -34,6 +38,19 @@ system:
   open detailed order information, and save favourite menu items.
 - Administrators can manage the menu, orders, customers, sales overview, and
   restaurant settings from the Admin Dashboard.
+
+  ## Target Audience
+
+  Hauska pizza is designed for two main user groups:
+
+  **Customers:** Individuals who want to browse the resturant menu, order food for delivery or pickup,
+  save favourites and manage their online orders.
+
+  **Restaurant Administrators:** Restaurant owners and managers who needs a centralized system to manage menu items,
+  customer orders, customer information, sales reports and restaurant settings.
+
+  The restaurant aims to provide simple and user-friendly experience for customers while making daily
+  restaurant operations more efficient for administrators.
 
 ## Why the project is useful
 
@@ -338,15 +355,25 @@ Backend tests cover validation schemas, API errors, admin access, favourites,
 and customer order privacy. Frontend tests cover menu helpers, price formatting,
 form validation, the favourites store, and component rendering.
 
+## How to Test the Application
+
+The application can be tested using three different user roles:
+
+- **Guest:** Browse the menu, search and filter products, add items to the shopping cart, and place an order.
+- **Registered Customer:** Test registration, login, profile management, favourites, order details, and order history.
+- **Administrator:** Test menu management, order management, customer management, sales reports, and restaurant settings.
+
+For step-by-step testing instructions and expected results, refer to the [Manual Application Testing](docs/DETAILED-DOCUMENTATION.md#manual-application-testing) section of our detailed documentation.
+
 ## Design documentation
 
 The wireframes and visual mockups are available here:
 
-| Page | Wireframe | Mockup / screenshot |
-| --- | --- | --- |
-| Home | [Wireframe](docs/wireframes/main_page.webp) | [Homepage](docs/preview/homepage.png) |
+| Page          | Wireframe                                                                                              | Mockup / screenshot                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Home          | [Wireframe](docs/wireframes/main_page.webp)                                                            | [Homepage](docs/preview/homepage.png)                                  |
 | Menu and cart | [Menu wireframe](docs/wireframes/menu_page.webp) · [Cart wireframe](docs/wireframes/shoppingcart.webp) | [Menu](docs/preview/menu.png) · [Cart](docs/preview/shopping-cart.png) |
-| Admin | [Admin menu wireframe](docs/wireframes/admin_edit_menu.webp) | [Admin Dashboard](docs/preview/admin-dashboard.png) |
+| Admin         | [Admin menu wireframe](docs/wireframes/admin_edit_menu.webp)                                           | [Admin Dashboard](docs/preview/admin-dashboard.png)                    |
 
 Additional wireframes:
 
