@@ -3,6 +3,8 @@
 Hauska Pizza is a full-stack pizza restaurant and online ordering application
 built as a Metropolia Web Application Development course project.
 
+**Live application:** [my-web-server-2026.swedencentral.cloudapp.azure.com](https://my-web-server-2026.swedencentral.cloudapp.azure.com/)
+
 ## Security
 
 - Passwords are hashed with bcrypt before storage.
