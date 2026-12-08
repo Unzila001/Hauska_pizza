@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import styled from "styled-components";
+import { TextLinkButton as ActionLink } from "@hauska/ActionButton";
 import {
   BagIcon,
   PizzaIcon,
@@ -257,29 +258,6 @@ const ViewAllButton = styled.button`
   /* Underline when hovering */
   &:hover {
     text-decoration: underline;
-  }
-`;
-
-// Plain text action used for view and edit actions
-const ActionLink = styled.button`
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-
-  /* Match the text links used across the site */
-  &:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
   }
 `;
 

@@ -918,6 +918,9 @@ The order management section includes:
 - Active orders.
 - Order progress information.
 - Order history.
+- A View button that opens order details with items, quantities,
+  descriptions, totals, and the customer's comment.
+- Customer order details exclude personal contact and address information.
 
 Order information is retrieved from the backend API
 and reflects order status changes made by restaurant
@@ -1600,8 +1603,9 @@ Production:
 
 | Method | Endpoint         | Description                                  | Access                |
 | ------ | ---------------- | -------------------------------------------- | --------------------- |
-| GET    | `/api/v1/orders` | Retrieve the authenticated customer's orders | Authenticated         |
-| POST   | `/api/v1/orders` | Create a new customer order                  | Guest / Authenticated |
+| GET    | `/api/v1/orders`     | Retrieve the authenticated customer's orders | Authenticated         |
+| GET    | `/api/v1/orders/:id` | Retrieve one customer-owned order with items | Authenticated         |
+| POST   | `/api/v1/orders`     | Create a new customer order                  | Guest / Authenticated |
 
 ### Favourite Routes
 
@@ -2047,6 +2051,7 @@ Backend automated tests cover:
 - Menu product validation schemas
 - Invalid order status rejection
 - Favourite service behaviour
+- Customer order details ownership and privacy
 
 Run backend tests from the api directory:
 

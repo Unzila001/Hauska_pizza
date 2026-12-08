@@ -29,6 +29,7 @@ const orderService = new OrderService(
 const orderController = new OrderController(orderService);
 
 orderRouter.get("/", authenticate, orderController.listMine);
+orderRouter.get("/:id", authenticate, orderController.getOrder);
 orderRouter.post("/", optionalAuthenticate, orderController.create);
 
 export default orderRouter;

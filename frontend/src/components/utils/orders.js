@@ -132,3 +132,12 @@ export async function fetchMyOrders() {
   const body = await readOrderResponse(response);
   return Array.isArray(body?.orders) ? body.orders : [];
 }
+
+export async function fetchMyOrder(orderId) {
+  const response = await fetch(`${API_URL}/orders/${orderId}`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const body = await readOrderResponse(response);
+  return body?.order ?? null;
+}

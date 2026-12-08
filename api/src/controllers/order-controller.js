@@ -1,3 +1,7 @@
+import { z } from "zod";
+
+const orderIdSchema = z.coerce.number().int().positive();
+
 export class OrderController {
   #orderService;
 
@@ -18,5 +22,15 @@ export class OrderController {
     const orders = await this.#orderService.listForUser(res.locals.user);
 
     return res.json({ orders });
+  };
+
+  getOrder = async (req, res) => {
+    const orderId = orderIdSchema.parse(req.params.id);
+    const order = await this.#orderService.getOrder(
+      res.locals.user,
+      orderId,
+    );
+
+    return res.json({ order });
   };
 }

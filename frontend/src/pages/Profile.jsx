@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { ActionButton } from "@hauska/ActionButton";
+import { ActionButton, TextLinkButton } from "@hauska/ActionButton";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
 import { FavoriteButton } from "@hauska/favorites/FavoriteButton";
 import { Layout } from "@hauska/Layout";
@@ -22,7 +22,7 @@ import {
 } from "@hauska/icons";
 import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
-import { fetchMyOrders } from "@hauska/utils/orders";
+import { fetchMyOrder, fetchMyOrders } from "@hauska/utils/orders";
 import { formatPrice } from "@hauska/utils/price";
 import { AdminDashboard } from "./AdminDashboard";
 
@@ -113,8 +113,7 @@ const Sidebar = styled.aside`
     overflow-y: auto;
 
     /* Show or hide based on React state */
-    transform: ${({ $open }) =>
-      $open ? "translateX(0)" : "translateX(100%)"};
+    transform: ${({ $open }) => ($open ? "translateX(0)" : "translateX(100%)")};
 
     visibility: ${({ $open }) => ($open ? "visible" : "hidden")};
 
@@ -431,25 +430,11 @@ const OrdersHeaderRow = styled.div`
   }
 `;
 
-const HistoryButton = styled.button`
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
+const OrderHeaderActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 `;
 
 const OrdersList = styled.div`
@@ -525,6 +510,171 @@ const OrdersMessage = styled.p`
   font-size: 14px;
 `;
 
+const OrderDetailsDialog = styled.dialog`
+  width: 90%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 28px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+`;
+
+const OrderDialogHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    margin: 0;
+  }
+`;
+
+const OrderDialogClose = styled.button`
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 26px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+  }
+`;
+
+const OrderDialogGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 22px;
+
+  strong {
+    font-size: 15px;
+  }
+`;
+
+const OrderDialogLabel = styled.p`
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+`;
+
+const OrderDialogSection = styled.section`
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+
+  > strong {
+    font-size: 16px;
+  }
+`;
+
+const OrderDialogComment = styled.p`
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+`;
+
+const OrderItemsHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+`;
+
+const OrderItemsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+`;
+
+const OrderItem = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+`;
+
+const OrderItemImage = styled.img`
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+`;
+
+const OrderItemPlaceholder = styled.div`
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  flex: none;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--blush);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+`;
+
+const OrderItemInfo = styled.div`
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const OrderItemMeta = styled.span`
+  color: var(--muted);
+  font-size: 13px;
+`;
+
+const OrderItemDescription = styled.p`
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+`;
+
+const OrderItemPrice = styled.strong`
+  font-size: 15px;
+  white-space: nowrap;
+`;
+
+const OrderTotals = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+`;
+
+const OrderTotalRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 14px;
+
+  strong {
+    color: var(--ink);
+  }
+`;
+
 const orderStatusLabels = {
   pending: "Pending",
   preparing: "Preparing",
@@ -536,16 +686,21 @@ const orderStatusLabels = {
 
 const COMPLETED_VISIBLE_MS = 60 * 60 * 1000;
 
-function OrderCards({ orders }) {
+function OrderCards({ orders, onView }) {
   return (
     <OrdersList>
       {orders.map((order) => (
         <OrderCard key={order.id}>
           <OrderHeader>
             <strong>Order #{order.id}</strong>
-            <OrderStatus data-status={order.status}>
-              {orderStatusLabels[order.status] ?? order.status}
-            </OrderStatus>
+            <OrderHeaderActions>
+              <OrderStatus data-status={order.status}>
+                {orderStatusLabels[order.status] ?? order.status}
+              </OrderStatus>
+              <TextLinkButton type="button" onClick={() => onView(order)}>
+                View
+              </TextLinkButton>
+            </OrderHeaderActions>
           </OrderHeader>
 
           <OrderMeta>
@@ -587,12 +742,74 @@ export const Profile = observer(function Profile() {
   const [ordersError, setOrdersError] = useState(null);
   const [ordersView, setOrdersView] = useState("current");
   const [now, setNow] = useState(() => Date.now());
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderDetailsLoading, setOrderDetailsLoading] = useState(false);
+  const [orderDetailsError, setOrderDetailsError] = useState(null);
+  const [itemsOpen, setItemsOpen] = useState(true);
+  const orderDialogRef = useRef(null);
+  const orderDetailsRequestRef = useRef(0);
 
   // Change the dashboard section and close the mobile sidebar
   function handleSectionChange(section) {
     setActiveSection(section);
     setIsSidebarOpen(false);
   }
+
+  // Open or close the customer order details popup
+  useEffect(() => {
+    const dialog = orderDialogRef.current;
+    if (!dialog) return;
+
+    if (selectedOrder && !dialog.open) {
+      dialog.showModal();
+    } else if (!selectedOrder && dialog.open) {
+      dialog.close();
+    }
+  }, [selectedOrder]);
+
+  // Load the full customer-safe order details
+  const handleViewOrder = async (order) => {
+    const requestId = orderDetailsRequestRef.current + 1;
+    orderDetailsRequestRef.current = requestId;
+
+    setSelectedOrder(order);
+    setOrderDetailsError(null);
+    setOrderDetailsLoading(true);
+    setItemsOpen(true);
+
+    try {
+      const response = await fetchMyOrder(order.id);
+
+      if (orderDetailsRequestRef.current !== requestId) return;
+
+      if (response) {
+        setSelectedOrder(response);
+      }
+    } catch (error) {
+      if (orderDetailsRequestRef.current !== requestId) return;
+
+      setOrderDetailsError(
+        error instanceof TypeError
+          ? "Unable to reach the server. Please try again."
+          : error instanceof Error
+            ? error.message
+            : "Unable to load order details.",
+      );
+    } finally {
+      if (orderDetailsRequestRef.current === requestId) {
+        setOrderDetailsLoading(false);
+      }
+    }
+  };
+
+  // Reset the popup state
+  const closeOrderDetails = () => {
+    orderDetailsRequestRef.current += 1;
+    setSelectedOrder(null);
+    setOrderDetailsLoading(false);
+    setOrderDetailsError(null);
+    setItemsOpen(true);
+  };
 
   function updateField(field, value) {
     setProfile((current) => ({ ...current, [field]: value }));
@@ -750,6 +967,17 @@ export const Profile = observer(function Profile() {
       console.error("Could not load favourites", error);
     });
   }, [activeSection]);
+
+  const orderItems = selectedOrder?.items ?? [];
+  const orderItemsTotal = orderItems.reduce(
+    (total, item) => total + (item.lineTotal ?? 0),
+    0,
+  );
+  const orderTotalCents = Math.round((selectedOrder?.amount ?? 0) * 100);
+  const orderDeliveryFee =
+    selectedOrder?.orderType === "delivery"
+      ? Math.max(orderTotalCents - orderItemsTotal, 0)
+      : 0;
 
   const menuButton = (
     <MobileMenuButton
@@ -1050,7 +1278,7 @@ export const Profile = observer(function Profile() {
                   {ordersView === "history" ? "Order History" : "My Orders"}
                 </h2>
 
-                <HistoryButton
+                <TextLinkButton
                   type="button"
                   onClick={() =>
                     setOrdersView((view) =>
@@ -1059,7 +1287,7 @@ export const Profile = observer(function Profile() {
                   }
                 >
                   {ordersView === "history" ? "Back to orders" : "History"}
-                </HistoryButton>
+                </TextLinkButton>
               </OrdersHeaderRow>
 
               <ContentSubtitle>
@@ -1081,7 +1309,9 @@ export const Profile = observer(function Profile() {
               {!ordersLoading &&
                 !ordersError &&
                 ordersView === "current" &&
-                activeOrders.length > 0 && <OrderCards orders={activeOrders} />}
+                activeOrders.length > 0 && (
+                  <OrderCards orders={activeOrders} onView={handleViewOrder} />
+                )}
 
               {!ordersLoading &&
                 !ordersError &&
@@ -1102,7 +1332,7 @@ export const Profile = observer(function Profile() {
                 !ordersError &&
                 ordersView === "history" &&
                 historyOrders.length > 0 && (
-                  <OrderCards orders={historyOrders} />
+                  <OrderCards orders={historyOrders} onView={handleViewOrder} />
                 )}
 
               {!ordersLoading &&
@@ -1119,6 +1349,185 @@ export const Profile = observer(function Profile() {
                     </ContentSubtitle>
                   </EmptyState>
                 )}
+
+              <OrderDetailsDialog
+                ref={orderDialogRef}
+                onClose={closeOrderDetails}
+                aria-labelledby="customer-order-details-title"
+              >
+                {selectedOrder && (
+                  <>
+                    <OrderDialogHeader>
+                      <h2 id="customer-order-details-title">
+                        Order #{selectedOrder.id}
+                      </h2>
+
+                      <OrderDialogClose
+                        type="button"
+                        aria-label="Close order details"
+                        onClick={closeOrderDetails}
+                      >
+                        ×
+                      </OrderDialogClose>
+                    </OrderDialogHeader>
+
+                    {orderDetailsLoading && (
+                      <OrdersMessage>Loading order details...</OrdersMessage>
+                    )}
+
+                    {orderDetailsError && (
+                      <OrdersMessage $error role="alert">
+                        {orderDetailsError}
+                      </OrdersMessage>
+                    )}
+
+                    {!orderDetailsLoading && !orderDetailsError && (
+                      <>
+                        <OrderDialogGrid>
+                          <div>
+                            <OrderDialogLabel>Placed</OrderDialogLabel>
+                            <strong>
+                              {new Date(
+                                selectedOrder.createdAt,
+                              ).toLocaleString()}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <OrderDialogLabel>Order Type</OrderDialogLabel>
+                            <strong>
+                              {selectedOrder.orderType === "pickup"
+                                ? "Pickup"
+                                : "Delivery"}
+                            </strong>
+                          </div>
+
+                          <div>
+                            <OrderDialogLabel>Status</OrderDialogLabel>
+                            <OrderStatus data-status={selectedOrder.status}>
+                              {orderStatusLabels[selectedOrder.status] ??
+                                selectedOrder.status}
+                            </OrderStatus>
+                          </div>
+
+                          <div>
+                            <OrderDialogLabel>Total</OrderDialogLabel>
+                            <strong>{formatPrice(orderTotalCents)}</strong>
+                          </div>
+                        </OrderDialogGrid>
+
+                        <OrderDialogSection>
+                          <OrderDialogLabel>Your comment</OrderDialogLabel>
+
+                          {selectedOrder.comment ? (
+                            <OrderDialogComment>
+                              {selectedOrder.comment}
+                            </OrderDialogComment>
+                          ) : (
+                            <OrderItemMeta>No comment provided.</OrderItemMeta>
+                          )}
+                        </OrderDialogSection>
+
+                        <OrderDialogSection>
+                          <OrderItemsHeader>
+                            <div>
+                              <OrderDialogLabel>Items</OrderDialogLabel>
+                              <strong>
+                                {selectedOrder.itemCount}{" "}
+                                {selectedOrder.itemCount === 1
+                                  ? "item"
+                                  : "items"}
+                              </strong>
+                            </div>
+
+                            <TextLinkButton
+                              type="button"
+                              onClick={() => setItemsOpen((open) => !open)}
+                              aria-expanded={itemsOpen}
+                              aria-controls="customer-order-items"
+                            >
+                              {itemsOpen ? "Hide items" : "Show items"}
+                            </TextLinkButton>
+                          </OrderItemsHeader>
+
+                          {itemsOpen && (
+                            <OrderItemsList id="customer-order-items">
+                              {orderItems.map((item) => (
+                                <OrderItem key={item.id}>
+                                  {item.image ? (
+                                    <OrderItemImage
+                                      src={item.image}
+                                      alt={item.name}
+                                    />
+                                  ) : (
+                                    <OrderItemPlaceholder>
+                                      No image
+                                    </OrderItemPlaceholder>
+                                  )}
+
+                                  <OrderItemInfo>
+                                    <strong>{item.name}</strong>
+
+                                    <OrderItemMeta>
+                                      Qty {item.quantity} ·{" "}
+                                      {item.size === null ||
+                                      item.size === undefined ||
+                                      item.size === 1
+                                        ? "Regular"
+                                        : `Size ${item.size}`}
+                                    </OrderItemMeta>
+
+                                    {item.toppingIds.length > 0 && (
+                                      <OrderItemMeta>
+                                        Toppings: {item.toppingIds.length} added
+                                      </OrderItemMeta>
+                                    )}
+
+                                    {item.description && (
+                                      <OrderItemDescription>
+                                        {item.description}
+                                      </OrderItemDescription>
+                                    )}
+                                  </OrderItemInfo>
+
+                                  <OrderItemPrice>
+                                    {formatPrice(item.lineTotal ?? 0)}
+                                  </OrderItemPrice>
+                                </OrderItem>
+                              ))}
+
+                              {orderItems.length === 0 && (
+                                <OrderItemMeta>
+                                  No items found for this order.
+                                </OrderItemMeta>
+                              )}
+                            </OrderItemsList>
+                          )}
+
+                          <OrderTotals>
+                            <OrderTotalRow>
+                              <span>Items total</span>
+                              <span>{formatPrice(orderItemsTotal)}</span>
+                            </OrderTotalRow>
+
+                            {orderDeliveryFee > 0 && (
+                              <OrderTotalRow>
+                                <span>Delivery fee</span>
+                                <span>{formatPrice(orderDeliveryFee)}</span>
+                              </OrderTotalRow>
+                            )}
+
+                            <OrderTotalRow>
+                              <span>Order total</span>
+                              <strong>{formatPrice(orderTotalCents)}</strong>
+                            </OrderTotalRow>
+                          </OrderTotals>
+                        </OrderDialogSection>
+                      </>
+                    )}
+                  </>
+                )}
+              </OrderDetailsDialog>
             </>
           )}
 

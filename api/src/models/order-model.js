@@ -152,6 +152,7 @@ export class OrderModel {
   #toOrder(row) {
     return {
       id: row.id,
+      userId: row.userId,
       customer:
         [row.firstName, row.lastName].filter(Boolean).join(" ") || "Guest",
       firstName: row.firstName,

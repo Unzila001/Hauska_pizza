@@ -34,3 +34,25 @@ export const TextButton = styled(ActionButton)`
     background: var(--surface-soft);
   }
 `;
+
+// Plain text action link used for View / Edit controls
+export const TextLinkButton = styled.button`
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+`;

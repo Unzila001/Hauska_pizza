@@ -150,4 +150,31 @@ export class OrderService {
 
     return this.#orderModel.listByUser(userId);
   }
+
+  async getOrder(claims, orderId) {
+    const userId = claims?.sub;
+
+    if (!userId) {
+      throw ApiError.unauthorized();
+    }
+
+    const order = await this.#orderModel.findByIdWithItems(orderId);
+
+    if (!order || String(order.userId) !== String(userId)) {
+      throw ApiError.notFound("Order not found.");
+    }
+
+    // Return order details without the customer's personal information
+    return {
+      id: order.id,
+      status: order.status,
+      amount: order.amount,
+      itemCount: order.itemCount,
+      orderType: order.orderType,
+      comment: order.comment,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+      items: order.items,
+    };
+  }
 }
