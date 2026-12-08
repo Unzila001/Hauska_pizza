@@ -29,7 +29,7 @@ const EnjoyPage = lazy(() =>
 );
 
 function PageLoading() {
-  return <div style={{ minHeight: "60vh" }} aria-label="Loading page" />;
+  return <div style={{ minHeight: "100vh" }} aria-label="Loading page" />;
 }
 
 function SuspensePage({ children }) {
