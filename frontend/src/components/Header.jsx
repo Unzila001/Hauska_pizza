@@ -223,7 +223,6 @@ export const Header = observer(function Header({ action }) {
           {/* Clicking the logo takes customer back to the homapage */}
           <Link
             to="/"
-            aria-label="Hauska Pizza homepage"
             style={{ textDecoration: "none" }}
           >
             <Logo>

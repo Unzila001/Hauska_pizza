@@ -82,6 +82,14 @@ app.use("/api/v1", apiRouter);
 
 if (hasFrontend) {
   app.use(
+    "/assets",
+    express.static(join(frontendDirectory, "assets"), {
+      maxAge: "1y",
+      immutable: true,
+    }),
+  );
+
+  app.use(
     express.static(frontendDirectory, {
       index: false,
       maxAge: "1h",
@@ -104,7 +112,9 @@ if (hasFrontend) {
       return next();
     }
 
-    return res.sendFile(frontendIndex);
+    return res.sendFile(frontendIndex, {
+      headers: { "Cache-Control": "no-cache" },
+    });
   });
 }
 

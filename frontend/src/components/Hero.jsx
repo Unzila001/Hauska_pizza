@@ -205,6 +205,8 @@ export function Hero() {
             <MediaFill
               src={HeroPizza}
               alt="Freshly baked pizza with mozzarello, tomatos and basil"
+              fetchPriority="high"
+              decoding="async"
             />
             <Badge>
               {/*  Main promotional message - Highlight our pizza dough preparation */}

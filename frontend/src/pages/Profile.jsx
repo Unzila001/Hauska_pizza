@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { ActionButton, TextLinkButton } from "@hauska/ActionButton";
 import { AddToCartButton } from "@hauska/cart/AddToCartButton";
@@ -24,7 +24,11 @@ import { state } from "@hauska/state";
 import { observer } from "mobx-react-lite";
 import { fetchMyOrder, fetchMyOrders } from "@hauska/utils/orders";
 import { formatPrice } from "@hauska/utils/price";
-import { AdminDashboard } from "./AdminDashboard";
+const AdminDashboard = lazy(() =>
+  import("./AdminDashboard").then((module) => ({
+    default: module.AdminDashboard,
+  })),
+);
 
 // DM Sans only to customer dashboard
 const ProfileContainer = styled(Container)`
@@ -1127,10 +1131,16 @@ export const Profile = observer(function Profile() {
         <div>
           {/* Admin sections are rendered inside the profile dashboard */}
           {state.auth.isAdmin && activeSection.startsWith("admin-") && (
-            <AdminDashboard
-              activeSection={activeSection}
-              onNavigate={setActiveSection}
-            />
+            <Suspense
+              fallback={
+                <OrdersMessage>Loading admin dashboard...</OrdersMessage>
+              }
+            >
+              <AdminDashboard
+                activeSection={activeSection}
+                onNavigate={setActiveSection}
+              />
+            </Suspense>
           )}
 
           {/* Display personal Information */}

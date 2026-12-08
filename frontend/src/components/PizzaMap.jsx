@@ -53,7 +53,11 @@ export const PizzaMap = observer(function PizzaMap() {
       iconAnchor: [21, 50],
     });
 
-    L.marker(TEMPORARY_LOCATION, { icon })
+    L.marker(TEMPORARY_LOCATION, {
+      icon,
+      title: `${restaurantName} location`,
+      alt: `${restaurantName} location`,
+    })
       .addTo(map)
       .bindTooltip(
         document.createTextNode(restaurantName).parentElement ??
