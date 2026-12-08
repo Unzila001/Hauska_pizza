@@ -1,4 +1,5 @@
 import "dotenv/config";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
@@ -54,6 +55,7 @@ const allowedOrigins = (
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
+app.use(compression());
 app.use(
   cors({
     origin: allowedOrigins,

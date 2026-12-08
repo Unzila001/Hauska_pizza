@@ -317,9 +317,18 @@ The wireframes and visual mockups are available here:
 
 | Page | Wireframe | Mockup / screenshot |
 | --- | --- | --- |
-| Home | [Wireframe](docs/wireframes/home-wireframe.png) | [Homepage](docs/preview/homepage.png) |
-| Menu and cart | [Wireframe](docs/wireframes/menu-cart-wireframe.png) | [Menu](docs/preview/menu.png) · [Cart](docs/preview/shopping-cart.png) |
-| Admin dashboard | [Wireframe](docs/wireframes/admin-dashboard-wireframe.png) | [Admin Dashboard](docs/preview/admin-dashboard.png) |
+| Home | [Wireframe](docs/wireframes/main_page.webp) | [Homepage](docs/preview/homepage.png) |
+| Menu and cart | [Menu wireframe](docs/wireframes/menu_page.webp) · [Cart wireframe](docs/wireframes/shoppingcart.webp) | [Menu](docs/preview/menu.png) · [Cart](docs/preview/shopping-cart.png) |
+| Admin | [Admin menu wireframe](docs/wireframes/admin_edit_menu.webp) | [Admin Dashboard](docs/preview/admin-dashboard.png) |
+
+Additional wireframes:
+
+- [Login page](docs/wireframes/login_page.webp)
+- [Create drink item](docs/wireframes/create_item_drink.webp)
+- [Edit menu item](docs/wireframes/edit_item.webp)
+- [Cart](docs/wireframes/cart_wireframe.webp)
+- [Paper wireframe 1](docs/wireframes/paper_wireframe1.jpg)
+- [Paper wireframe 2](docs/wireframes/paper_wireframe2.webp)
 
 Additional screenshots are available in `docs/preview/`.
 
