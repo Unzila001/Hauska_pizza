@@ -3,6 +3,24 @@
 Hauska Pizza is a full-stack pizza restaurant and online ordering application
 built as a Metropolia Web Application Development course project.
 
+## Security
+
+Security is treated as a core part of the application, not an afterthought.
+
+- Passwords are hashed with bcrypt before storage.
+- Authentication uses signed JWTs stored in HttpOnly cookies.
+- Admin routes require a valid session and check the user's `userType` against
+  the database. A JWT claim alone is never trusted.
+- Customer order-detail routes verify ownership and omit personal contact and
+  address fields from the response.
+- Request bodies and route parameters are validated with Zod.
+- Database queries use parameterized SQL.
+- CORS access is restricted to configured frontend origins.
+- Menu image uploads are validated server-side and limited to JPEG, PNG, or
+  WebP files up to 5 MB.
+- Secrets are kept in gitignored `.env` files. Production deployments should
+  use HTTPS with secure cookies enabled.
+
 ## What the project does
 
 Hauska Pizza provides a customer-facing restaurant website and an ordering
@@ -174,6 +192,11 @@ Reload the page after changing a role.
 - `GET /api/v1/favorites`
 - `POST /api/v1/favorites/:menuItemId`
 - `DELETE /api/v1/favorites/:menuItemId`
+
+### Public settings and health
+
+- `GET /api/v1/settings`
+- `GET /api/v1/health`
 
 ### Admin
 
