@@ -193,7 +193,7 @@ export function Hero() {
               in every slice
             </p>
             <Cta to="/menu" replace>
-              Explore our pizzas →
+              Explore our menu →
             </Cta>
 
             {/* Small promotional message */}
