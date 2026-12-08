@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "host": "vite --host",
+    "prebuild": "rimraf dist",
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
@@ -36,6 +37,7 @@
     "globals": "^17.13.0",
     "jsdom": "^29.1.1",
     "prettier": "^3.10.1",
+    "rimraf": "^6.1.4",
     "vite": "^8.3.6",
     "vitest": "^4.1.12"
   }
