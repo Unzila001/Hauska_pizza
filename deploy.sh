@@ -49,6 +49,7 @@ if [ -z "${VITE_SITE_URL:-}" ]; then
 fi
 
 mkdir -p "$UPLOADS_DIR"
+PUBLIC_API_URL="${PUBLIC_API_URL:-$VITE_SITE_URL}"
 
 echo "==> Building $IMAGE_NAME"
 BUILD_ARGS=()
@@ -68,12 +69,18 @@ fi
 echo "==> Replacing container $CONTAINER_NAME"
 docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 
+PUBLIC_ENV_ARGS=()
+if [ -n "$PUBLIC_API_URL" ]; then
+  PUBLIC_ENV_ARGS+=(-e "PUBLIC_API_URL=$PUBLIC_API_URL")
+fi
+
 echo "==> Starting container"
 docker run -d \
   --name "$CONTAINER_NAME" \
   --restart unless-stopped \
   --network host \
   --env-file "$ENV_FILE" \
+  "${PUBLIC_ENV_ARGS[@]}" \
   -v "$UPLOADS_DIR:/app/uploads" \
   "$IMAGE_NAME"
 
